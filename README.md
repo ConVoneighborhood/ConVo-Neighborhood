@@ -22,7 +22,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor:
 1. `20261130000000_portal_core.sql`
 2. `20261130000001_onboarding.sql`
 
-The test content seed (including the answer keys) is **not** in this repo, because the repo is public. It is loaded straight into Supabase.
+Then run `supabase/content/onboarding_content.sql` (the questions). The answer keys are loaded privately and are **not** in this public repo.
 
 The full module spec is in `docs/ONBOARDING_SPEC.md`.
 
