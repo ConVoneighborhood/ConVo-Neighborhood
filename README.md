@@ -1,1 +1,51 @@
-# ConVo-Neighborhood
+# ConVo Neighborhood Portal
+
+The CVN workstation portal: one login for Neighbors, Job Seekers, Residents, Kinfolks, staff and leadership.
+
+**Stack:** Next.js (App Router) on Vercel, with Supabase for auth and the database.
+
+## What's built (Phase 1)
+
+- **Accounts.** Sign up and log in with email/password or Google. People choose Neighbor, Job Seeker, Resident or Kinfolk. Staff and leadership roles are set by the Owner only.
+- **Workstation dashboard.** Each account type sees its own view.
+- **Resident Onboarding.**
+  - 6 stages and 35 tests, with auto-grading, mentor grading, retake rules and stage sign-off.
+  - Choices are shuffled on every attempt.
+  - Answer keys never reach the browser.
+- **Mentor tools.** Grading queue, Resident progress, stage sign-off, the 3-attempt check-in, and supervisor review forms.
+- **Owner controls.** Set each person's account type and supervisor.
+
+## Database
+
+Run the files in `supabase/migrations/` in order in the Supabase SQL editor:
+
+1. `20261130000000_portal_core.sql`
+2. `20261130000001_onboarding.sql`
+
+The test content seed (including the answer keys) is **not** in this repo, because the repo is public. It is loaded straight into Supabase.
+
+The full module spec is in `docs/ONBOARDING_SPEC.md`.
+
+## Environment variables (Vercel)
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+The Supabase integration on Vercel sets both of these automatically.
+
+## Make the first Owner
+
+1. Sign up on the live site.
+2. In the Supabase SQL editor, run:
+
+   ```sql
+   update public.profiles set account_type = 'owner' where email = 'YOUR EMAIL';
+   ```
+
+## Next phases
+
+- Booking with text alerts
+- Portal chat
+- Client projects for Neighbors
+- Google Sheets conversation sync
+- Vision board (to replace Milanote)

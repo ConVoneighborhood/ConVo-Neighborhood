@@ -1,0 +1,7 @@
+node_modules
+.next
+.env*
+!.env.example
+.vercel
+# Answer keys must never be in this public repo
+supabase/seed/
