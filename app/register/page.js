@@ -14,11 +14,12 @@ export default function Register() {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const supabase = createClient();
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   async function onSubmit(e) {
     e.preventDefault(); setBusy(true); setError('');
+    const supabase = createClient();
     const { data, error } = await supabase.auth.signUp({
       email: form.email, password: form.password,
       options: { data: { professional_name: form.professional_name, account_type: form.account_type }, emailRedirectTo: `${window.location.origin}/auth/callback` },
@@ -29,7 +30,7 @@ export default function Register() {
   }
   async function google() {
     // Google sign-ups start as Neighbors; the Owner can change the account type in Admin.
-    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } });
+    await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } });
   }
   if (done) return <div className="card" style={{ maxWidth: 520, margin: '20px auto' }}><h1>Check your email</h1><p>We sent a confirmation link to <b>{form.email}</b>. Click it to open your workstation.</p></div>;
   return (
