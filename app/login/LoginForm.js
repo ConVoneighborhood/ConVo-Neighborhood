@@ -24,7 +24,7 @@ export default function LoginForm({ next, message }) {
   return (
     <div className="card" style={{ maxWidth: 460, margin: '20px auto' }}>
       <h1>Log in</h1>
-      {message && <p className="success">{message}</p>}
+      {message && <p className={message.startsWith('Sign-in did not finish') ? 'error' : 'success'}>{message}</p>}
       <button className="btn gold" style={{ width: '100%' }} onClick={google}>Continue with Google</button>
       <p className="muted" style={{ textAlign: 'center' }}>or</p>
       <form onSubmit={onSubmit}>
