@@ -12,7 +12,7 @@ export default function ReviewForm({ test, people }) {
   const [msg, setMsg] = useState('');
   useEffect(() => {
     if (!open || items.length) return;
-    supabase.from('onboarding_items').select('id,kind,prompt,help,options').eq('test_id', test.id).order('position').then(({ data }) => setItems(data || []));
+    supabase.from('onboarding_items').select('id,kind,prompt,help,options,required').eq('test_id', test.id).order('position').then(({ data }) => setItems(data || []));
   }, [open, items.length, supabase, test.id]);
   async function submit(e) {
     e.preventDefault(); setMsg('');
@@ -31,17 +31,30 @@ export default function ReviewForm({ test, people }) {
             <option value="">Choose…</option>
             {people.map((p) => <option key={p.id} value={p.id}>{p.professional_name}</option>)}
           </select>
-          {items.filter((i) => !['section', 'video'].includes(i.kind)).map((i) => (
+          {items.filter((i) => i.kind !== 'video').map((i) => i.kind === 'section' ? (
+            <h3 key={i.id} style={{ marginTop: 22 }}>{i.prompt}</h3>
+          ) : (
             <div key={i.id}>
-              <label>{i.prompt}</label>
+              <label>{i.prompt}{i.required && <span className="error"> *</span>}</label>
+              {i.help && <p className="muted pre" style={{ margin: '0 0 6px' }}><Linkify text={i.help} /></p>}
               {i.kind === 'scale' && i.options ? (
-                <select required value={answers[i.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [i.id]: Number(e.target.value) })}>
+                <select required={i.required} value={answers[i.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [i.id]: Number(e.target.value) })}>
                   <option value="">Choose…</option>
                   {Array.from({ length: i.options.max - i.options.min + 1 }, (_, k) => i.options.min + k).map((n) => <option key={n} value={n}>{n}{n === i.options.min ? ` – ${i.options.min_label}` : n === i.options.max ? ` – ${i.options.max_label}` : ''}</option>)}
                 </select>
-              ) : i.kind === 'date' ? <input type="date" required value={answers[i.id] || ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} />
-                : i.kind === 'paragraph' ? <textarea required value={answers[i.id] || ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} />
-                : <input required value={answers[i.id] || ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} />}
+              ) : i.kind === 'multiple_choice' && Array.isArray(i.options) ? (
+                <select required={i.required} value={answers[i.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })}>
+                  <option value="">Choose…</option>
+                  {i.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              ) : i.kind === 'checkboxes' && Array.isArray(i.options) ? (
+                <div>{i.options.map((o) => {
+                  const arr = Array.isArray(answers[i.id]) ? answers[i.id] : [];
+                  return <label key={o} className="choice"><input type="checkbox" checked={arr.includes(o)} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.checked ? [...arr, o] : arr.filter((x) => x !== o) })} /><span>{o}</span></label>;
+                })}</div>
+              ) : i.kind === 'date' ? <input type="date" required={i.required} value={answers[i.id] || ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} />
+                : i.kind === 'paragraph' ? <textarea required={i.required} value={answers[i.id] || ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} />
+                : <input required={i.required} value={answers[i.id] || ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} />}
             </div>
           ))}
           <p><button className="btn">Save review</button> {msg && <span className={msg === 'Review saved' ? 'success' : 'error'}>{msg}</span>}</p>

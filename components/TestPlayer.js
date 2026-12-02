@@ -24,11 +24,11 @@ export default function TestPlayer({ test, items, latest, review }) {
   useEffect(() => {
     const o = {};
     items.forEach((it) => {
-      if (['multiple_choice', 'checkboxes'].includes(it.kind) && Array.isArray(it.options)) o[it.id] = keepOrder(it.options) ? [...it.options.keys()] : shuffled(it.options.length);
+      if (['multiple_choice', 'checkboxes'].includes(it.kind) && Array.isArray(it.options)) o[it.id] = !test.graded || keepOrder(it.options) ? [...it.options.keys()] : shuffled(it.options.length);
     });
     setOrders(o);
     try { const d = JSON.parse(localStorage.getItem(draftKey) || '{}'); setAnswers(d); } catch {}
-  }, [items, draftKey]);
+  }, [items, draftKey, test.graded]);
 
   function setAnswer(id, v) {
     const next = { ...answers, [id]: v };
