@@ -1,20 +1,17 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
-import { isOwnerAdmin } from '@/lib/roles';
-import PeopleTable from '@/components/PeopleTable';
+import { isDesk } from '@/lib/roles';
+import CommandDeck from '@/components/CommandDeck';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Admin() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  if (!isOwnerAdmin(profile)) return <div className="card"><h1>Owner controls</h1><p>Only the Owner and Admins can open this page.</p></div>;
-  const { data: people } = await supabase.from('profiles').select('id,email,professional_name,account_type,supervisor_id,created_at').order('created_at', { ascending: false });
-  return (
-    <>
-      <h1>Owner Controls</h1>
-      <p className="muted">Set each person's account type and their supervisor or mentor. Only you can create staff and leadership accounts.</p>
-      <PeopleTable people={people || []} me={profile} />
-    </>
-  );
+  if (!isDesk(profile)) return <div className="card"><h1>Command Deck</h1><p>Only the Owner, Part Owners, Admins and Admin Assistants can open this page.</p></div>;
+  const [{ data: people }, { data: alerts }] = await Promise.all([
+    supabase.from('profiles').select('id,member_id,member_no,email,professional_name,account_type,status,approved_by,approved_at,paying,country,region,department,role_category,notes,supervisor_id,created_at').order('member_no'),
+    supabase.from('notifications').select('*').eq('user_id', user.id).is('read_at', null).order('created_at', { ascending: false }).limit(8),
+  ]);
+  return <CommandDeck people={people || []} me={profile} alerts={alerts || []} />;
 }

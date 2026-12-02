@@ -37,3 +37,16 @@ textarea { min-height: 120px; }
 .stage.locked .num { background: #ddd; color: #888; }
 table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .pre { white-space: pre-wrap; }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 3px; border-radius: 999px; background: var(--orange); color: #fff; font-size: .72rem; text-align: center; vertical-align: top; }
+.hero { border-radius: 20px; padding: 22px; color: #fff; margin-bottom: 18px; position: relative; overflow: hidden; }
+.hero h1 { color: #fff; }
+.hero .pill { background: rgba(255,255,255,.22); color: #fff; }
+.hero::after { content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.tabs a { padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 600; background: #fff; }
+.tabs a.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.stat { font: 2rem "Cooper Black", Georgia, serif; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.sm { padding: 6px 12px; font-size: .85rem; }
+.btn.red { background: var(--bad); }
+.unread { border-left: 5px solid var(--orange); }
