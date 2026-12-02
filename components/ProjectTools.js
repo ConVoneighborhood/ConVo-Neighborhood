@@ -24,13 +24,14 @@ export function NewProject({ clients, leads }) {
   const { act, busy, msg } = useAct();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ client: '', title: '', service: '', description: '', lead: '', start: '', due: '' });
+  const [warn, setWarn] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   if (!open) return <button className="btn" onClick={() => setOpen(true)}>+ New project</button>;
   return (
     <div className="card">
       <h3>New project</h3>
       <div className="fields">
-        <div><label>Client</label>
+        <div><label>Client *</label>
           <select value={f.client} onChange={set('client')}>
             <option value="">Choose a member…</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.professional_name} · {c.member_id}</option>)}
@@ -41,7 +42,7 @@ export function NewProject({ clients, leads }) {
             {leads.map((c) => <option key={c.id} value={c.id}>{c.professional_name}</option>)}
           </select></div>
       </div>
-      <label>Title</label><input value={f.title} onChange={set('title')} placeholder="e.g. Brand website" />
+      <label>Title *</label><input value={f.title} onChange={set('title')} placeholder="e.g. Brand website" />
       <label>Service</label><input value={f.service} onChange={set('service')} placeholder="e.g. Branding, Web build, Consulting" />
       <label>What we are delivering</label><textarea rows={3} value={f.description} onChange={set('description')} />
       <div className="fields">
@@ -49,13 +50,17 @@ export function NewProject({ clients, leads }) {
         <div><label>Due</label><input type="date" value={f.due} onChange={set('due')} /></div>
       </div>
       <p className="row-actions">
-        <button className="btn" disabled={busy || !f.client || !f.title} onClick={async () => {
+        <button className="btn" disabled={busy} onClick={async () => {
+          const missing = [!f.client && 'a client', !f.title.trim() && 'a title'].filter(Boolean);
+          if (missing.length) { setWarn(`Please choose ${missing.join(' and ')}.`); return; }
+          setWarn('');
           if (await act((s) => s.rpc('prj_create', { p_client: f.client, p_title: f.title, p_service: f.service, p_description: f.description, p_lead: f.lead || null, p_start: f.start || null, p_due: f.due || null }), 'Project opened. The client has been notified.')) {
             setF({ client: '', title: '', service: '', description: '', lead: '', start: '', due: '' }); setOpen(false);
           }
         }}>Open project</button>
         <button className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
       </p>
+      {warn && <p role="alert" style={{ color: 'var(--bad)', fontWeight: 700, margin: '6px 0 0' }}>{warn}</p>}
       <Note msg={msg} />
     </div>
   );
@@ -118,6 +123,7 @@ export function InvoiceEditor({ clientId, projectId }) {
   const { act, busy, msg } = useAct();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ description: '', amount: '', currency: 'USD', due: '', link: '' });
+  const [warn, setWarn] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   if (!open) return <button className="btn ghost sm" onClick={() => setOpen(true)}>+ New invoice</button>;
   return (
@@ -130,13 +136,16 @@ export function InvoiceEditor({ clientId, projectId }) {
       </div>
       <label>Payment link (Stripe, PayPal, Square…)</label><input value={f.link} onChange={set('link')} placeholder="https:// (optional)" />
       <p className="row-actions">
-        <button className="btn sm" disabled={busy || !f.description || f.amount === ''} onClick={async () => {
+        <button className="btn sm" disabled={busy} onClick={async () => {
+          if (!f.description.trim() || f.amount === '') { setWarn('Add what the invoice is for and an amount.'); return; }
+          setWarn('');
           if (await act((s) => s.rpc('prj_save_invoice', { p_id: null, p_client: clientId, p_project: projectId, p_description: f.description, p_amount: Number(f.amount), p_currency: f.currency, p_due: f.due || null, p_pay_link: f.link || null }), 'Draft saved. Press Send when it is ready.')) {
             setF({ description: '', amount: '', currency: 'USD', due: '', link: '' }); setOpen(false);
           }
         }}>Save draft</button>
         <button className="btn ghost sm" onClick={() => setOpen(false)}>Cancel</button>
       </p>
+      {warn && <p role="alert" style={{ color: 'var(--bad)', fontWeight: 700, margin: '6px 0 0' }}>{warn}</p>}
       <Note msg={msg} />
     </div>
   );
