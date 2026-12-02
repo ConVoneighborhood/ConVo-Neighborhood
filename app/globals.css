@@ -50,3 +50,11 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
 .btn.sm { padding: 6px 12px; font-size: .85rem; }
 .btn.red { background: var(--bad); }
 .unread { border-left: 5px solid var(--orange); }
+.members { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.member label { margin-top: 10px; font-size: .9rem; }
+.fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+@media (max-width: 700px) {
+  .topbar .wrap { gap: 10px 14px; }
+  .topbar .brand { width: 100%; }
+  .topbar .btn.ghost { padding: 4px 10px !important; }
+}

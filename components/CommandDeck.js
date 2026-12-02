@@ -84,8 +84,8 @@ export default function CommandDeck({ people, me, alerts }) {
       )}
 
       {tab === 'registry' && (
-        <div className="card" style={{ overflowX: 'auto' }}>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+        <>
+          <div className="card" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <input placeholder="Search name, email or member ID" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 2, minWidth: 200 }} />
             <select value={filter} onChange={(e) => setFilter(e.target.value)} style={{ flex: 1, minWidth: 160 }}>
               <option value="all">Everyone</option>
@@ -93,41 +93,56 @@ export default function CommandDeck({ people, me, alerts }) {
               {Object.entries(STATUS_TEXT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
-          <table>
-            <thead><tr><th>Member</th><th>Login type</th><th>Status</th><th>Paying</th><th>Department / category</th><th>Mentor</th><th>Actions</th></tr></thead>
-            <tbody>
-              {shown.map((p) => (
-                <tr key={p.id}>
-                  <td><b>{p.professional_name}</b>{p.id === me.id ? ' (you)' : ''}<br /><span className="muted">{p.member_id} · {p.email}<br />{[p.region, p.country].filter(Boolean).join(', ')} · {fmt(p.created_at)}</span></td>
-                  <td>
+          {!shown.length && <div className="card"><p>No members match.</p></div>}
+          <div className="members">
+            {shown.map((p) => (
+              <div key={p.id} className="card member" style={{ borderTop: `6px solid ${theme(p.account_type).color}` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                  <div>
+                    <b style={{ fontSize: '1.1rem' }}>{p.professional_name}</b>{p.id === me.id ? ' (you)' : ''}
+                    <div className="muted">{p.member_id} · {p.email}</div>
+                    <div className="muted">{[p.region, p.country].filter(Boolean).join(', ') || 'Location not given'} · joined {fmt(p.created_at)}</div>
+                  </div>
+                  <span className={`pill ${p.status === 'approved' ? 'ok' : p.status === 'pending' || p.status === 'held' ? 'wait' : 'bad'}`} style={{ alignSelf: 'flex-start' }}>
+                    {STATUS_TEXT[p.status]}
+                  </span>
+                </div>
+                {p.approved_by && <p className="muted" style={{ margin: '6px 0 0' }}>Approved by {names[p.approved_by] || 'staff'} on {fmt(p.approved_at)}</p>}
+
+                <div className="fields">
+                  <div>
+                    <label>Login type</label>
                     {canRoles && p.id !== me.id ? (
                       <select value={p.account_type} onChange={(e) => update(p.id, { account_type: e.target.value })}>
                         {Object.entries(ACCOUNT_TYPES).filter(([k]) => k !== 'owner' || isOwner).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                       </select>
-                    ) : label(p.account_type)}
-                  </td>
-                  <td>{STATUS_TEXT[p.status]}{p.approved_by && <><br /><span className="muted">by {names[p.approved_by] || 'staff'} {fmt(p.approved_at)}</span></>}</td>
-                  <td><input type="checkbox" checked={!!p.paying} disabled={p.id === me.id} title={p.account_type === 'job_seeker' ? 'Marking paying moves them to a Neighbor account' : ''}
-                    onChange={(e) => rpc('cvn_set_paying', { p_user: p.id, p_paying: e.target.checked }, e.target.checked && p.account_type === 'job_seeker' ? `${p.professional_name} is paying and moved to a Neighbor account.` : 'Saved')} /></td>
-                  <td><RegistryFields p={p} onSave={(d, r, n) => rpc('cvn_update_member', { p_user: p.id, p_department: d, p_role_category: r, p_notes: n }, 'Saved')} /></td>
-                  <td>
+                    ) : <div className="pill">{label(p.account_type)}</div>}
+                  </div>
+                  <div>
+                    <label>Mentor / supervisor</label>
                     {canRoles ? (
                       <select value={p.supervisor_id || ''} onChange={(e) => update(p.id, { supervisor_id: e.target.value || null })}>
                         <option value="">None</option>
                         {mentors.filter((m) => m.id !== p.id).map((m) => <option key={m.id} value={m.id}>{m.professional_name}</option>)}
                       </select>
-                    ) : names[p.supervisor_id] || '—'}
-                  </td>
-                  <td className="row-actions">
-                    {canDecide(p) && p.status !== 'approved' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: null }, `${p.professional_name} approved.`)}>Approve</button>}
-                    {['owner', 'part_owner'].includes(me.account_type) && canDecide(p) && p.status === 'approved' && <button className="btn red sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'suspended', p_note: null }, `${p.professional_name} suspended.`)}>Suspend</button>}
-                    {['owner', 'part_owner'].includes(me.account_type) && canDecide(p) && p.status === 'suspended' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: 'Restored' }, `${p.professional_name} restored.`)}>Restore</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    ) : <div>{names[p.supervisor_id] || 'None'}</div>}
+                  </div>
+                </div>
+                <label className="choice" style={{ marginTop: 10 }}>
+                  <input type="checkbox" checked={!!p.paying} disabled={p.id === me.id}
+                    onChange={(e) => rpc('cvn_set_paying', { p_user: p.id, p_paying: e.target.checked }, e.target.checked && p.account_type === 'job_seeker' ? `${p.professional_name} is paying and moved to a Neighbor account.` : 'Saved')} />
+                  <span><b>Paying</b>{p.account_type === 'job_seeker' && <span className="muted"> · moves them to a Neighbor account</span>}</span>
+                </label>
+                <RegistryFields p={p} onSave={(d, r, n) => rpc('cvn_update_member', { p_user: p.id, p_department: d, p_role_category: r, p_notes: n }, 'Saved')} />
+                <div className="row-actions" style={{ marginTop: 10 }}>
+                  {canDecide(p) && p.status !== 'approved' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: null }, `${p.professional_name} approved.`)}>Approve</button>}
+                  {['owner', 'part_owner'].includes(me.account_type) && canDecide(p) && p.status === 'approved' && <button className="btn red sm" onClick={() => { if (window.confirm(`Suspend ${p.professional_name}? They will lose access until restored.`)) rpc('cvn_set_status', { p_user: p.id, p_status: 'suspended', p_note: null }, `${p.professional_name} suspended.`); }}>Suspend</button>}
+                  {['owner', 'part_owner'].includes(me.account_type) && canDecide(p) && p.status === 'suspended' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: 'Restored' }, `${p.professional_name} restored.`)}>Restore</button>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {tab === 'ecosystem' && (
@@ -153,11 +168,14 @@ function RegistryFields({ p, onSave }) {
   const [n, setN] = useState(p.notes || '');
   const dirty = d !== (p.department || '') || r !== (p.role_category || '') || n !== (p.notes || '');
   return (
-    <div style={{ minWidth: 200 }}>
-      <input placeholder="Department" value={d} onChange={(e) => setD(e.target.value)} style={{ marginBottom: 4 }} />
-      <input placeholder="Role or category" value={r} onChange={(e) => setR(e.target.value)} style={{ marginBottom: 4 }} />
-      <input placeholder="Notes" value={n} onChange={(e) => setN(e.target.value)} />
-      {dirty && <button className="btn sm" style={{ marginTop: 4 }} onClick={() => onSave(d, r, n)}>Save</button>}
+    <div>
+      <div className="fields">
+        <div><label>Department</label><input value={d} onChange={(e) => setD(e.target.value)} placeholder="e.g. Job Consulting" /></div>
+        <div><label>Role or category</label><input value={r} onChange={(e) => setR(e.target.value)} placeholder="e.g. SE contractor (Full-Stack)" /></div>
+      </div>
+      <label>Notes</label>
+      <input value={n} onChange={(e) => setN(e.target.value)} />
+      {dirty && <button className="btn sm" style={{ marginTop: 6 }} onClick={() => onSave(d, r, n)}>Save details</button>}
     </div>
   );
 }
