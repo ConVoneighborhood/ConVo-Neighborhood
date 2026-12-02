@@ -75,3 +75,15 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 .thread textarea, .card textarea[rows="3"] { min-height: 80px; }
+.steps.sky li.now { background: #3aa0d8; }
+.vision { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.vision-card { position: relative; border-radius: 14px; padding: 14px; min-height: 120px; box-shadow: 0 2px 0 rgba(0,0,0,.08); overflow: hidden; word-break: break-word; }
+.vision-card:nth-child(3n+1) { transform: rotate(-1deg); } .vision-card:nth-child(3n+2) { transform: rotate(.8deg); }
+.vision-card img { display: block; width: calc(100% + 28px); margin: -14px -14px 8px; aspect-ratio: 4 / 3; object-fit: cover; }
+.vision-card p { margin: 6px 0 0; white-space: pre-wrap; }
+.vision-card blockquote { margin: 0; font: italic 1.05rem Georgia, serif; } .vision-card cite { display: block; margin-top: 6px; font-size: .85rem; font-style: normal; }
+.vision-card.add { border: 2px dashed var(--line); background: transparent; cursor: pointer; font: 700 1rem inherit; color: var(--muted); transform: none; }
+.vision-tools { display: flex; gap: 4px; justify-content: flex-end; margin-top: 8px; opacity: .55; }
+.vision-card:hover .vision-tools, .vision-card:focus-within .vision-tools { opacity: 1; }
+.vision-tools button { border: 0; background: rgba(255,255,255,.7); border-radius: 8px; padding: 2px 8px; cursor: pointer; }
+.vision-tools button:disabled { opacity: .35; cursor: default; }

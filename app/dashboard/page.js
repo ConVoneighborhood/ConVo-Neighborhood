@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { label, theme, isStaff, isDesk, STATUS_TEXT } from '@/lib/roles';
+import { STAGES } from '@/lib/career';
 import { PROJECT_STATUS, money, day, when, pillFor } from '@/lib/projects';
 
 export const dynamic = 'force-dynamic';
@@ -29,13 +30,32 @@ export default async function Dashboard() {
     desk = { pending: (data || []).filter((p) => p.status === 'pending').length, members: (data || []).length };
   }
   let porch = null;
-  if (ok && !isDesk(profile) && ['neighbor', 'job_seeker', 'kinfolk'].includes(profile.account_type)) {
+  if (ok && !isDesk(profile) && ['neighbor', 'kinfolk'].includes(profile.account_type)) {
     const [{ data: pr }, { data: inv }, { data: msgs }] = await Promise.all([
       supabase.from('projects').select('*').eq('client_id', user.id).order('updated_at', { ascending: false }),
       supabase.from('invoices').select('*').eq('client_id', user.id).eq('status', 'sent').order('due_date'),
       supabase.from('notifications').select('*').eq('user_id', user.id).eq('kind', 'message').order('created_at', { ascending: false }).limit(3),
     ]);
     porch = { projects: pr || [], due: inv || [], msgs: msgs || [] };
+  }
+  let career = null;
+  if (ok) {
+    const { data: c } = await supabase.from('career_profiles').select('*').eq('user_id', user.id).maybeSingle();
+    if (c) {
+      const [{ data: apps }, { data: sess }, { data: goals }] = await Promise.all([
+        supabase.from('job_applications').select('status').eq('user_id', user.id),
+        supabase.from('coaching_sessions').select('*').eq('user_id', user.id).in('status', ['requested', 'confirmed']).order('scheduled_for'),
+        supabase.from('career_goals').select('done').eq('user_id', user.id),
+      ]);
+      career = { c, sent: (apps || []).filter((a) => a.status !== 'saved').length, interviews: (apps || []).filter((a) => ['interview', 'offer', 'hired'].includes(a.status)).length,
+        next: (sess || []).find((x) => x.status === 'confirmed' && x.scheduled_for), requested: (sess || []).filter((x) => x.status === 'requested').length,
+        goals: goals || [] };
+    }
+  }
+  let seekers = null;
+  if (ok && (isDesk(profile) || isStaff(profile))) {
+    const { data } = await supabase.rpc('car_pipeline');
+    if (isDesk(profile) || (data || []).length) seekers = { total: (data || []).length, unassigned: (data || []).filter((r) => !r.consultant_id).length, mine: (data || []).filter((r) => r.consultant_id === user.id).length };
   }
   if (ok && isDesk(profile)) {
     const [{ count: active }, { data: due }] = await Promise.all([
@@ -76,6 +96,29 @@ export default async function Dashboard() {
               <p className="stat">{desk.projects}</p><p className="muted">active · {desk.due} invoiced and unpaid</p>
               <p className="row-actions"><a className="btn" href="/projects">Projects</a><a className="btn ghost" href="/invoices">Invoices</a></p></div>
           )}
+          {career && (
+            <a href="/career" className="card project-card" style={{ borderTop: '6px solid #3aa0d8' }}>
+              <span className="pill">{STAGES[career.c.stage]}</span>
+              <h3 style={{ margin: '8px 0 2px' }}>Career launchpad</h3>
+              <p className="muted" style={{ margin: 0 }}>{career.c.target_role ? `Aiming for ${career.c.target_role}` : 'Set your target role'}</p>
+              <p style={{ margin: '8px 0 0' }}>{career.sent} applied · {career.interviews} interviews · {career.goals.filter((g) => g.done).length}/{career.goals.length} plan steps</p>
+              {career.c.next_step && <p style={{ margin: '6px 0 0' }}><b>Next:</b> {career.c.next_step}</p>}
+            </a>
+          )}
+          {career && (
+            <div className="card"><h3>Coaching</h3>
+              {career.next ? <p><b>{career.next.topic}</b><br /><span className="muted">{new Date(career.next.scheduled_for).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></p>
+                : <p className="muted">{career.requested ? `${career.requested} request waiting for a time.` : 'No session booked.'}</p>}
+              <p><a className="btn ghost" href="/career#coaching">{career.next ? 'Details' : 'Book a session'}</a></p></div>
+          )}
+          {career && (
+            <a href="/career#vision" className="card project-card"><h3>Vision board</h3><p className="muted">Pin the job, the goals and the life you are building toward.</p></a>
+          )}
+          {seekers && (
+            <div className="card"><h3>Job seekers</h3>
+              <p className="stat">{seekers.total}</p><p className="muted">{seekers.unassigned} without a consultant{seekers.mine ? ` · ${seekers.mine} assigned to you` : ''}</p>
+              <p><a className="btn" href="/career/pipeline">Pipeline</a></p></div>
+          )}
           {porch && porch.projects.slice(0, 4).map((p) => (
             <a key={p.id} href={`/projects/${p.id}`} className="card project-card">
               <span className={`pill ${pillFor(p.status)}`}>{PROJECT_STATUS[p.status]}</span>
@@ -84,7 +127,7 @@ export default async function Dashboard() {
               <p className="muted" style={{ margin: 0 }}>{p.progress}% done{p.due_date ? ` · due ${day(p.due_date)}` : ''}</p>
             </a>
           ))}
-          {porch && !porch.projects.length && (
+          {porch && !porch.projects.length && !career && (
             <div className="card"><h3>Your projects</h3><p className="muted">When the firm opens a project for you, its status, files, invoices and messages show up here.</p></div>
           )}
           {porch && (
@@ -110,7 +153,7 @@ export default async function Dashboard() {
           {isStaff(profile) && (
             <div className="card"><h3>Mentor tools</h3><p className="muted">Grade written answers, sign off stages and write supervisor reviews.</p><p><a className="btn" href="/mentor">Open</a></p></div>
           )}
-          {!isDesk(profile) && !['resident', 'neighbor'].includes(profile.account_type) && (
+          {!isDesk(profile) && !['resident', 'neighbor', 'job_seeker'].includes(profile.account_type) && !career && (
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>
           )}
           <div className="card"><h3>Notifications</h3><p className="muted">Approvals, messages and updates.</p><p><a className="btn ghost" href="/notifications">View</a></p></div>

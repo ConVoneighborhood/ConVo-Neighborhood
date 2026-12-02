@@ -5,13 +5,15 @@ import { isStaff, isDesk } from '@/lib/roles';
 export const metadata = { title: 'ConVo Neighborhood Portal', description: 'ConVo is Conversation — the CVN workstation portal.' };
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0;
+  let profile = null, unread = 0, career = false;
   try {
     const s = await getSession();
     profile = s.profile;
     if (profile) {
       const { count } = await s.supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null);
       unread = count || 0;
+      const { data: c } = await s.supabase.from('career_profiles').select('user_id').eq('user_id', profile.id).maybeSingle();
+      career = !!c;
     }
   } catch {}
   return (
@@ -25,6 +27,8 @@ export default async function RootLayout({ children }) {
                 <a href="/dashboard">Workstation</a>
                 {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
                 {profile.status === 'approved' && (profile.account_type === 'neighbor' || isDesk(profile)) && <a href="/invoices">Invoices</a>}
+                {profile.status === 'approved' && (career || profile.account_type === 'job_seeker') && <a href="/career">Career</a>}
+                {(isDesk(profile) || isStaff(profile)) && <a href="/career/pipeline">Job Seekers</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
                 {isStaff(profile) && <a href="/mentor">Mentor</a>}
                 {isDesk(profile) && <a href="/admin">{profile.account_type === 'admin_assistant' ? 'Control Desk' : 'Command Deck'}</a>}
