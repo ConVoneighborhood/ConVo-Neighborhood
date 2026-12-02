@@ -23,6 +23,8 @@ export default async function RootLayout({ children }) {
             {profile ? (
               <>
                 <a href="/dashboard">Workstation</a>
+                {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
+                {profile.status === 'approved' && (profile.account_type === 'neighbor' || isDesk(profile)) && <a href="/invoices">Invoices</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
                 {isStaff(profile) && <a href="/mentor">Mentor</a>}
                 {isDesk(profile) && <a href="/admin">{profile.account_type === 'admin_assistant' ? 'Control Desk' : 'Command Deck'}</a>}
