@@ -4,6 +4,7 @@ import { isDesk, label } from '@/lib/roles';
 import { PROJECT_STATUS, STEPS, INVOICE_STATUS, money, day, when, pillFor } from '@/lib/projects';
 import { PostUpdate, AddFile, RemoveFile, InvoiceEditor, InvoiceActions, MessageBox } from '@/components/ProjectTools';
 import Linkify from '@/components/Linkify';
+import { ProjectPartners } from '@/components/KinTools';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,13 @@ export default async function Project({ params }) {
   const who = Object.fromEntries((people || []).map((x) => [x.id, x]));
   const name = (uid) => (uid === user.id ? 'You' : who[uid]?.name || 'ConVo Neighborhood');
   const manage = isDesk(profile) || p.lead_id === user.id;
+  const { data: mem } = await supabase.from('project_members').select('user_id').eq('project_id', id);
+  const partners = (mem || []).map((m) => ({ id: m.user_id, name: who[m.user_id]?.name || 'Partner' }));
+  let candidates = [];
+  if (manage && isDesk(profile)) {
+    const { data } = await supabase.from('profiles').select('id,professional_name').eq('status', 'approved').in('account_type', ['kinfolk', 'resident']).order('professional_name');
+    candidates = data || [];
+  }
   const isClient = p.client_id === user.id;
   const stepAt = STEPS.indexOf(p.status);
   const due = (invoices || []).filter((i) => i.status === 'sent');
@@ -81,6 +89,15 @@ export default async function Project({ params }) {
 
         <div>
           {manage && <PostUpdate project={p} />}
+
+          {(partners.length > 0 || candidates.length > 0) && (
+            <div className="card">
+              <h2>Project team</h2>
+              <p className="muted" style={{ marginTop: 0 }}>Kinfolk partners and Residents on this project can see messages and files, not invoices.</p>
+              {candidates.length > 0 ? <ProjectPartners projectId={p.id} partners={partners} candidates={candidates} />
+                : partners.map((x) => <div key={x.id} className="file-row"><span>🤝 {x.id === user.id ? 'You' : x.name}</span></div>)}
+            </div>
+          )}
 
           <div className="card">
             <h2>Files</h2>

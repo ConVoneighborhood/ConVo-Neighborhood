@@ -30,7 +30,7 @@ export default async function Dashboard() {
     desk = { pending: (data || []).filter((p) => p.status === 'pending').length, members: (data || []).length };
   }
   let porch = null;
-  if (ok && !isDesk(profile) && ['neighbor', 'kinfolk'].includes(profile.account_type)) {
+  if (ok && !isDesk(profile) && ['neighbor'].includes(profile.account_type)) {
     const [{ data: pr }, { data: inv }, { data: msgs }] = await Promise.all([
       supabase.from('projects').select('*').eq('client_id', user.id).order('updated_at', { ascending: false }),
       supabase.from('invoices').select('*').eq('client_id', user.id).eq('status', 'sent').order('due_date'),
@@ -51,6 +51,30 @@ export default async function Dashboard() {
         next: (sess || []).find((x) => x.status === 'confirmed' && x.scheduled_for), requested: (sess || []).filter((x) => x.status === 'requested').length,
         goals: goals || [] };
     }
+  }
+  let alliance = null, mentor = null;
+  if (ok && profile.account_type === 'kinfolk') {
+    const [{ data: refs }, { data: mentees }, { data: board }, { count: sharedCount }] = await Promise.all([
+      supabase.from('referrals').select('status').eq('referrer_id', user.id),
+      supabase.rpc('kin_mentees'),
+      supabase.rpc('kin_board'),
+      supabase.from('project_members').select('project_id', { count: 'exact', head: true }).eq('user_id', user.id),
+    ]);
+    alliance = { refs: refs || [], mentees: (mentees || []).filter((m) => m.mentor_id === user.id), open: (board || []).filter((b) => b.open && b.kind === 'opportunity').length, shared: sharedCount || 0 };
+  }
+  if (ok && ['resident', 'job_seeker', 'neighbor'].includes(profile.account_type)) {
+    const { data: ms } = await supabase.from('mentorships').select('mentor_id, focus').eq('mentee_id', user.id).eq('active', true);
+    if ((ms || []).length) {
+      const { data: names } = await supabase.rpc('kin_mentor_names');
+      mentor = (ms || []).map((m) => ({ ...m, name: (names || []).find((n) => n.id === m.mentor_id)?.name || 'Your mentor' }));
+    }
+  }
+  if (ok && isDesk(profile)) {
+    const [{ count: newRefs }, { count: noTranscript }] = await Promise.all([
+      supabase.from('referrals').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      supabase.from('kin_meetings').select('id', { count: 'exact', head: true }).eq('transcript_required', true).is('transcript_url', null),
+    ]);
+    alliance = { desk: true, newRefs: newRefs || 0, noTranscript: noTranscript || 0 };
   }
   let seekers = null;
   if (ok && (isDesk(profile) || isStaff(profile))) {
@@ -96,6 +120,30 @@ export default async function Dashboard() {
               <p className="stat">{desk.projects}</p><p className="muted">active · {desk.due} invoiced and unpaid</p>
               <p className="row-actions"><a className="btn" href="/projects">Projects</a><a className="btn ghost" href="/invoices">Invoices</a></p></div>
           )}
+          {alliance && !alliance.desk && (
+            <a href="/kinfolk" className="card project-card" style={{ borderTop: '6px solid #3f8f4a' }}>
+              <h3>Alliance hall</h3>
+              <p className="stat">{alliance.open}</p><p className="muted">open opportunities on the partnership board</p>
+            </a>
+          )}
+          {alliance && !alliance.desk && (
+            <div className="card"><h3>Referrals</h3>
+              <p className="stat">{alliance.refs.length}</p><p className="muted">sent · {alliance.refs.filter((r) => r.status === 'won').length} became Neighbors</p>
+              <p><a className="btn" href="/kinfolk#referrals">Refer a Neighbor</a></p></div>
+          )}
+          {alliance && !alliance.desk && (
+            <div className="card"><h3>Mentees & projects</h3>
+              <p className="muted">{alliance.mentees.length} mentees{alliance.mentees.some((m) => m.failed_recent > 0) ? ' · ⚠ one needs a check-in' : ''} · {alliance.shared} shared projects</p>
+              <p className="row-actions"><a className="btn ghost" href="/kinfolk#mentees">Mentees</a><a className="btn ghost" href="/kinfolk#meetings">Log a meeting</a></p></div>
+          )}
+          {alliance && alliance.desk && (
+            <div className="card"><h3>Kinfolk alliance</h3>
+              <p className="stat">{alliance.newRefs}</p><p className="muted">new referrals · {alliance.noTranscript} meeting transcripts missing</p>
+              <p><a className="btn" href="/kinfolk">Alliance hall</a></p></div>
+          )}
+          {mentor && mentor.map((m) => (
+            <div key={m.mentor_id} className="card"><h3>Your mentor</h3><p><b>{m.name}</b></p>{m.focus && <p className="muted">Focus: {m.focus}</p>}</div>
+          ))}
           {career && (
             <a href="/career" className="card project-card" style={{ borderTop: '6px solid #3aa0d8' }}>
               <span className="pill">{STAGES[career.c.stage]}</span>
@@ -153,7 +201,7 @@ export default async function Dashboard() {
           {isStaff(profile) && (
             <div className="card"><h3>Mentor tools</h3><p className="muted">Grade written answers, sign off stages and write supervisor reviews.</p><p><a className="btn" href="/mentor">Open</a></p></div>
           )}
-          {!isDesk(profile) && !['resident', 'neighbor', 'job_seeker'].includes(profile.account_type) && !career && (
+          {!isDesk(profile) && !['resident', 'neighbor', 'job_seeker', 'kinfolk'].includes(profile.account_type) && !career && (
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>
           )}
           <div className="card"><h3>Notifications</h3><p className="muted">Approvals, messages and updates.</p><p><a className="btn ghost" href="/notifications">View</a></p></div>
