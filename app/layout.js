@@ -30,6 +30,8 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && (career || profile.account_type === 'job_seeker') && <a href="/career">Career</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/career/pipeline">Job Seekers</a>}
                 {profile.status === 'approved' && (profile.account_type === 'kinfolk' || isDesk(profile) || isStaff(profile)) && <a href="/kinfolk">Alliance Hall</a>}
+                {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
+                {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
                 {isStaff(profile) && <a href="/mentor">Mentor</a>}
                 {isDesk(profile) && <a href="/admin">{profile.account_type === 'admin_assistant' ? 'Control Desk' : 'Command Deck'}</a>}

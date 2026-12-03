@@ -76,6 +76,16 @@ export default async function Dashboard() {
     ]);
     alliance = { desk: true, newRefs: newRefs || 0, noTranscript: noTranscript || 0 };
   }
+  let hq = null, seAlerts = null;
+  if (ok && profile.account_type === 'resident') {
+    const { data: rv } = await supabase.rpc('se_roster_view');
+    hq = (rv || []).find((r) => r.user_id === user.id) || null;
+  }
+  if (ok && (isDesk(profile) || isStaff(profile))) {
+    const { data: rv } = await supabase.rpc('se_roster_view');
+    const rows = (rv || []).filter((r) => r.user_id !== user.id);
+    if (isDesk(profile) || rows.length) seAlerts = { total: rows.length, alerts: rows.filter((r) => r.balance_status && r.balance_status !== 'Balanced').length, review: 0 };
+  }
   let seekers = null;
   if (ok && (isDesk(profile) || isStaff(profile))) {
     const { data } = await supabase.rpc('car_pipeline');
@@ -119,6 +129,20 @@ export default async function Dashboard() {
             <div className="card"><h3>Client projects</h3>
               <p className="stat">{desk.projects}</p><p className="muted">active · {desk.due} invoiced and unpaid</p>
               <p className="row-actions"><a className="btn" href="/projects">Projects</a><a className="btn ghost" href="/invoices">Invoices</a></p></div>
+          )}
+          {hq && (
+            <a href="/hq" className="card project-card" style={{ borderTop: '6px solid #2f6fd1' }}>
+              <span className="pill">{hq.se_no} · {hq.hero_level}</span>
+              <h3 style={{ margin: '8px 0 2px' }}>Hero HQ</h3>
+              <p className="muted" style={{ margin: 0 }}>Chapter {hq.current_chapter} · {hq.badges}/8 badges · coursework {hq.coursework_pct ?? 0}%</p>
+              <p style={{ margin: '8px 0 0' }}>{hq.open_tasks} open tasks{hq.overdue ? ` · ⚠ ${hq.overdue} overdue` : ''}</p>
+              <p className="muted" style={{ margin: '4px 0 0' }}>{hq.balance_status ? `Last check-in: ${hq.balance_status}` : 'Do your first weekly check-in'}</p>
+            </a>
+          )}
+          {seAlerts && (
+            <div className="card"><h3>SE Training Hub</h3>
+              <p className="stat">{seAlerts.alerts}</p><p className="muted">mentor alerts · {seAlerts.total} SEs</p>
+              <p><a className="btn" href={seAlerts.alerts ? '/hq/roster?show=alerts' : '/hq/roster'}>SE roster</a></p></div>
           )}
           {alliance && !alliance.desk && (
             <a href="/kinfolk" className="card project-card" style={{ borderTop: '6px solid #3f8f4a' }}>

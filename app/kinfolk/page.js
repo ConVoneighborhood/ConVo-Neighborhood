@@ -124,7 +124,7 @@ export default async function Alliance({ searchParams }) {
           {(desk ? mentees || [] : myMentees).map((m) => (
             <div key={m.mentorship_id} className="card" style={{ margin: 0, borderTop: `6px solid ${m.failed_recent > 0 ? 'var(--bad)' : '#3f8f4a'}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <div><b>{m.name}</b><div className="muted">{m.member_id} · {m.account_type === 'resident' ? 'SE / Resident' : 'Job seeker'}</div></div>
+                <div><b><a href={m.account_type === 'resident' ? `/hq/${m.mentee_id}` : `/career/${m.mentee_id}`}>{m.name}</a></b><div className="muted">{m.member_id} · {m.account_type === 'resident' ? 'SE / Resident' : 'Job seeker'}</div></div>
                 {desk && <EndMentorship mentor={m.mentor_id} mentee={m.mentee_id} name={m.name} />}
               </div>
               {desk && <p className="muted" style={{ margin: '4px 0 0' }}>Mentor: {m.mentor}</p>}
