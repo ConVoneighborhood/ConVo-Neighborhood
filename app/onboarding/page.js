@@ -4,8 +4,9 @@ import { getSession } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 export default async function Onboarding() {
-  const { supabase, user } = await getSession();
+  const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
+  const admin = profile?.status === 'approved' && ['owner', 'admin', 'admin_assistant', 'part_owner', 'c_suite'].includes(profile.account_type);
   const [{ data: stages }, { data: tests }, { data: attempts }, { data: progress }] = await Promise.all([
     supabase.from('onboarding_stages').select('*').order('position'),
     supabase.from('onboarding_tests').select('id,slug,title,kind,stage_id,position,duration_minutes,graded').not('stage_id', 'is', null).order('position'),
@@ -27,7 +28,13 @@ export default async function Onboarding() {
 
   return (
     <>
-      <h1>Your Onboarding Path</h1>
+      <h1>{admin ? 'Contractor Onboarding · admin view' : 'Your Onboarding Path'}</h1>
+      {admin && (
+        <div className="card" style={{ borderColor: '#f6c27a' }}>
+          <p style={{ margin: 0 }}><b>Admin access:</b> every stage is open to you, so you can open and take any of the 36 contractor tests. The 3 supervisor forms (both feedback reviews and the Job Seeker Consultation Intake) are under <a href="/mentor">Mentor</a>. Residents still unlock stages in order.</p>
+          <p className="row-actions" style={{ marginTop: 10 }}><a className="btn sm" href="/mentor">Mentor tools & reviews</a><a className="btn ghost sm" href="/hq/roster">SE roster</a><a className="btn ghost sm" href="/admin">Command Deck</a></p>
+        </div>
+      )}
       <p className="muted">Your Position. Your Pace. Your Potential. Finish every test in a stage, then your mentor signs it off to open the next one. Pass mark: 80%.</p>
       {(stages || []).map((s) => {
         const p = prog[s.id] || {};
