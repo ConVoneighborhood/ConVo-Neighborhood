@@ -142,6 +142,8 @@ export default async function HeroHQ({ supabase, userId, viewer }) {
             {cur && <a className="btn" href={claudeLink(cur)} target="_blank" rel="noopener noreferrer">✨ Open a session for Chapter {cur.num}</a>}
           </div>
 
+          {isSelf && <div className="card"><h2>🏪 Business Packaging</h2><p className="muted" style={{ marginTop: 0 }}>Think for the future: build your own business or side hustle with CVN, only if you choose.</p><a className="btn ghost" href="/business">Open Business Packaging</a></div>}
+
           <div className="card" id="toolkit">
             <h2>Toolkit</h2>
             {TOOLKIT.filter(([, ch]) => ch <= r.current_chapter + 1).map(([tool, ch, use, note]) => (

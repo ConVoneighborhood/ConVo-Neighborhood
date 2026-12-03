@@ -199,6 +199,10 @@ export default async function Alliance({ searchParams }) {
         </div>
       )}
 
+      {kin && (
+        <div className="card"><h2>🏪 Business Packaging</h2><p className="muted" style={{ marginTop: 0 }}>Partners can build their own business or side hustle with CVN too, only if you choose.</p><a className="btn ghost" href="/business">Open Business Packaging</a></div>
+      )}
+
       {kin && me && (
         <div className="card" id="profile">
           <h2>My partner card</h2>

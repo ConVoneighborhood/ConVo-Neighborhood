@@ -35,7 +35,7 @@ export default async function Projects({ searchParams }) {
       </section>
 
       {desk && <div style={{ marginBottom: 16 }}><NewProject
-        clients={people.filter((p) => ['neighbor', 'job_seeker', 'kinfolk'].includes(p.account_type))}
+        clients={people}
         leads={people.filter((p) => !['neighbor', 'job_seeker'].includes(p.account_type))} /></div>}
 
       <nav className="tabs" style={{ marginBottom: 16 }}>

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { isDesk } from '@/lib/roles';
 import { STAGES } from '@/lib/career';
-import { OpenCenter, BPStepsEditor } from '@/components/CareerTools';
+import { OpenCenter } from '@/components/CareerTools';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,11 +18,6 @@ export default async function Pipeline({ searchParams }) {
   const stage = sp?.stage || 'all';
   const shown = rows.filter((r) => stage === 'all' || (stage === 'business' && r.bp_opt_in) || r.stage === stage || (stage === 'mine' && r.consultant_id === user.id) || (stage === 'unassigned' && !r.consultant_id));
 
-  let bpSteps = [];
-  if (desk && stage === 'business') {
-    const { data: st } = await supabase.from('bp_steps').select('*').order('position');
-    bpSteps = st || [];
-  }
   let addable = [];
   if (desk) {
     const have = new Set(rows.map((r) => r.user_id));
@@ -47,8 +42,8 @@ export default async function Pipeline({ searchParams }) {
       {stage === 'business' && (
         <div className="card" style={{ borderTop: '6px solid #a87508' }}>
           <h2 style={{ marginTop: 0 }}>🏪 Business Packaging</h2>
-          <p className="muted" style={{ marginTop: 0 }}>Job seekers who chose to invest some of their earnings in their own business or side hustle with CVN. Only the member can opt in; the consultant or the desk checks off each step as it is delivered.</p>
-          {desk && <BPStepsEditor steps={bpSteps} />}
+          <p className="muted" style={{ marginTop: 0 }}>Job seekers who chose to invest some of their money in their own business or side hustle with CVN. Only the member can opt in; the consultant or the desk checks off each step as it is delivered. Click a card, then open their launchpad to check off steps.</p>
+          <p style={{ margin: 0 }}><a className="btn sm" href="/business/pipeline">Business Packaging for everyone (Residents, Kinfolks, Neighbors…)</a></p>
         </div>
       )}
       {!shown.length && <div className="card"><p>{stage === 'business' ? 'Nobody has started Business Packaging yet.' : 'No job seekers here.'}</p></div>}

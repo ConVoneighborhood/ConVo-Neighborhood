@@ -228,6 +228,7 @@ export default async function Dashboard() {
           {!isDesk(profile) && !['resident', 'neighbor', 'job_seeker', 'kinfolk'].includes(profile.account_type) && !career && (
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>
           )}
+          <a href="/business" className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🏪 Business Packaging</h3><p className="muted">Think for the future: build your own business or side hustle with CVN.</p></a>
           <div className="card"><h3>Notifications</h3><p className="muted">Approvals, messages and updates.</p><p><a className="btn ghost" href="/notifications">View</a></p></div>
         </div>
       )}

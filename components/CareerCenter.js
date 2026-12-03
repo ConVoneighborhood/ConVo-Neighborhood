@@ -1,6 +1,6 @@
 import { isDesk } from '@/lib/roles';
 import { STAGES, STAGE_STEPS, APP_STATUS, SESSION_STATUS, appPill } from '@/lib/career';
-import { BusinessOptIn, BusinessDetails, BPCheck } from '@/components/CareerTools';
+import BusinessPackaging from '@/components/BusinessPackaging';
 import { ProfileForm, StaffPanel, Goals, VisionBoard, BookSession, SessionActions, AddApplication, AppStatus } from '@/components/CareerTools';
 import Linkify from '@/components/Linkify';
 
@@ -16,12 +16,7 @@ export default async function CareerCenter({ supabase, userId, viewer, profile }
     supabase.from('job_applications').select('*').eq('user_id', userId).order('updated_at', { ascending: false }),
     supabase.rpc('car_people', { p_user: userId }),
   ]);
-  const [{ data: bpSteps }, { data: bpProg }] = await Promise.all([
-    supabase.from('bp_steps').select('*').eq('active', true).order('position'),
-    supabase.from('bp_progress').select('*').eq('user_id', userId),
-  ]);
-  const bpDone = new Set((bpProg || []).map((x) => x.step_id));
-  const bpCount = (bpSteps || []).filter((x) => bpDone.has(x.id)).length;
+
   if (!c) return null;
   const who = Object.fromEntries((people || []).map((p) => [p.id, p]));
   const me = viewer.id === userId;
@@ -119,29 +114,7 @@ export default async function CareerCenter({ supabase, userId, viewer, profile }
             <div style={{ marginTop: 10 }}><BookSession userId={userId} /></div>
           </div>
 
-          <div className="card" id="business" style={{ borderTop: '6px solid #a87508' }}>
-            <h2>🏪 Business Packaging</h2>
-            {!c.bp_opt_in ? (
-              me ? <>
-                <p style={{ marginTop: 0 }}>Want to grow your own business or side hustle? When you are ready, you can choose to invest some of your earnings with CVN to package your business, step by step. This is <b>only by your choice</b>.</p>
-                <BusinessOptIn c={c} />
-              </> : <p className="muted" style={{ marginTop: 0 }}>Not started. Only the member can choose to start Business Packaging.</p>
-            ) : (
-              <>
-                <p style={{ marginTop: 0 }}><b>{c.bp_business_name || 'Their business'}</b> · {c.bp_kind === 'business' ? 'Full business' : 'Side hustle'}{c.bp_opted_at ? <span className="muted"> · started {d(c.bp_opted_at)}</span> : null}</p>
-                {c.bp_idea && <p className="muted" style={{ marginTop: 0 }}>{c.bp_idea}</p>}
-                <div className="bar" style={{ margin: '8px 0 4px' }}><span style={{ width: `${(bpSteps || []).length ? (100 * bpCount) / bpSteps.length : 0}%` }} /></div>
-                <p className="muted" style={{ marginTop: 0 }}>{bpCount} of {(bpSteps || []).length} steps done{!manage ? ' · your consultant checks these off as each one is delivered' : ''}</p>
-                {(bpSteps || []).map((st) => (
-                  <div key={st.id} className="file-row" style={{ alignItems: 'center' }}>
-                    <BPCheck userId={userId} step={st} done={bpDone.has(st.id)} manage={manage} />
-                  </div>
-                ))}
-                {(me || manage) && <BusinessDetails c={c} isSelf={me} />}
-              </>
-            )}
-            {!c.bp_opt_in && c.bp_opted_at && bpCount > 0 && <p className="muted">Paused · {bpCount} steps were done before.</p>}
-          </div>
+          <BusinessPackaging supabase={supabase} userId={userId} viewer={viewer} compact />
 
           <div className="card" id="profile">
             <h2>Profile & resume</h2>
