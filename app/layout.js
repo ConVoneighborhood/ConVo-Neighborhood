@@ -5,7 +5,7 @@ import { isStaff, isDesk, isMaster } from '@/lib/roles';
 export const metadata = { title: 'ConVo Neighborhood Portal', description: 'ConVo is Conversation — the CVN workstation portal.' };
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false, firm = null;
+  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0;
   try {
     const s = await getSession();
     profile = s.profile;
@@ -14,6 +14,8 @@ export default async function RootLayout({ children }) {
     if (profile) {
       const { count } = await s.supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null);
       unread = count || 0;
+      const { data: cu } = await s.supabase.rpc('chat_unread_total');
+      chatUnread = Number(cu || 0);
       const { data: c } = await s.supabase.from('career_profiles').select('user_id').eq('user_id', profile.id).maybeSingle();
       career = !!c;
     }
@@ -27,6 +29,7 @@ export default async function RootLayout({ children }) {
             {profile ? (
               <>
                 <a href="/dashboard">Workstation</a>
+                {profile.status === 'approved' && <a href="/messages" aria-label={`Messages, ${chatUnread} unread`}>💬 Messages{chatUnread > 0 && <span className="badge">{chatUnread}</span>}</a>}
                 {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
                 {profile.status === 'approved' && (profile.account_type === 'neighbor' || isDesk(profile)) && <a href="/invoices">Invoices</a>}
                 {profile.status === 'approved' && (career || profile.account_type === 'job_seeker') && <a href="/career">Career</a>}

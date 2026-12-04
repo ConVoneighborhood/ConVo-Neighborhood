@@ -16,6 +16,8 @@ const SECTIONS = [
   ['/kinfolk', '🤝', 'Alliance Hall', 'Partners, referrals, meetings'],
   ['/onboarding', '📚', 'Onboarding', 'All 36 tests, every stage open'],
   ['/mentor', '✍️', 'Mentor tools', 'Grading, sign-offs, supervisor forms'],
+  ['/messages', '💬', 'Messages', 'Chat, groups and video calls'],
+  ['/meetings', '🗓', 'Meetings', 'Scheduled video meetings'],
   ['/shop', '🛍', 'Services (member view)', 'What members see and request'],
   ['/notifications', '🔔', 'Notifications', 'Your alerts'],
 ];
