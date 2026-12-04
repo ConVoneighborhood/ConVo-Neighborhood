@@ -102,3 +102,5 @@ details > summary::-webkit-details-marker { display: none; }
 .chapter.current { border-color: #2f6fd1; background: #f1f6ff; }
 .chapter.passed { border-color: #bfe0b8; background: #f4fbf2; }
 .chapter.locked { opacity: .55; }
+.sitefoot { margin-top: 40px; padding: 18px 0 28px; border-top: 2px solid var(--line); color: var(--muted); font-size: .9rem; }
+.sitefoot a { color: var(--rust); }

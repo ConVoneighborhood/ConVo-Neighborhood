@@ -9,9 +9,10 @@ export default async function Admin() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   if (!isDesk(profile)) return <div className="card"><h1>Command Deck</h1><p>Only the Owner, Part Owners, Admins and Admin Assistants can open this page.</p></div>;
-  const [{ data: people }, { data: alerts }] = await Promise.all([
+  const [{ data: people }, { data: alerts }, { data: deps }] = await Promise.all([
     supabase.from('profiles').select('id,member_id,member_no,email,professional_name,account_type,status,approved_by,approved_at,paying,country,region,department,role_category,notes,supervisor_id,created_at').order('member_no'),
     supabase.from('notifications').select('*').eq('user_id', user.id).is('read_at', null).order('created_at', { ascending: false }).limit(8),
+    supabase.from('cvn_departments').select('name').eq('active', true).order('position'),
   ]);
-  return <CommandDeck people={people || []} me={profile} alerts={alerts || []} />;
+  return <CommandDeck people={people || []} me={profile} alerts={alerts || []} departments={(deps || []).map((d) => d.name)} />;
 }

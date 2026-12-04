@@ -6,7 +6,7 @@ import { ACCOUNT_TYPES, STAFF, STATUS_TEXT, label, theme } from '@/lib/roles';
 const STAFFISH = ['owner', 'part_owner', 'admin', 'admin_assistant', 'c_suite', 'board', 'mentor', 'supervisor'];
 const fmt = (d) => (d ? new Date(d).toLocaleDateString() : '');
 
-export default function CommandDeck({ people, me, alerts }) {
+export default function CommandDeck({ people, me, alerts, departments = [] }) {
   const supabase = useMemo(() => createClient(), []);
   const [rows, setRows] = useState(people);
   const [tab, setTab] = useState(people.some((p) => p.status === 'pending') ? 'approvals' : 'registry');
@@ -133,7 +133,7 @@ export default function CommandDeck({ people, me, alerts }) {
                     onChange={(e) => rpc('cvn_set_paying', { p_user: p.id, p_paying: e.target.checked }, e.target.checked && p.account_type === 'job_seeker' ? `${p.professional_name} is paying and moved to a Neighbor account.` : 'Saved')} />
                   <span><b>Paying</b>{p.account_type === 'job_seeker' && <span className="muted"> · moves them to a Neighbor account</span>}</span>
                 </label>
-                <RegistryFields p={p} onSave={(d, r, n) => rpc('cvn_update_member', { p_user: p.id, p_department: d, p_role_category: r, p_notes: n }, 'Saved')} />
+                <RegistryFields p={p} departments={departments} onSave={(d, r, n) => rpc('cvn_update_member', { p_user: p.id, p_department: d, p_role_category: r, p_notes: n }, 'Saved')} />
                 <div className="row-actions" style={{ marginTop: 10 }}>
                   {canDecide(p) && p.status !== 'approved' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: null }, `${p.professional_name} approved.`)}>Approve</button>}
                   {(['owner', 'part_owner'].includes(me.account_type) || me.is_master) && canDecide(p) && p.status === 'approved' && <button className="btn red sm" onClick={() => { if (window.confirm(`Suspend ${p.professional_name}? They will lose access until restored.`)) rpc('cvn_set_status', { p_user: p.id, p_status: 'suspended', p_note: null }, `${p.professional_name} suspended.`); }}>Suspend</button>}
@@ -162,7 +162,7 @@ export default function CommandDeck({ people, me, alerts }) {
   );
 }
 
-function RegistryFields({ p, onSave }) {
+function RegistryFields({ p, onSave, departments = [] }) {
   const [d, setD] = useState(p.department || '');
   const [r, setR] = useState(p.role_category || '');
   const [n, setN] = useState(p.notes || '');
@@ -170,7 +170,7 @@ function RegistryFields({ p, onSave }) {
   return (
     <div>
       <div className="fields">
-        <div><label>Department</label><input value={d} onChange={(e) => setD(e.target.value)} placeholder="e.g. Job Consulting" /></div>
+        <div><label>Department</label><input list={`deps-${p.id}`} value={d} onChange={(e) => setD(e.target.value)} placeholder="e.g. Job Consulting" /><datalist id={`deps-${p.id}`}>{departments.map((x) => <option key={x} value={x} />)}</datalist></div>
         <div><label>Role or category</label><input value={r} onChange={(e) => setR(e.target.value)} placeholder="e.g. SE contractor (Full-Stack)" /></div>
       </div>
       <label>Notes</label>

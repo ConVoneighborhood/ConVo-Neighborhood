@@ -16,6 +16,7 @@ const SECTIONS = [
   ['/kinfolk', '🤝', 'Alliance Hall', 'Partners, referrals, meetings'],
   ['/onboarding', '📚', 'Onboarding', 'All 36 tests, every stage open'],
   ['/mentor', '✍️', 'Mentor tools', 'Grading, sign-offs, supervisor forms'],
+  ['/shop', '🛍', 'Services (member view)', 'What members see and request'],
   ['/notifications', '🔔', 'Notifications', 'Your alerts'],
 ];
 
@@ -28,6 +29,16 @@ export default async function Configure() {
     supabase.rpc('cfg_tables'),
     supabase.from('profiles').select('id,professional_name,member_id,account_type,status,is_master').eq('status', 'approved').order('member_no'),
   ]);
+  const { count: newRequests } = await supabase.from('service_requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
+  const PANELS = [
+    ['/configure/firm', '🏢', 'Firm profile & brand', 'Name, tagline, contact, colors, socials'],
+    ['/configure/services', '🛍', 'Services & pricing', 'What CVN sells: anyone can buy'],
+    ['/configure/requests', '📥', 'Service requests', `${newRequests || 0} new · turn requests into projects`],
+    ['/configure/departments', '🏛', 'Departments', 'Branding, Consulting, Software Engineering…'],
+    ['/configure/rules', '📏', 'Rules & thresholds', 'SE check-ins, onboarding pass mark, rapport'],
+    ['/configure/integrations', '🔌', 'Integrations', 'Supabase, Google, Vercel, Stripe, profitize.ai…'],
+    ['/configure/activity', '🧾', 'Activity log', 'Who changed what, and when'],
+  ];
   const counts = Object.fromEntries((tables || []).map((t) => [t.table_name, t.row_count]));
   const masters = (people || []).filter((p) => p.account_type === 'owner' || p.is_master);
 
@@ -40,8 +51,18 @@ export default async function Configure() {
       </section>
 
       <nav className="tabs">
-        {[['sections', 'Every section'], ['data', 'Platform data'], ['broadcast', 'Message everyone'], ['masters', 'Master access']].map(([k, v]) => <a key={k} href={`#${k}`}>{v}</a>)}
+        {[['panels', 'Control panels'], ['sections', 'Every section'], ['data', 'Platform data'], ['broadcast', 'Message everyone'], ['masters', 'Master access']].map(([k, v]) => <a key={k} href={`#${k}`}>{v}</a>)}
       </nav>
+
+      <div className="card" id="panels">
+        <h2>Control panels</h2>
+        <p className="muted" style={{ marginTop: 0 }}>Run the firm: branding, consulting and software engineering, open to anyone who wants to buy.</p>
+        <div className="grid">
+          {PANELS.map(([href, icon, name, what]) => (
+            <a key={href} href={href} className="card project-card" style={{ margin: 0, borderTop: '6px solid #b3261e' }}><b>{icon} {name}</b><p className="muted" style={{ margin: '4px 0 0', fontSize: '.9rem' }}>{what}</p></a>
+          ))}
+        </div>
+      </div>
 
       <div className="card" id="sections">
         <h2>Every section</h2>

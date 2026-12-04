@@ -5,10 +5,12 @@ import { isStaff, isDesk, isMaster } from '@/lib/roles';
 export const metadata = { title: 'ConVo Neighborhood Portal', description: 'ConVo is Conversation — the CVN workstation portal.' };
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false;
+  let profile = null, unread = 0, career = false, firm = null;
   try {
     const s = await getSession();
     profile = s.profile;
+    const { data: f } = await s.supabase.from('cvn_settings').select('value').eq('key', 'firm').maybeSingle();
+    firm = f?.value || null;
     if (profile) {
       const { count } = await s.supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null);
       unread = count || 0;
@@ -32,6 +34,7 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && (profile.account_type === 'kinfolk' || isDesk(profile) || isStaff(profile)) && <a href="/kinfolk">Alliance Hall</a>}
                 {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
                 {profile.status === 'approved' && <a href="/business">Business</a>}
+                {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
                 {isStaff(profile) && <a href="/mentor">Mentor</a>}
@@ -50,6 +53,13 @@ export default async function RootLayout({ children }) {
         </header>
         <div className="groove" />
         <main className="wrap">{children}</main>
+        <footer className="sitefoot">
+          <div className="wrap">
+            <b>{firm?.name || 'ConVo Neighborhood'}</b> · {firm?.tagline || 'Think for the future.'}
+            {firm?.city ? ` · ${firm.city}` : ''}{firm?.email ? <> · <a href={`mailto:${firm.email}`}>{firm.email}</a></> : null}
+            {firm?.website ? <> · <a href={firm.website}>Website</a></> : null}
+          </div>
+        </footer>
       </body>
     </html>
   );
