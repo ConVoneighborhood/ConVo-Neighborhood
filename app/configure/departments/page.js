@@ -19,8 +19,8 @@ export default async function Departments() {
   return (
     <>
       <CfgHero title="🏛 Departments" sub="The firm’s departments. They appear in the member registry and on services." />
-      <ListEditor table="cvn_departments" rows={rows || []} fields={fields} addLabel="+ Add a department"
-        title={(r) => r.name} summary={(r) => `Lead: ${names[r.lead_id] || '—'}${r.description ? ' · ' + r.description : ''}`} />
+      <ListEditor table="cvn_departments" fields={fields} addLabel="+ Add a department"
+        rows={(rows || []).map((r) => ({ ...r, _title: r.name, _summary: `Lead: ${names[r.lead_id] || '—'}${r.description ? ' · ' + r.description : ''}` }))} />
     </>
   );
 }

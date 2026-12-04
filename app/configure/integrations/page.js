@@ -20,9 +20,8 @@ export default async function Integrations() {
   return (
     <>
       <CfgHero title="🔌 Integrations" sub="Every connected service, from System Setup → Integrations & Data. Never paste passwords, API keys or secrets here. Keep those in each service’s own dashboard." />
-      <ListEditor table="cvn_integrations" rows={rows || []} fields={fields} addLabel="+ Add an integration"
-        title={(r) => `${label[r.status]?.split(' ')[0] || ''} ${r.name}`}
-        summary={(r) => [label[r.status]?.replace(/^\S+ /, ''), r.phase && `Phase ${r.phase}`, r.purpose, r.notes].filter(Boolean).join(' · ')} />
+      <ListEditor table="cvn_integrations" fields={fields} addLabel="+ Add an integration"
+        rows={(rows || []).map((r) => ({ ...r, _title: `${label[r.status]?.split(' ')[0] || ''} ${r.name}`, _summary: [label[r.status]?.replace(/^\S+ /, ''), r.phase && `Phase ${r.phase}`, r.purpose, r.notes].filter(Boolean).join(' · ') }))} />
     </>
   );
 }

@@ -211,6 +211,7 @@ export function ApplyOnboardingRules() {
 function blankFrom(fields) { return Object.fromEntries(fields.map((f) => [f.key, f.type === 'checkbox' ? (f.default ?? false) : (f.default ?? '')])); }
 function clean(row, fields) {
   const out = {};
+  // _title/_summary are display-only.
   for (const f of fields) {
     let v = row[f.key];
     if (f.type === 'checkbox') v = !!v;
@@ -241,7 +242,9 @@ function EditFields({ fields, row, setRow }) {
   );
 }
 
-export function ListEditor({ table, rows, fields, title, summary, addLabel = '+ Add' }) {
+export function ListEditor({ table, rows, fields, addLabel = '+ Add' }) {
+  const title = (r) => r._title;
+  const summary = (r) => r._summary;
   const { act, busy, msg } = useAct();
   const [edit, setEdit] = useState(null);
   const [adding, setAdding] = useState(null);

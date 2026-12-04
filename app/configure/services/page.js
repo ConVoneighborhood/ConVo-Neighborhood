@@ -25,8 +25,8 @@ export default async function Services() {
   return (
     <>
       <CfgHero title="🛍 Services & pricing" sub="Everything CVN sells: services, products and packages. Anyone can buy, including Neighbors, Job Seekers, Residents and Kinfolks. Members see the visible ones under Services." />
-      <ListEditor table="cvn_services" rows={rows || []} fields={fields} addLabel="+ Add a service or product"
-        title={(r) => `${r.featured ? '⭐ ' : ''}${r.name}`} summary={(r) => `${r.department || 'No department'} · ${price(r)}${r.description ? ' · ' + r.description : ''}`} />
+      <ListEditor table="cvn_services" fields={fields} addLabel="+ Add a service or product"
+        rows={(rows || []).map((r) => ({ ...r, _title: `${r.featured ? '⭐ ' : ''}${r.name}`, _summary: `${r.department || 'No department'} · ${price(r)}${r.description ? ' · ' + r.description : ''}` }))} />
     </>
   );
 }
