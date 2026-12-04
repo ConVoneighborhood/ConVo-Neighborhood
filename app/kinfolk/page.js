@@ -16,7 +16,7 @@ export default async function Alliance({ searchParams }) {
   if (!user) redirect('/login?next=/kinfolk');
   if (!profile || profile.status !== 'approved') redirect('/dashboard');
   const kin = profile.account_type === 'kinfolk';
-  const firm = FIRM.includes(profile.account_type);
+  const firm = FIRM.includes(profile.account_type) || !!profile.is_master;
   const desk = isDesk(profile);
   if (!kin && !firm) redirect('/dashboard');
   const sp = await searchParams;

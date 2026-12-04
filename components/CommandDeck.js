@@ -13,8 +13,8 @@ export default function CommandDeck({ people, me, alerts }) {
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
-  const isOwner = me.account_type === 'owner';
-  const canRoles = ['owner', 'admin'].includes(me.account_type);
+  const isOwner = me.account_type === 'owner' || !!me.is_master;
+  const canRoles = ['owner', 'admin'].includes(me.account_type) || !!me.is_master;
   const t = theme(me.account_type);
   const names = Object.fromEntries(rows.map((p) => [p.id, p.professional_name]));
   const mentors = rows.filter((p) => STAFF.includes(p.account_type) && p.status === 'approved');
@@ -114,7 +114,7 @@ export default function CommandDeck({ people, me, alerts }) {
                     <label>Login type</label>
                     {canRoles && p.id !== me.id ? (
                       <select value={p.account_type} onChange={(e) => update(p.id, { account_type: e.target.value })}>
-                        {Object.entries(ACCOUNT_TYPES).filter(([k]) => k !== 'owner' || isOwner).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                        {Object.entries(ACCOUNT_TYPES).filter(([k]) => k !== 'owner' || me.account_type === 'owner').map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                       </select>
                     ) : <div className="pill">{label(p.account_type)}</div>}
                   </div>
@@ -136,8 +136,8 @@ export default function CommandDeck({ people, me, alerts }) {
                 <RegistryFields p={p} onSave={(d, r, n) => rpc('cvn_update_member', { p_user: p.id, p_department: d, p_role_category: r, p_notes: n }, 'Saved')} />
                 <div className="row-actions" style={{ marginTop: 10 }}>
                   {canDecide(p) && p.status !== 'approved' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: null }, `${p.professional_name} approved.`)}>Approve</button>}
-                  {['owner', 'part_owner'].includes(me.account_type) && canDecide(p) && p.status === 'approved' && <button className="btn red sm" onClick={() => { if (window.confirm(`Suspend ${p.professional_name}? They will lose access until restored.`)) rpc('cvn_set_status', { p_user: p.id, p_status: 'suspended', p_note: null }, `${p.professional_name} suspended.`); }}>Suspend</button>}
-                  {['owner', 'part_owner'].includes(me.account_type) && canDecide(p) && p.status === 'suspended' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: 'Restored' }, `${p.professional_name} restored.`)}>Restore</button>}
+                  {(['owner', 'part_owner'].includes(me.account_type) || me.is_master) && canDecide(p) && p.status === 'approved' && <button className="btn red sm" onClick={() => { if (window.confirm(`Suspend ${p.professional_name}? They will lose access until restored.`)) rpc('cvn_set_status', { p_user: p.id, p_status: 'suspended', p_note: null }, `${p.professional_name} suspended.`); }}>Suspend</button>}
+                  {(['owner', 'part_owner'].includes(me.account_type) || me.is_master) && canDecide(p) && p.status === 'suspended' && <button className="btn sm" onClick={() => rpc('cvn_set_status', { p_user: p.id, p_status: 'approved', p_note: 'Restored' }, `${p.professional_name} restored.`)}>Restore</button>}
                 </div>
               </div>
             ))}

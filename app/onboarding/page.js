@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export default async function Onboarding() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
-  const admin = profile?.status === 'approved' && ['owner', 'admin', 'admin_assistant', 'part_owner', 'c_suite'].includes(profile.account_type);
+  const admin = profile?.status === 'approved' && (['owner', 'admin', 'admin_assistant', 'part_owner', 'c_suite'].includes(profile.account_type) || !!profile.is_master);
   const [{ data: stages }, { data: tests }, { data: attempts }, { data: progress }] = await Promise.all([
     supabase.from('onboarding_stages').select('*').order('position'),
     supabase.from('onboarding_tests').select('id,slug,title,kind,stage_id,position,duration_minutes,graded').not('stage_id', 'is', null).order('position'),

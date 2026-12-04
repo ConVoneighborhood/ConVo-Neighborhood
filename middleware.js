@@ -17,7 +17,7 @@ export async function middleware(request) {
   });
   const { data: { user } } = await supabase.auth.getUser();
   const p = request.nextUrl.pathname;
-  const protectedPath = ['/dashboard', '/onboarding', '/mentor', '/admin', '/notifications', '/projects', '/invoices', '/career', '/kinfolk', '/hq', '/business'].some((x) => p.startsWith(x));
+  const protectedPath = ['/dashboard', '/onboarding', '/mentor', '/admin', '/notifications', '/projects', '/invoices', '/career', '/kinfolk', '/hq', '/business', '/configure'].some((x) => p.startsWith(x));
   if (protectedPath && !user) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
