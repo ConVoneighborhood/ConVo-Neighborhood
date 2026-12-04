@@ -1,4 +1,4 @@
--- Master access: the Owner (Minister McNeese) and the Admin Assistant (Minister Yeboah) have full, master editing access.
+-- Master access: the Owner (Minister Mcneece) and the Admin Assistant (Minister Yeboah) have full, master editing access.
 -- Nothing is locked for a master: every table, every rule, every workstation. Plus helpers for the Configure control center.
 
 alter table public.profiles add column if not exists is_master boolean not null default false;
