@@ -5,7 +5,7 @@ import { isStaff, isDesk, isMaster } from '@/lib/roles';
 export const metadata = { title: 'ConVo Neighborhood Portal', description: 'ConVo is Conversation — the CVN workstation portal.' };
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0;
+  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false;
   try {
     const s = await getSession();
     profile = s.profile;
@@ -14,6 +14,8 @@ export default async function RootLayout({ children }) {
     if (profile) {
       const { count } = await s.supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).is('read_at', null);
       unread = count || 0;
+      const { count: bc } = await s.supabase.from('books').select('id', { count: 'exact', head: true });
+      books = (bc || 0) > 0;
       const { data: cu } = await s.supabase.rpc('chat_unread_total');
       chatUnread = Number(cu || 0);
       const { data: c } = await s.supabase.from('career_profiles').select('user_id').eq('user_id', profile.id).maybeSingle();
@@ -37,6 +39,7 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && (profile.account_type === 'kinfolk' || isDesk(profile) || isStaff(profile)) && <a href="/kinfolk">Alliance Hall</a>}
                 {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
                 {profile.status === 'approved' && <a href="/business">Business</a>}
+                {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Books</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
