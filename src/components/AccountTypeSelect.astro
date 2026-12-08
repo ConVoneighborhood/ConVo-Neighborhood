@@ -1,0 +1,100 @@
+---
+// "I am a…" picker. Every choice comes with a short synopsis of who it's for and what that person's home
+// portal holds: shown as a hover tip on each option, in a box under the list once chosen, and in the
+// "What do these mean?" guide.
+import { accountTypes } from '../site.js';
+
+interface Props {
+  label: string;
+  /** Sign-up page: leave out the types only the Owner can set, and add the future-Resident option. */
+  signup?: boolean;
+  /** Placeholder shown until a choice is made (sign-in). Without it, the first type is preselected. */
+  placeholder?: string;
+}
+const { label, signup = false, placeholder } = Astro.props;
+const types = accountTypes.filter((t) => !signup || t.signup !== false);
+const extra = signup
+  ? [{ value: 'future-resident', label: 'Apply for future residents', short: 'Future Resident',
+       about: 'You want to join us as a contractor. Start your Resident application; we review every one and reply by email.' }]
+  : [];
+const all = [...types, ...extra];
+---
+
+<div class="field type-field">
+  <label for="type">{label}</label>
+  <select id="type" name="type" required>
+    {placeholder && <option value="" selected disabled>{placeholder}</option>}
+    {all.map((t) => <option value={t.value} title={t.about} data-about={t.about}>{t.label}</option>)}
+  </select>
+  <p class="about" id="type-about" aria-live="polite" hidden></p>
+  <details class="guide">
+    <summary>What do these mean?</summary>
+    <dl>
+      {all.map((t) => (
+        <div>
+          <dt>{t.short}</dt>
+          <dd>{t.about}</dd>
+        </div>
+      ))}
+    </dl>
+  </details>
+</div>
+
+<script>
+  const select = document.getElementById('type') as HTMLSelectElement;
+  const about = document.getElementById('type-about')!;
+  const show = () => {
+    const text = select.selectedOptions[0]?.dataset.about;
+    about.textContent = text || '';
+    about.hidden = !text;
+  };
+  select.addEventListener('change', show);
+  // Pages may preselect a type from the link (?type=); show its synopsis once they have.
+  addEventListener('DOMContentLoaded', show);
+  setTimeout(show, 0);
+</script>
+
+<style>
+  .about {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--espresso);
+    background: var(--paper);
+    border-left: 4px solid var(--header-orange);
+    border-radius: 8px;
+    max-width: none;
+  }
+
+  .guide {
+    margin-top: 8px;
+    font-size: 0.88rem;
+  }
+
+  .guide summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--sunset-deep);
+  }
+
+  .guide dl {
+    display: grid;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: var(--paper);
+    border-radius: 10px;
+  }
+
+  .guide dt {
+    font-weight: 700;
+  }
+
+  .guide dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+</style>

@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import AuthShell from '../components/AuthShell.astro';
 import GoogleButton from '../components/GoogleButton.astro';
-import { accountTypes, site } from '../site.js';
+import AccountTypeSelect from '../components/AccountTypeSelect.astro';
+import { site } from '../site.js';
 ---
 
 <Layout
@@ -16,14 +17,8 @@ import { accountTypes, site } from '../site.js';
   >
     <h2>Get your key</h2>
     <form id="key-form" novalidate data-portal={site.portalUrl}>
-      <div class="field">
-        <label for="type">Account type</label>
-        <select id="type" name="type">
-          {accountTypes.map((t) => <option value={t.value}>{t.label}</option>)}
-          <option value="future-resident">Apply for future residents</option>
-        </select>
-      </div>
-      <p class="hint" id="type-hint">Neighbor means prospect, customer or client: anyone coming to us with an idea or a project.</p>
+      <AccountTypeSelect label="I am joining as a…" signup />
+      <p class="hint">Choose carefully: you will sign in with this account type every time.</p>
       <GoogleButton id="google-signup" label="Sign up with Google" />
       <button class="btn btn-primary" type="submit" id="key-submit">Create my key with email</button>
     </form>
@@ -34,30 +29,19 @@ import { accountTypes, site } from '../site.js';
 <script>
   import { portalLink } from '../lib/auth.js';
 
-  const hints: Record<string, string> = {
-    neighbor: 'Neighbor means prospect, customer or client: anyone coming to us with an idea or a project.',
-    kinfolk: 'Kinfolk means partner or brand ambassador: people who work with us and represent the brand. Opens after approval.',
-    resident: 'Resident means contractor: the independent professionals already doing the work with us.',
-    'job-seeker': 'Job seekers get free help finding work and planning what comes next.',
-    'admin-assistant': 'Team accounts are approved by the Owner before they open.',
-    board: 'Team accounts are approved by the Owner before they open.',
-    'c-suite': 'Team accounts are approved by the Owner before they open.',
-    'part-owner': 'Ownership accounts are approved by the Owner before they open.',
-    owner: 'Ownership accounts are approved by the Owner before they open.',
-    'future-resident': 'Start your Resident application in the portal. We review every application and reply by email.',
-  };
   const form = document.getElementById('key-form') as HTMLFormElement;
   const type = form.querySelector<HTMLSelectElement>('#type')!;
-  const hint = document.getElementById('type-hint')!;
   const submit = document.getElementById('key-submit')!;
   const portal = form.dataset.portal!;
 
   const params = new URLSearchParams(location.search);
   const wanted = params.get('type');
-  if (wanted && [...type.options].some((o) => o.value === wanted)) type.value = wanted;
+  if (wanted && [...type.options].some((o) => o.value === wanted)) {
+    type.value = wanted;
+    type.dispatchEvent(new Event('change'));
+  }
 
   const sync = () => {
-    hint.textContent = hints[type.value] || '';
     submit.textContent = type.value === 'future-resident' ? 'Start my Resident application' : 'Create my key with email';
   };
   type.addEventListener('change', sync);

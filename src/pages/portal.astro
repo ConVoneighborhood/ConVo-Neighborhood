@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import AuthShell from '../components/AuthShell.astro';
 import GoogleButton from '../components/GoogleButton.astro';
-import { accountTypes, site } from '../site.js';
+import AccountTypeSelect from '../components/AccountTypeSelect.astro';
+import { site } from '../site.js';
 ---
 
 <Layout
@@ -16,14 +17,11 @@ import { accountTypes, site } from '../site.js';
   >
     <h2>Sign in</h2>
     <form id="portal-form" novalidate data-portal={site.portalUrl}>
-      <div class="field">
-        <label for="type">I am a…</label>
-        <select id="type" name="type" required>
-          <option value="" selected disabled>Choose the account type you signed up with</option>
-          {accountTypes.map((t) => <option value={t.value}>{t.label}</option>)}
-        </select>
-        <p class="hint">You can only sign in as the account type you registered with.</p>
-      </div>
+      <AccountTypeSelect label="I am a…" placeholder="Choose the account type you signed up with" />
+      <p class="hint">
+        You can only sign in as the account type you registered with. Picked the wrong one when you signed up?
+        <a href="/contact/?topic=support-business">Ask us</a> and the Owner will reset it.
+      </p>
       <GoogleButton id="google-signin" />
       <button class="btn btn-primary" type="submit">Sign in with email</button>
       <p class="notice" id="portal-status" role="status" hidden></p>
@@ -62,7 +60,7 @@ import { accountTypes, site } from '../site.js';
 
 <style>
   .hint {
-    margin: 0;
+    margin: 0 0 16px;
     font-size: 0.88rem;
     color: var(--ink-soft);
     max-width: none;
