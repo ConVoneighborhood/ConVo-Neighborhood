@@ -8,6 +8,7 @@ import { PLATFORMS, PORTAL_APPS, TOOLS, WALLPAPERS, DEFAULT_LAYOUT } from '@/lib
 import Lottie from '@/components/Lottie';
 import VaultCover from '@/components/VaultCover';
 import OwnerChecklist, { ChecklistGuide } from '@/components/OwnerChecklist';
+import BoardTool from '@/components/BoardTool';
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -146,6 +147,7 @@ export default function Workstation({ me, master, allowed, initialLayout, saved:
     if (a.kind === 'tool') {
       if (a.key === 't-checklist') return <div className="ws-scroll"><OwnerChecklist initial={tasks} /></div>;
       if (a.key === 't-checklist-guide') return <div className="ws-scroll"><ChecklistGuide /></div>;
+      if (a.key === 't-board') return <BoardTool board={layout.board} onChange={(b) => set(() => ({ board: b }))} />;
       if (a.key === 't-notes') return <textarea className="ws-notes" value={layout.notes || ''} placeholder="Jot it down. Your notes save with your workstation." onChange={(e) => set(() => ({ notes: e.target.value }))} />;
     }
     const embed = a.kind === 'platform' ? (w.tryEmbed ?? a.embed) : true;
@@ -154,7 +156,7 @@ export default function Workstation({ me, master, allowed, initialLayout, saved:
         <div className="ws-framewrap">
           <iframe key={w.reload || 0} src={a.url} title={a.name} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
             allow="clipboard-read; clipboard-write; camera; microphone; fullscreen; display-capture" />
-          {a.kind === 'platform' && w.vault && <div className="ws-vault-drawer"><VaultCover platform={a.key} name={a.name} saved={saved.includes(a.key)} onSaved={onSaved} /></div>}
+          {a.kind === 'platform' && w.vault && <div className="ws-vault-drawer"><VaultCover platform={a.key} name={a.name} saved={saved.includes(a.key)} onSaved={onSaved} canEdit={master} /></div>}
           {a.kind === 'platform' && <p className="ws-embed-note">Blank or refused? {a.name} may block being shown inside other sites. <button className="ws-link" onClick={() => win(w.id, { tryEmbed: false })}>Use the launch card</button></p>}
         </div>
       );
@@ -170,8 +172,8 @@ export default function Workstation({ me, master, allowed, initialLayout, saved:
           <a className="btn ghost sm" href={a.url} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
           <button className="btn ghost sm" onClick={() => win(w.id, { tryEmbed: true })}>Try inside this window</button>
         </div>
-        <h4 className="ws-sub">Your {a.name} login</h4>
-        <VaultCover platform={a.key} name={a.name} saved={saved.includes(a.key)} onSaved={onSaved} />
+        <h4 className="ws-sub">{a.name} login{master ? ' · you manage it for everyone' : ''}</h4>
+        <VaultCover platform={a.key} name={a.name} saved={saved.includes(a.key)} onSaved={onSaved} canEdit={master} />
       </div>
     );
   }
@@ -257,7 +259,7 @@ export default function Workstation({ me, master, allowed, initialLayout, saved:
           </div>
           <button className="btn sm" onClick={() => { setDockTo(0); setDock(true); }}>＋ Open app</button>
           <button className="btn ghost sm" onClick={fullScreen}>⛶ Full screen</button>
-          <button className="btn ghost sm" onClick={() => { if (window.confirm('Reset your workstation to the starting layout?')) setLayout({ ...DEFAULT_LAYOUT(master), custom: layout.custom, notes: layout.notes }); }}>Reset</button>
+          <button className="btn ghost sm" onClick={() => { if (window.confirm('Reset your workstation to the starting layout?')) setLayout({ ...DEFAULT_LAYOUT(master), custom: layout.custom, notes: layout.notes, board: layout.board }); }}>Reset</button>
           <span className="ws-status">{status}</span>
         </div>
       </div>

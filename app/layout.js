@@ -3,6 +3,7 @@ import { getSession } from '@/lib/supabase/server';
 import { isStaff, isDesk, isMaster } from '@/lib/roles';
 import { SITE_URL, PORTAL_HOST } from '@/lib/site';
 import { hasWorkstation } from '@/lib/workstation';
+import WelcomeSplash from '@/components/WelcomeSplash';
 
 export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
 
@@ -13,10 +14,11 @@ const inFrame = `try{if(window.self!==window.top)document.documentElement.classL
 const year = new Date().getFullYear();
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false;
+  let profile = null, signedInAt = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false;
   try {
     const s = await getSession();
     profile = s.profile;
+    signedInAt = s.user?.last_sign_in_at || null;
     const { data: f } = await s.supabase.from('cvn_settings').select('value').eq('key', 'firm').maybeSingle();
     firm = f?.value || null;
     if (profile) {
@@ -77,6 +79,7 @@ export default async function RootLayout({ children }) {
           </div>
         </header>
         <div className="hood-strip" aria-hidden="true" />
+        {profile && <WelcomeSplash name={profile.professional_name} signedInAt={signedInAt} />}
         <main className="wrap">{children}</main>
         <footer className="sitefoot">
           <div className="wrap foot-top">

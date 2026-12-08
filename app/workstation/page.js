@@ -20,7 +20,7 @@ export default async function WorkstationPage() {
 
   const [{ data: lay, error: layErr }, { data: logins }, tasksRes] = await Promise.all([
     supabase.from('workstation_layouts').select('layout').eq('user_id', user.id).maybeSingle(),
-    supabase.from('platform_logins').select('platform').eq('user_id', user.id),
+    supabase.from('shared_platform_logins').select('platform'),
     master ? supabase.from('owner_tasks').select('*').order('position') : Promise.resolve({ data: [] }),
   ]);
 

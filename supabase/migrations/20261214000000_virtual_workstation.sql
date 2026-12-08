@@ -1,7 +1,6 @@
 -- Virtual Workstation (design layer for the back office). Adds new tables only; nothing existing changes.
 --   workstation_layouts : each person's dual-screen layout, windows, wallpaper (only they can read or write it)
---   platform_logins     : each person's own usernames and passwords for back-office platforms, stored ENCRYPTED
---                          by the website (key in the CVN_VAULT_KEY environment variable). Only the owner of a row can see it.
+--   shared_platform_logins : back-office platform logins, written by the Owner only, shown in every workstation (encrypted)
 --   owner_tasks         : the Owner Master Checklist (masters only)
 
 create table if not exists public.workstation_layouts (
@@ -14,17 +13,28 @@ drop policy if exists "ws layout self" on public.workstation_layouts;
 create policy "ws layout self" on public.workstation_layouts for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-create table if not exists public.platform_logins (
-  user_id uuid not null references public.profiles (id) on delete cascade default auth.uid(),
-  platform text not null,
+-- Who gets a Virtual Workstation: approved Residents, the firm team and leadership. Not Neighbors, Job Seekers or Kinfolks.
+create or replace function public.cvn_has_workstation(uid uuid default auth.uid())
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = uid and status = 'approved'
+    and (is_master or account_type in ('resident', 'owner', 'part_owner', 'admin', 'admin_assistant', 'c_suite', 'board', 'mentor', 'supervisor')));
+$$;
+
+-- Back-office platform logins. One login per platform, written and updated by the Owner (and masters) only.
+-- Every workstation sees the same login, so an Owner update reaches everyone at once.
+-- Stored ENCRYPTED by the website (key in the CVN_VAULT_KEY environment variable).
+create table if not exists public.shared_platform_logins (
+  platform text primary key,
   secret text not null,
-  updated_at timestamptz not null default now(),
-  primary key (user_id, platform)
+  updated_by uuid references public.profiles (id) default auth.uid(),
+  updated_at timestamptz not null default now()
 );
-alter table public.platform_logins enable row level security;
-drop policy if exists "vault self" on public.platform_logins;
-create policy "vault self" on public.platform_logins for all
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
+alter table public.shared_platform_logins enable row level security;
+drop policy if exists "vault read workstation" on public.shared_platform_logins;
+create policy "vault read workstation" on public.shared_platform_logins for select using (public.cvn_has_workstation());
+drop policy if exists "vault write masters" on public.shared_platform_logins;
+create policy "vault write masters" on public.shared_platform_logins for all
+  using (public.cvn_is_master()) with check (public.cvn_is_master());
 
 create table if not exists public.owner_tasks (
   id uuid primary key default gen_random_uuid(),
