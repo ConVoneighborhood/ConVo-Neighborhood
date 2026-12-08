@@ -20,7 +20,10 @@ Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain i
 | Brand colors and fonts | `src/styles/global.css` |
 | Pages | `src/pages/` |
 | Home icon band (labels, links) and account types | `src/site.js` |
-| Services, prices and tiers | `src/content.js` (`services`) |
+| Services: details, prices and tiers (one page each at `/services/<id>/`) | `src/content.js` (`services`) |
+| Master pricing list popup | `src/components/PricingDialog.astro` |
+| Floating gold key (sign in / create digital key) | `src/components/KeyFab.astro` |
+| Neighborhood banner at the top of every page | `src/components/HoodBanner.astro` |
 | Checkout links for "Buy now" (Stripe Payment Links) | `src/payments.js` |
 | Logo and images | `public/images/`, `public/favicon.png` |
 | Lottie animations | `public/lottie/`, built by `scripts/build-lotties.py` from `design/lottie-src/` |
@@ -38,4 +41,18 @@ To rebuild the animations after changing artwork in `design/lottie-src/`:
 
 ```bash
 python3 scripts/build-lotties.py
+```
+
+The website-services animation is built from cut-out parts of the illustration so the man can move. To re-cut them
+(needs `pip install opencv-python-headless`):
+
+```bash
+python3 scripts/split-web-builder.py
+```
+
+The downloadable price list (`public/convo-neighborhood-pricing.pdf`) is printed from the `/pricing/` page. After
+changing prices:
+
+```bash
+npm run build && node scripts/build-pricing-pdf.cjs && npm run build
 ```

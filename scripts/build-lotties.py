@@ -153,8 +153,10 @@ def ks(p=(0, 0), a=(0, 0), s=100, r=0, o=100):
 
 
 class Comp:
-    def __init__(self, name, w, h):
+    def __init__(self, name, w, h, op=None):
+        """op: give a length in frames for a plain loop with no hover pop (banners, photo scenes)."""
         self.name, self.w, self.h = name, w, h
+        self.op = op or END
         self.layers, self.assets = [], []
         # Null layer that carries the hover pop for the whole scene.
         self.root = 1
@@ -164,18 +166,47 @@ class Comp:
                      s=an((0, [100, 100, 100]), (IDLE, [100, 100, 100]), (IDLE + 9, [109, 109, 100]),
                           (IDLE + 18, [97, 97, 100]), (END, [100, 100, 100])),
                      r=an((0, 0), (IDLE, 0), (IDLE + 8, -4), (IDLE + 16, 3), (END, 0))),
-            "ip": 0, "op": END, "st": 0, "bm": 0,
+            "ip": 0, "op": self.op, "st": 0, "bm": 0,
         })
+        if op:
+            self.layers[0]["ks"] = ks(p=(w / 2, h / 2))
 
-    def _push(self, layer):
-        layer.update({"ddd": 0, "ind": len(self.layers) + 1, "parent": self.root, "sr": 1, "ao": 0,
-                      "ip": 0, "op": END, "st": 0, "bm": 0})
+    def _push(self, layer, parent=None):
+        layer.update({"ddd": 0, "ind": len(self.layers) + 1, "parent": parent or self.root, "sr": 1, "ao": 0,
+                      "ip": 0, "op": self.op, "st": 0, "bm": 0})
         # Children of the null are positioned relative to the scene centre.
         self.layers.append(layer)
+        return layer["ind"]
 
-    def shapes(self, name, *items, **k):
+    def part(self, name, file, pivot, scale, embed, parent=None, parent_origin=None, **k):
+        """Embed one cut-out part (same canvas as its siblings) that rotates around `pivot`.
+
+        pivot, parent_origin: pixel coordinates on the original artwork.
+        scale: display scale of the artwork in this comp; embed: scale the pixels are stored at.
+        With `parent`, the part follows that layer (an arm carrying its hand); parent_origin is the
+        parent's crop origin so positions can be given in the parent's pixel space."""
+        im = Image.open(os.path.join(SRC, file)).convert("RGBA")
+        x0, y0, x1, y1 = im.getbbox()
+        px = im.crop((x0, y0, x1, y1))
+        px = px.resize((max(1, round(px.width * embed)), max(1, round(px.height * embed))), Image.LANCZOS)
+        buf = io.BytesIO()
+        px.save(buf, "WEBP", quality=88, method=6)
+        aid = "img_%d" % len(self.assets)
+        self.assets.append({"id": aid, "w": px.width, "h": px.height, "u": "", "e": 1,
+                            "p": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()})
+        k["a"] = ((pivot[0] - x0) * embed, (pivot[1] - y0) * embed)
+        if parent:
+            k["p"] = ((pivot[0] - parent_origin[0]) * embed, (pivot[1] - parent_origin[1]) * embed)
+            k.setdefault("s", 100)
+        else:
+            k.setdefault("p", (pivot[0] * scale - self.w / 2, pivot[1] * scale - self.h / 2))
+            k.setdefault("s", scale / embed * 100)
+        ind = self._push({"ty": 2, "nm": name, "refId": aid, "ks": ks(**k)}, parent)
+        return ind, (x0, y0)
+
+    def shapes(self, name, *items, parent=None, **k):
         # Items are listed back-to-front; Lottie wants top-first.
-        self._push({"ty": 4, "nm": name, "shapes": list(reversed(items)), "ks": ks(**k)})
+        return self._push({"ty": 4, "nm": name, "shapes": list(reversed(items)), "ks": ks(**k)}, parent)
 
     def image(self, name, file, box, **k):
         """Embed design/lottie-src/<file> scaled to fit box (w, h) at 2x for sharp screens."""
@@ -199,9 +230,10 @@ class Comp:
         self._push({"ty": 2, "nm": name, "refId": aid, "ks": ks(**k)})
 
     def save(self):
-        doc = {"v": "5.12.2", "fr": FR, "ip": 0, "op": END, "w": self.w, "h": self.h, "nm": self.name,
+        doc = {"v": "5.12.2", "fr": FR, "ip": 0, "op": self.op, "w": self.w, "h": self.h, "nm": self.name,
                "ddd": 0, "assets": self.assets, "layers": list(reversed(self.layers)),
-               "markers": [{"tm": 0, "cm": "idle", "dr": IDLE}, {"tm": IDLE, "cm": "hover", "dr": END - IDLE}]}
+               "markers": [{"tm": 0, "cm": "idle", "dr": IDLE}, {"tm": IDLE, "cm": "hover", "dr": END - IDLE}]
+               if self.op == END else []}
         os.makedirs(OUT, exist_ok=True)
         f = os.path.join(OUT, self.name + ".json")
         with open(f, "w") as fh:
@@ -318,18 +350,71 @@ def scene(name):
 
 
 def svc_website():
-    c = Comp("svc-website", W, H)
-    c.shapes("backdrop", group(ell(250), fill(C["panel_dk"], 40)), s=loop([[100, 100], [104, 104]]))
-    c.image("builder", "web-builder.png", (330, 270), p=loop([[0, 0], [0, -5]]))
-    # A cursor clicks the search card, and a progress bar fills along the page.
-    c.shapes("progress",
-             group(rect(120, 8, 4), fill(C["white"])),
-             group(rect(120, 8, 4), fill(C["orange"]),
-                   s=an((0, [0, 100]), (90, [100, 100]), (110, [100, 100]), (IDLE, [0, 100]), (END, [100, 100])),
-                   a=(-60, 0), p=(-60, 0)),
-             p=(-70, 118))
-    sparkle(c, "sp1", 150, -110, 10, C["gold"], 20)
-    sparkle(c, "sp2", -160, -70, 8, C["orange"], 70)
+    """The website builder, rebuilt from cut-out parts so he actually moves: he waves the Search
+    card, beckons with his other hand and turns his head while the page types, loads and fills in."""
+    c = Comp("svc-website", 800, 643)
+    S, E = 800 / 1977, 0.46  # display scale of the artwork, stored pixel scale
+    P = "web-builder-parts/"
+    X = lambda x, y: (x * S - 400, y * S - 321.5)  # artwork pixels -> comp coordinates
+
+    c.part("page", P + "page.png", (988, 794), S, E)
+
+    # Typing in the search bar, with a blinking caret.
+    typed = an((0, [0, 100]), (40, [100, 100]), (100, [100, 100]), (112, [0, 100]), (IDLE, [0, 100]), (END, [100, 100]))
+    caret_x = an((0, [0, 0]), (40, [330, 0]), (100, [330, 0]), (112, [0, 0]), (IDLE, [0, 0]), (END, [330, 0]))
+    c.shapes("typing", group(rect(330, 22, 11, p=(165, 0)), fill(C["navy"], 80), s=typed, a=(0, 0), p=(0, 0)),
+             p=X(290, 316), s=S * 100)
+    c.shapes("caret", group(rect(6, 46, 3), fill(C["orange"],
+                                                 an(*[(t, 100 if (t // 8) % 2 == 0 else 0) for t in range(0, 121, 8)],
+                                                    (END, 100))), p=caret_x),
+             p=X(300, 318), s=S * 100)
+    c.shapes("magnifier", group(ell(70), stroke(C["orange"], 8)), p=X(1135, 318),
+             s=loop([[100, 100], [100, 100], [135, 135], [100, 100]]), o=loop([0, 0, 70, 0]))
+
+    # Page content loads in: text lines grow, the image block fades up.
+    for i, (y, w) in enumerate([(578, 800), (632, 120), (695, 860), (752, 860), (1012, 430), (1075, 600)]):
+        d = 10 + i * 9
+        grow = an((0, [0, 100]), (d, [0, 100]), (d + 22, [100, 100]), (104, [100, 100]), (114, [0, 100]),
+                  (IDLE, [0, 100]), (END, [100, 100]))
+        x = 725 if i < 4 else 360
+        c.shapes("line%d" % i, group(rect(w, 26, 13, p=(w / 2, 0)), fill(C["orange"] if i == 1 else "#B9B8DA"),
+                                     s=grow, a=(0, 0)), p=X(x, y), s=S * 100)
+
+    # The man: body breathes, arms swing from the shoulders, hands wave from the wrists/elbows.
+    c.part("body", P + "body.png", (1240, 1589), S, E, s=loop([[S / E * 100, S / E * 100], [S / E * 100, S / E * 101.8]]))
+    left, lo = c.part("arm-left", P + "arm-left.png", (900, 1180), S, E,
+                      r=loop([0, 5, -3, 6, -2], hover=[(IDLE + 10, 10), (END, 0)]))
+    c.part("hand-left", P + "hand-left.png", (150, 1000), S, E, parent=left, parent_origin=lo,
+           r=loop([0, 20, -8, 22, -6], hover=[(IDLE + 8, 30), (IDLE + 18, -10), (END, 0)]))
+    right, ro = c.part("arm-right", P + "arm-right.png", (1480, 1090), S, E,
+                       r=loop([0, -5, 3, -6, 2], hover=[(IDLE + 10, -9), (END, 0)]))
+    c.part("forearm-right", P + "forearm-right.png", (1880, 810), S, E, parent=right, parent_origin=ro,
+           r=loop([0, 12, -4, 15, 2], hover=[(IDLE + 8, 22), (IDLE + 18, -6), (END, 0)]))
+    c.part("head", P + "head.png", (1240, 960), S, E, r=loop([0, -5, 0, 4, 0]),
+           p=loop([list(X(1240, 960)), [X(1240, 960)[0], X(1240, 960)[1] - 6]]))
+
+    # Cursor glides in and clicks the page; a ring pops where it clicks.
+    cur = loop([list(X(520, 1180)), list(X(560, 1150)), list(X(700, 1060)), list(X(700, 1060)), list(X(560, 1150))])
+    arrow = path([(0, 0), (0, 44), (12, 33), (22, 54), (30, 50), (20, 30), (36, 30)])
+    c.shapes("cursor", group(arrow, fill(C["navy"]), stroke(C["white"], 4)), p=cur, s=S * 160)
+    c.shapes("click", group(ell(60), stroke(C["orange"], 6),
+                            s=an((0, [0, 0]), (44, [0, 0]), (60, [160, 160]), (IDLE, [160, 160]), (END, [160, 160]))),
+             p=X(700, 1060), s=S * 100, o=an((0, 0), (44, 0), (46, 100), (60, 0), (IDLE, 0), (END, 0)))
+
+    # Floating badges around the page.
+    def badge(name, x, y, color, glyph, d):
+        bob = loop([[x, y], [x, y - 12], [x, y], [x, y + 6]])
+        c.shapes(name, group(rect(64, 64, 18), fill(color)), *glyph, p=bob, r=loop([-6, 6]),
+                 s=an((0, [100, 100]), (d, [100, 100]), (d + 8, [118, 118]), (d + 16, [100, 100]), (IDLE, [100, 100]),
+                      (IDLE + 10, [125, 125]), (END, [100, 100])))
+
+    badge("code", -330, -170, C["navy"], [group(path([(-10, -12), (-22, 0), (-10, 12)], closed=False),
+                                                 path([(10, -12), (22, 0), (10, 12)], closed=False), stroke(C["white"], 5))], 20)
+    badge("check", -350, 150, C["green"], [group(path([(-14, 0), (-4, 10), (16, -12)], closed=False), stroke(C["white"], 6))], 60)
+    badge("star", 340, 210, C["gold"], [group(star(18, 8, 5), fill(C["white"]))], 95)
+    sparkle(c, "sp1", 360, -260, 14, C["gold"], 20)
+    sparkle(c, "sp2", -250, -250, 10, C["orange"], 70)
+    sparkle(c, "sp3", 120, 260, 9, C["gold"], 100)
     c.save()
 
 
@@ -536,8 +621,172 @@ def svc_workshop():
     c.save()
 
 
+# ---------------------------------------------------------------- photo scenes (long plain loops)
+def cycle(op, *values):
+    """Evenly spaced keyframes over a plain loop of `op` frames, returning to the first value."""
+    n = len(values)
+    keys = [(op * i / n, v) for i, v in enumerate(values)] + [(op, values[0])]
+    return an(*keys)
+
+
+def photo(c, file, embed, box=None, drift=((0, 0), (0, 0)), zoom=(104, 110)):
+    """Full-bleed photo with a slow Ken Burns zoom and drift. Returns (layer index, embed scale) so overlays
+    can be parented to it and positioned in the photo's own pixel coordinates (multiply by embed)."""
+    im = Image.open(os.path.join(SRC, file)).convert("RGB")
+    if box:
+        im = im.crop(box)
+    px = im.resize((round(im.width * embed), round(im.height * embed)), Image.LANCZOS)
+    buf = io.BytesIO()
+    px.save(buf, "WEBP", quality=80, method=6)
+    aid = "img_%d" % len(c.assets)
+    c.assets.append({"id": aid, "w": px.width, "h": px.height, "u": "", "e": 1,
+                     "p": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()})
+    fit = max(c.w / px.width, c.h / px.height) * 100
+    z0, z1 = zoom
+    (dx0, dy0), (dx1, dy1) = drift
+    ind = c._push({"ty": 2, "nm": "photo", "refId": aid, "ks": ks(
+        a=(px.width / 2, px.height / 2),
+        p=cycle(c.op, [dx0, dy0], [dx1, dy1]),
+        s=cycle(c.op, [fit * z0 / 100, fit * z0 / 100], [fit * z1 / 100, fit * z1 / 100]))})
+    return ind, embed, (box[0], box[1]) if box else (0, 0)
+
+
+def on_photo(c, ph, name, x, y, *items, **k):
+    """A shape layer pinned to the photo at photo pixel (x, y); items are drawn in photo pixels."""
+    ind, e, (ox, oy) = ph
+    k.setdefault("s", e * 100)
+    return c.shapes(name, *items, parent=ind, p=((x - ox) * e, (y - oy) * e), **k)
+
+
+def blink(op, period, duty=0.5, offset=0, lo=0, hi=100):
+    keys, t = [], 0
+    while t <= op:
+        on = ((t + offset) % period) < period * duty
+        keys.append((t, hi if on else lo))
+        t += period * duty if on else period * (1 - duty)
+        t = round(t)
+    return {"a": 1, "k": [{"t": kk[0], "s": [kk[1]], "h": 1} for kk in keys]}
+
+
+def screen(c, ph, name, box, color, lines=6, glow="#9FE7FF", start=0, speed=18):
+    """Text lines typing onto a screen, a caret, a soft scan bar and a glow flicker inside `box`."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    op = c.op
+    on_photo(c, ph, name + "-glow", x0 + w / 2, y0 + h / 2, group(rect(w, h, 6), fill(glow)),
+             o=cycle(op, 6, 16, 8, 20, 6))
+    gap = h / (lines + 1)
+    items = []
+    for i in range(lines):
+        d = start + i * speed
+        ln = w * (0.55 + 0.35 * ((i * 37) % 10) / 10)
+        grow = an((0, [0, 100]), (d, [0, 100]), (d + speed * 0.8, [100, 100]), (op - 20, [100, 100]),
+                  (op - 6, [0, 100]), (op, [0, 100]))
+        items.append(group(rect(ln, max(2, gap * 0.16), 1, p=(ln / 2, 0)), fill(color, 70), s=grow, a=(0, 0),
+                           p=(x0 + w * 0.08 - (x0 + w / 2), y0 + gap * (i + 1) - (y0 + h / 2))))
+    on_photo(c, ph, name + "-text", x0 + w / 2, y0 + h / 2, *items)
+    scan = cycle(op, [0, -h / 2 + 4], [0, h / 2 - 4])
+    on_photo(c, ph, name + "-scan", x0 + w / 2, y0 + h / 2, group(rect(w * 0.96, max(4, h * 0.05), 2), fill("#FFFFFF", 22),
+                                                                   p=scan))
+
+
+def leds(c, ph, name, pts, color):
+    for i, (x, y) in enumerate(pts):
+        on_photo(c, ph, "%s%d" % (name, i), x, y, group(ell(9), fill(color)), group(ell(20), fill(color, 35)),
+                 o=blink(c.op, 14 + (i * 7) % 23, 0.5, i * 5))
+
+
+def hood_header():
+    """The neighborhood banner at the top of every page: slow drift over the houses, clouds sailing
+    across the sky, birds flying through, a warm sun glow and glints on the rooftops."""
+    op = 600
+    c = Comp("neighborhood-header", 1344, 340, op=op)
+    ph = photo(c, "neighborhood.png", 1.0, box=(0, 0, 1344, 420), drift=((-20, 4), (20, -2)), zoom=(103, 108))
+    # Sun glow, top right.
+    c.shapes("sun", group(ell(260), fill("#FFE6A8", 12)), group(ell(140), fill("#FFF1C9", 18)),
+             p=(520, -150), s=cycle(op, [100, 100], [118, 118]))
+    # Clouds drift left to right, wrapping around.
+    for i, (y, sc, spd, off) in enumerate([(-140, 80, 1, 0.0), (-115, 55, 1, 0.45), (-150, 45, 2, 0.7)]):
+        xs = -872 + 1744 * off
+        keys = []
+        for k in range(spd + 1):
+            pass
+        cloud = group(ell(160, 60, p=(0, 0)), ell(110, 80, p=(-50, -18)), ell(120, 90, p=(40, -26)),
+                      ell(90, 50, p=(95, 4)), fill("#FFFFFF", 45))
+        # Position wraps: travel from xs to xs+1744*spd, hold modulo via two segments.
+        t_wrap = op * (1 - off) / spd if spd == 1 else None
+        if spd == 1:
+            p = an((0, [xs, y]), (op * (1 - off), [872, y]), (op * (1 - off) + 0.01, [-872, y]), (op, [xs, y]))
+            for f in p["k"]:
+                f["o"], f["i"] = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
+        else:
+            half = op / 2
+            p = an((0, [xs, y]), (half * (1 - off), [872, y]), (half * (1 - off) + 0.01, [-872, y]),
+                   (half, [xs, y]), (half + half * (1 - off), [872, y]), (half + half * (1 - off) + 0.01, [-872, y]),
+                   (op, [xs, y]))
+            for f in p["k"]:
+                f["o"], f["i"] = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
+        c.shapes("cloud%d" % i, cloud, p=p, s=sc)
+    # Birds glide across, flapping.
+    for i, (y, d, sc) in enumerate([(-120, 40, 100), (-135, 70, 80), (-105, 330, 90), (-125, 350, 70)]):
+        flap = {"a": 1, "k": [{"t": t, "s": [100, 100 if (t // 6) % 2 == 0 else 35], "h": 1} for t in range(0, op + 1, 6)]}
+        bird = group(path([(-14, -6), (0, 2), (14, -6)], closed=False), stroke("#3B2A1E", 3), s=flap)
+        p = an((0, [-700, y]), (d, [-700, y]), (d + 240, [720, y - 40]), (op, [720, y - 40]))
+        for f in p["k"]:
+            f["o"], f["i"] = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
+        c.shapes("bird%d" % i, bird, p=p, s=sc)
+    # Glints on rooftops and windows (photo coordinates).
+    for i, (x, y, d) in enumerate([(590, 300, 30), (1015, 330, 160), (300, 350, 290), (880, 260, 420), (1180, 300, 520),
+                                   (450, 250, 220)]):
+        sc = an((0, [0, 0]), (d, [0, 0]), (d + 12, [100, 100]), (d + 26, [0, 0]), (op, [0, 0]))
+        on_photo(c, ph, "glint%d" % i, x, y, group(star(16), fill("#FFFFFF"), s=sc))
+    c.save()
+
+
+def photo_equipment():
+    c = Comp("photo-equipment", 1200, 904, op=240)
+    ph = photo(c, "photo-equipment.png", 0.75, drift=((-10, 0), (10, -6)))
+    screen(c, ph, "crt", (455, 195, 705, 405), "#7CF29A", lines=7, glow="#B8FFD0")
+    screen(c, ph, "blue", (850, 40, 1130, 290), "#FFFFFF", lines=6, glow="#7FB3FF", start=30)
+    screen(c, ph, "left", (15, 80, 175, 450), "#4C6A9E", lines=8, glow="#FFFFFF", start=15, speed=14)
+    leds(c, ph, "led", [(765, 183), (790, 183), (815, 183), (840, 183), (740, 490), (760, 490), (553, 490)], "#FF5A3C")
+    c.save()
+
+
+def photo_tech():
+    c = Comp("photo-tech", 1200, 904, op=240)
+    ph = photo(c, "photo-tech.png", 0.75, drift=((8, 0), (-10, -6)))
+    screen(c, ph, "code", (945, 165, 1160, 430), "#5CFF8F", lines=9, glow="#6BFFB0", speed=12)
+    screen(c, ph, "wave", (670, 140, 895, 375), "#FF7AC8", lines=6, glow="#9FD7FF", start=20)
+    screen(c, ph, "grid", (415, 140, 630, 330), "#7FE7FF", lines=6, glow="#9FD7FF", start=40)
+    leds(c, ph, "led", [(450, 370), (520, 380), (590, 390), (700, 410), (760, 420), (980, 470), (1030, 480),
+                        (1060, 520), (230, 360)], "#FFC93C")
+    c.save()
+
+
+def photo_typing():
+    c = Comp("photo-typing", 1200, 904, op=240)
+    ph = photo(c, "photo-typing.png", 0.75, drift=((-8, 4), (10, -4)))
+    screen(c, ph, "doc", (790, 340, 950, 525), "#3A5FA8", lines=7, glow="#FFFFFF", speed=14)
+    screen(c, ph, "doc2", (1000, 370, 1115, 570), "#3A5FA8", lines=7, glow="#FFFFFF", start=40, speed=14)
+    screen(c, ph, "side", (25, 290, 118, 355), "#FFFFFF", lines=3, glow="#8FE3FF", start=60)
+    leds(c, ph, "led", [(880, 235), (905, 235), (930, 235), (1000, 612), (1020, 612)], "#3CFF7A")
+    c.save()
+
+
+def photo_professional():
+    c = Comp("photo-professional", 1200, 904, op=240)
+    ph = photo(c, "photo-professional.png", 0.75, drift=((10, 0), (-8, -6)))
+    screen(c, ph, "crt", (505, 190, 695, 340), "#7CF29A", lines=6, glow="#C9FFE0")
+    screen(c, ph, "pink", (205, 270, 360, 560), "#FF8FB8", lines=8, glow="#B5C8FF", start=25, speed=14)
+    screen(c, ph, "device", (1062, 362, 1112, 392), "#FFFFFF", lines=2, glow="#9FD7FF", start=60)
+    leds(c, ph, "led", [(548, 467), (575, 467), (1120, 420)], "#FF5A3C")
+    c.save()
+
+
 if __name__ == "__main__":
     for build in (home_invest, home_portal, home_key, home_insurance, home_support, svc_website, svc_logo,
                   svc_product, svc_apparel, svc_social, svc_print, svc_business_plan, svc_package,
-                  svc_contracts, svc_consultant, svc_broker, svc_ghostwriter, svc_workshop):
+                  svc_contracts, svc_consultant, svc_broker, svc_ghostwriter, svc_workshop, hood_header,
+                  photo_equipment, photo_tech, photo_typing, photo_professional):
         build()

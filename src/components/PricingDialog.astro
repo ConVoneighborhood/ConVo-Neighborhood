@@ -1,0 +1,161 @@
+---
+// "Master pricing list" button plus the popup it opens. The same list downloads as a PDF.
+import { services } from '../content.js';
+interface Props {
+  label?: string;
+  class?: string;
+}
+const { label = 'See the master pricing list', class: className } = Astro.props;
+const money = (n) => `$${n.toLocaleString('en-US')}`;
+const pdf = '/convo-neighborhood-pricing.pdf';
+---
+
+<button class:list={['btn btn-cream pricing-open', className]} type="button" data-pricing-open>{label}</button>
+
+<dialog class="pricing" id="pricing-dialog" aria-labelledby="pricing-title">
+  <div class="pricing-head">
+    <h2 id="pricing-title">Master pricing list</h2>
+    <button class="close" type="button" data-pricing-close aria-label="Close pricing list">&times;</button>
+  </div>
+  <p class="pricing-note">Prices in US dollars. Services marked “Quote” are priced after a short conversation.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Service</th><th scope="col">Essential</th><th scope="col">Plus</th><th scope="col">Premium</th></tr>
+      </thead>
+      <tbody>
+        {services.map((s) => (
+          <tr>
+            <th scope="row"><a href={`/services/${s.id}/`}>{s.name}</a></th>
+            {s.tiers ? s.tiers.map((t) => <td>{money(t.price)}</td>) : <td colspan="3" class="quote">Quote</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="pricing-actions">
+    <a class="btn btn-primary" href={pdf} download>Download the PDF</a>
+    <a class="btn btn-cream" href="/contact/?topic=quote">Ask a question</a>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('pricing-dialog') as HTMLDialogElement | null;
+  if (dialog) {
+    document.querySelectorAll('[data-pricing-open]').forEach((b) => b.addEventListener('click', () => dialog.showModal()));
+    dialog.querySelector('[data-pricing-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .pricing-open {
+    border-color: var(--header-orange);
+  }
+
+  .pricing {
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: clamp(18px, 4vw, 32px);
+    color: var(--espresso);
+    text-align: left;
+    text-shadow: none;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  }
+
+  .pricing::backdrop {
+    background: rgba(47, 34, 25, 0.6);
+  }
+
+  .pricing-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .pricing-head h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
+  }
+
+  .close {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    font-size: 1.8rem;
+    line-height: 1;
+    color: var(--espresso);
+    background: var(--paper);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .pricing-note {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th,
+  td {
+    padding: 10px 8px;
+    text-align: right;
+    border-bottom: 1px solid #f0e2d6;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sunset-deep);
+  }
+
+  th[scope='row'],
+  thead th:first-child {
+    text-align: left;
+    white-space: normal;
+  }
+
+  th[scope='row'] a {
+    color: var(--espresso);
+    font-weight: 700;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .quote {
+    text-align: center;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .pricing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .pricing-actions .btn {
+    border-color: var(--header-orange);
+  }
+</style>

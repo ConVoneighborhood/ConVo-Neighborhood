@@ -28,10 +28,10 @@ export const nav = [
 ];
 
 // The clickable icon band on the home page. Labels match the original site.
+// The gold key now floats on every page instead (src/components/KeyFab.astro).
 export const homeIcons = [
   { lottie: 'invest', label: 'Invest', href: 'abob', external: true },
   { lottie: 'neighborhood-portal', label: 'Neighborhood Portal', href: '/portal/' },
-  { lottie: 'digital-key', label: 'Create digital key', href: '/create-key/' },
   { lottie: 'insurance', label: 'Insurance + Income Options', href: '/insurance/', comingSoon: true },
   { lottie: 'support', label: 'Support', href: '/support/' },
 ];

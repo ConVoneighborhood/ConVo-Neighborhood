@@ -1,0 +1,288 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import HoodBanner from '../../components/HoodBanner.astro';
+import Lottie from '../../components/Lottie.astro';
+import PricingDialog from '../../components/PricingDialog.astro';
+import { services } from '../../content.js';
+import { checkoutHref, quoteHref } from '../../payments.js';
+
+export function getStaticPaths() {
+  return services.map((s, i) => ({
+    params: { id: s.id },
+    props: { service: s, prev: services[(i - 1 + services.length) % services.length], next: services[(i + 1) % services.length] },
+  }));
+}
+
+const { service: s, prev, next } = Astro.props;
+const money = (n) => `$${n.toLocaleString('en-US')}`;
+---
+
+<Layout banner={false} title={s.name} description={`${s.blurb} ${s.forWho}`}>
+  <HoodBanner size="tall">
+    <div class="head">
+      <a class="crumb" href="/services/">← All services</a>
+      <h1>{s.name}</h1>
+      <p class="lede">{s.blurb}</p>
+    </div>
+  </HoodBanner>
+
+  <section class="section">
+    <div class="wrap intro">
+      <div class="art">
+        <Lottie name={s.lottie} class="art-anim" />
+      </div>
+      <div>
+        <p class="label">Who it’s for</p>
+        <p class="for">{s.forWho}</p>
+        <h2>What you get</h2>
+        <ul class="includes">
+          {s.includes.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper pricing-section" id="options" aria-labelledby="options-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="options-title">{s.tiers ? 'Choose your option' : 'Get a quote'}</h2>
+        <p class="lede">
+          {s.tiers
+            ? 'Pick the option that fits. After you order, we start with a short conversation to confirm the details.'
+            : 'Every project is a little different, so we price this after a short conversation about what you need.'}
+        </p>
+      </div>
+
+      {s.tiers ? (
+        <ul class="tiers">
+          {s.tiers.map((t) => (
+            <li class:list={['tier', { popular: t.popular }]}>
+              {t.popular && <span class="badge">Most popular</span>}
+              <h3>{t.name}</h3>
+              <p class="price">{money(t.price)}</p>
+              <p class="tier-note">{t.note}</p>
+              <a class="btn btn-primary" href={checkoutHref(s, t)}>
+                Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <a class="btn btn-primary" href={quoteHref(s)}>Request a quote</a>
+      )}
+
+      <div class="btn-row">
+        <PricingDialog label="Compare all prices" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section studio" aria-label="Inside the Neighborhood">
+    <div class="wrap studio-grid">
+      <div class="photo">
+        <Lottie name={s.photo} loop class="photo-anim" />
+      </div>
+      <div>
+        <p class="label">Inside the Neighborhood</p>
+        <h2>Real people, real conversations.</h2>
+        <p class="lede">
+          You work with one team from the first conversation to the finished work. Questions are answered by the people
+          doing the work.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/contact/">Talk To A Business Consultant!</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap more" aria-label="More services">
+    <a href={`/services/${prev.id}/`}><span aria-hidden="true">←</span> {prev.name}</a>
+    <a href={`/services/${next.id}/`}>{next.name} <span aria-hidden="true">→</span></a>
+  </nav>
+</Layout>
+
+<style>
+  .head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .crumb {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+
+  .crumb:hover {
+    color: var(--light-gold);
+  }
+
+  .head h1 {
+    color: #fff;
+    max-width: 22ch;
+    font-size: clamp(2rem, 1.4rem + 2.8vw, 3.4rem);
+  }
+
+  .head .lede {
+    color: #fff;
+    max-width: 40rem;
+    margin-bottom: 0;
+  }
+
+  .intro,
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .art {
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: var(--pop);
+    overflow: hidden;
+  }
+
+  .art :global(.art-anim) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .for {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .includes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .includes li {
+    position: relative;
+    padding-left: 34px;
+  }
+
+  .includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--header-orange)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 16px no-repeat;
+  }
+
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 960px;
+  }
+
+  .tier {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 26px 22px 22px;
+    background: #fff;
+    border: 2px solid #f0e2d6;
+    border-radius: 22px;
+  }
+
+  .tier.popular {
+    border-color: var(--header-orange);
+    box-shadow: var(--pop);
+  }
+
+  .badge {
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--header-orange);
+    border-radius: var(--radius-pill);
+  }
+
+  .tier h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .price {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    color: var(--sunset-deep);
+  }
+
+  .tier-note {
+    margin: 0 0 14px;
+    color: var(--ink-soft);
+  }
+
+  .tier .btn,
+  .pricing-section > .wrap > .btn {
+    border-color: var(--header-orange);
+  }
+
+  .photo {
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: var(--pop);
+  }
+
+  .photo :global(.photo-anim) {
+    aspect-ratio: 1200 / 904;
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 0 clamp(48px, 7vw, 88px);
+  }
+
+  .more a {
+    font-weight: 700;
+    color: var(--sunset-deep);
+    text-decoration: none;
+  }
+
+  .more a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .intro,
+    .studio-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tiers {
+      grid-template-columns: 1fr;
+      max-width: 420px;
+    }
+  }
+</style>

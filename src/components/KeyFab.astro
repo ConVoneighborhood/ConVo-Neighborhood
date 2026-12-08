@@ -1,0 +1,154 @@
+---
+// The gold digital key that floats on the right side of every page, so visitors can sign in or
+// register from anywhere. Hidden on the portal and digital-key pages themselves.
+import Lottie from './Lottie.astro';
+const here = Astro.url.pathname;
+const hidden = here.startsWith('/portal') || here.startsWith('/create-key');
+---
+
+{!hidden && (
+  <div class="keyfab" id="keyfab">
+    <button class="key-btn" type="button" aria-expanded="false" aria-controls="key-menu">
+      <Lottie name="digital-key" class="key-anim" />
+      <span class="key-label">Login</span>
+      <span class="visually-hidden">: sign in or create your digital key</span>
+    </button>
+    <div class="key-menu" id="key-menu" hidden>
+      <p class="key-title">Your digital key</p>
+      <a class="btn btn-primary" href="/portal/">Sign in to the Neighborhood</a>
+      <a class="btn btn-cream" href="/create-key/">Create digital key</a>
+    </div>
+  </div>
+)}
+
+<script>
+  const fab = document.getElementById('keyfab');
+  if (fab) {
+    const btn = fab.querySelector<HTMLButtonElement>('.key-btn')!;
+    const menu = fab.querySelector<HTMLElement>('.key-menu')!;
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      if (open) menu.querySelector<HTMLElement>('a')?.focus();
+    };
+    btn.addEventListener('click', () => set(menu.hidden));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !fab.contains(e.target as Node)) set(false);
+    });
+  }
+</script>
+
+<style>
+  .keyfab {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    z-index: 60;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+  }
+
+  .key-btn {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    width: 86px;
+    padding: 6px 6px 10px;
+    background: #fff;
+    border: 0;
+    border-radius: 22px 0 0 22px;
+    box-shadow: -6px 10px 28px rgba(47, 34, 25, 0.25);
+    cursor: pointer;
+    animation: nudge 6s ease-in-out infinite;
+  }
+
+  .key-btn:hover,
+  .key-btn[aria-expanded='true'] {
+    animation: none;
+    background: var(--paper);
+  }
+
+  .key-btn :global(.key-anim) {
+    width: 72px;
+  }
+
+  .key-label {
+    font-family: var(--font-label);
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: var(--sunset-deep);
+    letter-spacing: 0.04em;
+  }
+
+  .key-menu {
+    display: grid;
+    gap: 10px;
+    width: min(260px, calc(100vw - 110px));
+    margin-right: 10px;
+    padding: 18px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(47, 34, 25, 0.28);
+  }
+
+  .key-menu[hidden] {
+    display: none;
+  }
+
+  .key-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--espresso);
+  }
+
+  .key-menu .btn {
+    min-height: 46px;
+    font-size: 0.95rem;
+    border-color: var(--header-orange);
+  }
+
+  @keyframes nudge {
+    0%,
+    90%,
+    100% {
+      transform: translateX(0);
+    }
+    94% {
+      transform: translateX(-8px);
+    }
+    97% {
+      transform: translateX(0);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .key-btn {
+      width: 62px;
+      padding: 4px 4px 8px;
+    }
+
+    .key-btn :global(.key-anim) {
+      width: 52px;
+    }
+
+    .key-label {
+      font-size: 0.7rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .key-btn {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,177 @@
+---
+// Printable master pricing list. scripts/build-pricing-pdf.cjs turns this page into
+// public/convo-neighborhood-pricing.pdf, the file behind every "Download the PDF" button.
+import { site, logo } from '../site.js';
+import { services, packages } from '../content.js';
+const money = (n) => `$${n.toLocaleString('en-US')}`;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Master pricing list | {site.name}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header>
+      <img src={logo.src} alt={logo.alt} width="256" height="256" />
+      <div>
+        <h1>Master pricing list</h1>
+        <p>{site.name} · Branding, Consulting &amp; Business Development · {site.city}</p>
+      </div>
+    </header>
+
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Essential</th><th>Plus</th><th>Premium</th></tr>
+      </thead>
+      <tbody>
+        {services.map((s) => (
+          <tr>
+            <th scope="row">{s.name}<span>{s.blurb}</span></th>
+            {s.tiers ? s.tiers.map((t) => <td>{money(t.price)}</td>) : <td colspan="3" class="quote">Priced by quote</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <section>
+      <h2>Annual packages</h2>
+      <p>
+        {packages.map((p) => p.name).join(', ')}. Each is a 12-month service agreement with a 20% deposit to start, then
+        monthly or quarterly payments. Pricing is shared after a conversation.
+      </p>
+    </section>
+
+    <footer>
+      <p>Prices in US dollars as of {year} and may change. Final scope is confirmed before work starts.</p>
+      <p><strong>{site.phoneDisplay}</strong> · {site.email} · convoneighborhood.com</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: Letter;
+    margin: 0.45in;
+  }
+
+  body {
+    margin: 0 auto;
+    max-width: 8.5in;
+    padding: 24px;
+    font: 13px/1.4 'Open Sans', Arial, sans-serif;
+    color: #2f2219;
+  }
+
+  @media print {
+    body {
+      padding: 0;
+    }
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 16px;
+    border-bottom: 6px solid #ec6d36;
+  }
+
+  header img {
+    width: 76px;
+    height: 76px;
+  }
+
+  h1 {
+    margin: 0;
+    font: 900 30px/1.1 Roboto, Arial, sans-serif;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    color: #5a4a3e;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 18px;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #ecdccf;
+    text-align: right;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b5461a;
+    border-bottom: 2px solid #b5461a;
+  }
+
+  thead th:first-child,
+  th[scope='row'] {
+    text-align: left;
+  }
+
+  th[scope='row'] {
+    font-weight: 700;
+  }
+
+  th[scope='row'] span {
+    display: block;
+    font-weight: 400;
+    font-size: 11.5px;
+    color: #6a5a4e;
+  }
+
+  td {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .quote {
+    text-align: center;
+    color: #6a5a4e;
+    font-weight: 600;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fff7f1;
+  }
+
+  h2 {
+    margin: 22px 0 4px;
+    font: 700 18px Roboto, Arial, sans-serif;
+  }
+
+  section p {
+    margin: 0;
+  }
+
+  footer {
+    margin-top: 22px;
+    padding-top: 12px;
+    border-top: 1px solid #ecdccf;
+    font-size: 12px;
+    color: #5a4a3e;
+  }
+
+  footer p {
+    margin: 2px 0;
+  }
+</style>

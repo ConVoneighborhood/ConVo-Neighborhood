@@ -66,7 +66,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
       <ul class="what-grid">
         {highlights.map((s) => (
           <li>
-            <a class="what-card" href={`/services/#${s.id}`}>
+            <a class="what-card" href={`/services/${s.id}/`}>
               <Lottie name={s.lottie} class="what-anim" />
               <span class="what-name">{s.name}</span>
               <span class="what-go">See options <span aria-hidden="true">→</span></span>
@@ -168,7 +168,8 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
 
   .icons {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 1000px;
     gap: clamp(8px, 2vw, 28px);
     list-style: none;
     margin-block: 0;
@@ -303,10 +304,6 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     .icons {
       grid-template-columns: repeat(2, 1fr);
       row-gap: 20px;
-    }
-
-    .icons li:last-child {
-      grid-column: 1 / -1;
     }
 
     .icon-link :global(.icon-anim) {

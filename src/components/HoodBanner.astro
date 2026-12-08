@@ -1,0 +1,69 @@
+---
+// The animated neighborhood banner shown at the top of every page.
+// With a slot, the page title sits over it; without one it is a slim decorative strip.
+import Lottie from './Lottie.astro';
+
+interface Props {
+  size?: 'slim' | 'tall';
+}
+const { size = 'slim' } = Astro.props;
+const hasContent = Astro.slots.has('default');
+---
+
+<section class:list={['hood', size]} aria-label={hasContent ? undefined : 'ConVo Neighborhood'}>
+  <Lottie name="neighborhood-header" loop fit="slice" class="hood-anim" />
+  <img class="hood-still" src="/images/neighborhood-still.webp" alt="" width="1344" height="420" />
+  {hasContent && (
+    <div class="hood-content">
+      <div class="wrap">
+        <slot />
+      </div>
+    </div>
+  )}
+</section>
+
+<style>
+  .hood {
+    position: relative;
+    overflow: hidden;
+    background: #9cc3e4;
+  }
+
+  .slim {
+    height: clamp(120px, 16vw, 220px);
+  }
+
+  .tall {
+    min-height: clamp(300px, 30vw, 440px);
+    display: grid;
+  }
+
+  .hood :global(.hood-anim),
+  .hood-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+
+  /* The still photo shows until the animation paints over it. */
+  .hood-still {
+    z-index: 0;
+  }
+
+  .hood :global(.hood-anim) {
+    z-index: 1;
+  }
+
+  .hood-content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-items: end;
+    padding-block: clamp(40px, 6vw, 72px) clamp(28px, 4vw, 48px);
+    background: linear-gradient(180deg, rgba(47, 34, 25, 0) 0%, rgba(47, 34, 25, 0.25) 35%, rgba(47, 34, 25, 0.78) 100%);
+    color: #fff;
+  }
+</style>

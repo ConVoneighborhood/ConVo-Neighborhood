@@ -5,11 +5,21 @@
 interface Props {
   name: string;
   class?: string;
+  /** Plain continuous loop with no hover pop (banners and photo scenes). */
+  loop?: boolean;
+  /** "slice" fills the box and crops, like background-size: cover. */
+  fit?: 'meet' | 'slice';
 }
-const { name, class: className } = Astro.props;
+const { name, class: className, loop = false, fit = 'meet' } = Astro.props;
 ---
 
-<div class:list={['lottie', className]} data-lottie={`/lottie/${name}.json`} aria-hidden="true"></div>
+<div
+  class:list={['lottie', className]}
+  data-lottie={`/lottie/${name}.json`}
+  data-loop={loop ? '' : undefined}
+  data-fit={fit}
+  aria-hidden="true"
+></div>
 
 <script>
   import lottie from 'lottie-web/build/player/lottie_light';
@@ -25,12 +35,15 @@ const { name, class: className } = Astro.props;
       loop: true,
       autoplay: false,
       path: el.dataset.lottie!,
-      rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true },
+      rendererSettings: { preserveAspectRatio: `xMidYMid ${el.dataset.fit || 'meet'}`, progressiveLoad: true },
     });
+    const plain = el.dataset.loop !== undefined;
     anim.addEventListener('DOMLoaded', () => {
-      if (still.matches) anim.goToAndStop(60, true);
+      if (still.matches) anim.goToAndStop(plain ? 0 : 60, true);
+      else if (plain) anim.play();
       else anim.playSegments(IDLE, true);
     });
+    if (plain) return;
     const trigger = el.closest('a, button') ?? el;
     const pop = () => {
       if (!still.matches) anim.playSegments([POP, IDLE], true);
