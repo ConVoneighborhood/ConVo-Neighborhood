@@ -9,7 +9,18 @@ export const site = {
   services: ['Branding', 'Consulting', 'Business Development'],
   // A Box of Businesses (ABOB), our public brand. Listed in the business plan; confirm before launch.
   abobUrl: 'https://aboxofbusinesses.com',
+  // Home page intro video. A placeholder until our own YouTube channel has videos: swap in the ID
+  // (the part after "v=" in a YouTube link) and the title.
+  introVideo: { id: 'aqz-KE-bpKQ', title: 'Meet ConVo Neighborhood', placeholder: true },
 };
+
+// The four developer photos, animated (public/lottie/photo-*.json), used as brand imagery around the site.
+export const studioPhotos = [
+  { lottie: 'photo-equipment', title: 'The design studio', text: 'Logos, products, apparel and print, made by hand and by machine.', href: '/services/logo/' },
+  { lottie: 'photo-tech', title: 'The web lab', text: 'Websites and digital tools, built and tested in-house.', href: '/services/website/' },
+  { lottie: 'photo-typing', title: 'The writing desk', text: 'Business plans, contracts and ghostwriting, drafted with care.', href: '/services/business-plan/' },
+  { lottie: 'photo-professional', title: 'The consulting room', text: 'One-on-one strategy with a consultant who knows your business.', href: '/services/consultant/' },
+];
 
 // The firm's logo (the gold handshake coin). Use it everywhere, unaltered.
 // cvn-coin-256.png is the same artwork at a lighter file size; cvn-coin.png is the original.
@@ -37,10 +48,11 @@ export const homeIcons = [
 ];
 
 // Account types for the Neighborhood Portal and digital keys (from the Portal Login Map).
+// Our own words come with their everyday meaning so first-time visitors know which to pick.
 export const accountTypes = [
-  { value: 'neighbor', label: 'Neighbor' },
-  { value: 'kinfolk', label: 'Kinfolk' },
-  { value: 'resident', label: 'Resident' },
+  { value: 'neighbor', label: 'Neighbor – also known as prospect, customer or client', short: 'Neighbor' },
+  { value: 'kinfolk', label: 'Kinfolk – also known as partner or brand ambassador', short: 'Kinfolk' },
+  { value: 'resident', label: 'Resident – also known as contractor', short: 'Resident' },
   { value: 'job-seeker', label: 'Job Seeker' },
   { value: 'admin-assistant', label: 'Admin Assistant' },
   { value: 'board', label: 'Board of Directors' },

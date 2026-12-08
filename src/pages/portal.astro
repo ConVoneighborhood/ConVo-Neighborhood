@@ -1,26 +1,30 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import AuthShell from '../components/AuthShell.astro';
+import GoogleButton from '../components/GoogleButton.astro';
 import { accountTypes } from '../site.js';
 ---
 
 <Layout
   title="Neighborhood Portal"
-  description="Sign in to the ConVo Neighborhood portal for Neighbors, Kinfolks, Residents and the ConVo team."
+  description="Sign in to the ConVo Neighborhood portal for clients, partners, contractors and the ConVo team."
 >
   <AuthShell
     lottie="neighborhood-portal"
     title="Neighborhood Portal"
-    lede="Neighbors, Kinfolks, Residents and the whole ConVo team sign in here to reach their own portal."
+    lede="Clients, partners, contractors and the whole ConVo team sign in here to reach their own portal."
   >
     <h2>Sign in</h2>
     <form id="portal-form" novalidate>
       <div class="field">
         <label for="type">I am a…</label>
         <select id="type" name="type" required>
+          <option value="" selected disabled>Choose the account type you signed up with</option>
           {accountTypes.map((t) => <option value={t.value}>{t.label}</option>)}
         </select>
+        <p class="hint">You can only sign in as the account type you registered with.</p>
       </div>
+      <GoogleButton id="google-signin" />
       <div class="field">
         <label for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="username" required />
@@ -37,25 +41,60 @@ import { accountTypes } from '../site.js';
 </Layout>
 
 <script>
+  import { AUTH_CONNECTED, notConnectedMessage, googleNotConnectedMessage } from '../lib/auth.js';
+
   const form = document.getElementById('portal-form') as HTMLFormElement;
   const status = document.getElementById('portal-status')!;
+  const type = form.querySelector<HTMLSelectElement>('#type')!;
+
+  const say = (text: string) => {
+    status.textContent = text;
+    status.hidden = false;
+  };
+
+  // Everyone must pick their account type first, for Google and for email sign-in alike.
+  const requireType = () => {
+    const ok = Boolean(type.value);
+    type.toggleAttribute('aria-invalid', !ok);
+    if (!ok) {
+      say('Choose your account type under “I am a…” first.');
+      type.focus();
+    }
+    return ok;
+  };
+
+  document.getElementById('google-signin')!.addEventListener('click', () => {
+    if (!requireType()) return;
+    // When accounts are connected: start Google sign-in here, then run checkRole() from lib/auth.js
+    // against the account's registered type before letting them in.
+    if (!AUTH_CONNECTED) say(googleNotConnectedMessage);
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = form.email as HTMLInputElement;
-    const password = form.password as HTMLInputElement;
+    if (!requireType()) return;
+    const email = form.querySelector<HTMLInputElement>('#email')!;
+    const password = form.querySelector<HTMLInputElement>('#password')!;
     email.toggleAttribute('aria-invalid', !/^\S+@\S+\.\S+$/.test(email.value.trim()));
     password.toggleAttribute('aria-invalid', !password.value);
     const bad = form.querySelector<HTMLElement>('[aria-invalid]');
     if (bad) {
-      status.textContent = 'Please enter your email and password.';
-      status.hidden = false;
+      say('Please enter your email and password.');
       bad.focus();
       return;
     }
-    // Sign-in is not connected yet. Nothing is sent or stored.
-    status.textContent =
-      'Portal sign-in opens soon. If you already requested a digital key, we will email you when your portal is ready.';
-    status.hidden = false;
+    // Sign-in is not connected yet. Nothing is sent or stored. When it is, sign in, then:
+    //   const blocked = checkRole(account.role, type.value, chosenLabel); if (blocked) { signOut(); say(blocked); }
+    if (!AUTH_CONNECTED) say(notConnectedMessage);
     password.value = '';
   });
 </script>
+
+<style>
+  .hint {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    max-width: none;
+  }
+</style>

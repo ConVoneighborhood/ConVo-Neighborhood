@@ -11,10 +11,13 @@ interface Props {
   description?: string;
   /** Slim neighborhood banner under the header. Pages with a PageHeader show the tall one instead. */
   banner?: boolean;
+  /** Keep the page out of search engines (private pages such as Careers). */
+  noindex?: boolean;
 }
 const {
   title,
   banner = true,
+  noindex = false,
   description = 'ConVo Neighborhood is a branding, consulting and business development firm in Austin, Texas. Let’s start a conversation.',
 } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Branding, Consulting & Business Development`;
@@ -29,6 +32,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#EC6D36" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

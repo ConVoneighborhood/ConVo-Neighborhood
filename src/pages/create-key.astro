@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import AuthShell from '../components/AuthShell.astro';
+import GoogleButton from '../components/GoogleButton.astro';
 import { accountTypes, site } from '../site.js';
 ---
 
@@ -22,6 +23,8 @@ import { accountTypes, site } from '../site.js';
           <option value="future-resident">Apply for future residents</option>
         </select>
       </div>
+      <p class="hint" id="type-hint">Neighbor means prospect, customer or client: anyone coming to us with an idea or a project.</p>
+      <GoogleButton id="google-signup" label="Sign up with Google" />
       <div class="field">
         <label for="name">Full name</label>
         <input id="name" name="name" type="text" autocomplete="name" required />
@@ -44,7 +47,6 @@ import { accountTypes, site } from '../site.js';
           <input id="portfolio" name="portfolio" type="url" inputmode="url" />
         </div>
       </div>
-      <p class="hint" id="type-hint">Neighbors are our clients and anyone coming to us with an idea.</p>
       <button class="btn btn-primary" type="submit" id="key-submit">Request my digital key</button>
       <p class="notice" id="key-status" role="status" hidden></p>
     </form>
@@ -54,9 +56,9 @@ import { accountTypes, site } from '../site.js';
 
 <script define:vars={{ email: site.email }}>
   const hints = {
-    neighbor: 'Neighbors are our clients and anyone coming to us with an idea.',
-    kinfolk: 'Kinfolks are our partners, mentors, outside experts and brand ambassadors.',
-    resident: 'Residents are the independent professionals already working alongside us.',
+    neighbor: 'Neighbor means prospect, customer or client: anyone coming to us with an idea or a project.',
+    kinfolk: 'Kinfolk means partner or brand ambassador: people who work with us and represent the brand.',
+    resident: 'Resident means contractor: the independent professionals already doing the work with us.',
     'job-seeker': 'Job seekers get free help finding work and planning what comes next.',
     'admin-assistant': 'Team accounts are approved by an administrator before they open.',
     board: 'Team accounts are approved by an administrator before they open.',
@@ -83,6 +85,12 @@ import { accountTypes, site } from '../site.js';
   };
   type.addEventListener('change', sync);
   sync();
+
+  document.getElementById('google-signup').addEventListener('click', () => {
+    // Google sign-up turns on with portal accounts; the chosen account type is saved with the account.
+    status.textContent = 'Google sign-up turns on when portal accounts open. For now, fill in the form below and we will email your key.';
+    status.hidden = false;
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -119,7 +127,7 @@ import { accountTypes, site } from '../site.js';
 
 <style>
   .hint {
-    margin: -4px 0 16px;
+    margin: -4px 0 18px;
     font-size: 0.92rem;
     color: var(--ink-soft);
     max-width: none;

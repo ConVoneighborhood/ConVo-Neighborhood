@@ -1,0 +1,608 @@
+---
+// Careers: a private page. It is linked only from the footer, not the menu, and kept out of search engines.
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Lottie from '../components/Lottie.astro';
+import { site } from '../site.js';
+import { openings, ladder, investments } from '../careers.js';
+
+const entry = openings.filter((o) => o.level === 'Entry level');
+const experienced = openings.filter((o) => o.level !== 'Entry level');
+---
+
+<Layout
+  banner={false}
+  noindex
+  title="Careers"
+  description="Build a career at ConVo Neighborhood: open positions, the CVN ladder and what we invest in for our contractors."
+>
+  <PageHeader
+    label="Careers"
+    title="Build your career in the Neighborhood."
+    lede="Real titles, real mentors and a ladder you can climb all the way to ownership."
+  >
+    <a class="btn btn-primary" href="#positions">See open positions</a>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="hire-title">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How we hire</p>
+        <h2 id="hire-title">Contractors, not employees. It still feels like full-time work.</h2>
+        <p>
+          Everyone who works with ConVo Neighborhood is an independent contractor. But this is not gig work. You get a
+          steady load of projects every week, a title, a mentor, a team that knows your name, a ladder to climb and pay
+          that grows as you do.
+        </p>
+        <p>
+          <strong>We just don’t follow traditional trends.</strong> We created this firm to redesign the traditional
+          workplace: keep what works about a full-time career and drop what doesn’t.
+        </p>
+        <ul class="facts">
+          <li><strong>Work by project, not by the hour.</strong> Pick up your work any day through your own portal.</li>
+          <li><strong>A full week of work.</strong> About seven projects a week, each with a one- to two-week deadline.</li>
+          <li><strong>Hybrid.</strong> Work from home, with scheduled travel for client work and team days.</li>
+          <li><strong>A real start.</strong> Your first 90 days are orientation and training, with your mentor beside you.</li>
+          <li><strong>Clear terms.</strong> Every contractor signs an agreement that spells out the work and the pay.</li>
+        </ul>
+      </div>
+      <figure class="photo">
+        <Lottie name="photo-typing" class="photo-anim" loop fit="slice" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section on-orange why" aria-labelledby="why-title">
+    <div class="wrap">
+      <h2 id="why-title">Why we built it this way</h2>
+      <ul class="why-grid">
+        <li><strong>Career and entrepreneurship, together.</strong> You learn how a business really runs while you build your career.</li>
+        <li><strong>Respect for traditional work.</strong> We keep its structure and its security, and we keep moving it forward.</li>
+        <li><strong>Your goals matter here.</strong> We care about your dreams, not just your deliverables.</li>
+        <li><strong>Community first.</strong> Word of mouth, community workshops and working side by side are coming back.</li>
+      </ul>
+      <p class="quote">A living company, not a gig hub.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="invest-title">
+    <div class="wrap">
+      <p class="eyebrow">What we invest in</p>
+      <h2 id="invest-title">We invest in our contractors</h2>
+      <ul class="invest-grid">
+        {investments.map((i) => (
+          <li class="invest">
+            {i.soon && <span class="soon">Coming soon</span>}
+            <strong>{i.title}</strong>
+            <span>{i.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-paper" id="positions" aria-labelledby="positions-title">
+    <div class="wrap">
+      <p class="eyebrow">Open positions</p>
+      <h2 id="positions-title">Find your place on the team</h2>
+      <p class="lede">
+        Everyone new starts on the first rung with a mentor. Experienced professionals can apply straight to a mentor
+        position. Open a position to read the full role.
+      </p>
+
+      {[{ name: 'Start here', list: entry }, { name: 'For experienced professionals', list: experienced }].map((g) => (
+        <>
+          <h3 class="group-title">{g.name}</h3>
+          <ul class="jobs">
+            {g.list.map((o) => (
+              <li>
+                <details class="job">
+                  <summary>
+                    <span class="job-track">{o.track}</span>
+                    <span class="job-title">{o.title}</span>
+                    <span class="job-summary">{o.summary}</span>
+                    <span class="job-more" aria-hidden="true">Read the role</span>
+                  </summary>
+                  <div class="job-body">
+                    <h4>What you’ll do</h4>
+                    <ul>{o.duties.map((d) => <li>{d}</li>)}</ul>
+                    <h4>What you bring</h4>
+                    <ul>{o.bring.map((d) => <li>{d}</li>)}</ul>
+                    <a class="btn btn-primary" href="#apply" data-apply={o.id}>Apply for this position</a>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="section on-dark ladder-section" aria-labelledby="ladder-title">
+    <div class="wrap ladder-grid">
+      <div class="ladder-intro">
+        <p class="eyebrow">The CVN ladder</p>
+        <h2 id="ladder-title">Sixteen rungs, from your first project to ownership</h2>
+        <p>
+          Every promotion is earned through your training progress, your performance and your strategic thinking. Each
+          step up brings a pay increase, bonuses, more responsibility and a new title.
+        </p>
+        <p>Experienced in another field? You can change tracks, train up and step back in at the rank you held.</p>
+        <figure class="photo">
+          <Lottie name="photo-tech" class="photo-anim" loop fit="slice" />
+        </figure>
+      </div>
+      <ol class="ladder">
+        {ladder.map((r, i) => (
+          <li>
+            <span class="rung" aria-hidden="true">{i + 1}</span>
+            <span class="rung-text">
+              <strong>{r.title}</strong>
+              <span>{r.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="apply" aria-labelledby="apply-title">
+    <div class="wrap narrow">
+      <h2 id="apply-title">Apply</h2>
+      <p>Tell us about yourself. We read every application and reply by email.</p>
+      <form id="apply-form" class="card" novalidate>
+        <div class="field">
+          <label for="position">Position</label>
+          <select id="position" name="position">
+            <optgroup label="Start here">
+              {entry.map((o) => <option value={o.id}>{o.title}</option>)}
+            </optgroup>
+            <optgroup label="For experienced professionals">
+              {experienced.map((o) => <option value={o.id}>{o.title}</option>)}
+            </optgroup>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="phone">Phone (optional)</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="link">Portfolio, LinkedIn or résumé link (optional)</label>
+            <input id="link" name="link" type="url" inputmode="url" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="about">Your experience, and what you want to grow into</label>
+          <textarea id="about" name="about" rows="5" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Send my application</button>
+        <p class="notice" id="apply-status" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</Layout>
+
+<script define:vars={{ email: site.email }}>
+  const form = document.getElementById('apply-form');
+  const select = document.getElementById('position');
+  const status = document.getElementById('apply-status');
+
+  document.querySelectorAll('[data-apply]').forEach((a) =>
+    a.addEventListener('click', () => {
+      select.value = a.dataset.apply;
+    }),
+  );
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const checks = [
+      [form.name, form.name.value.trim()],
+      [form.email, /^\S+@\S+\.\S+$/.test(form.email.value.trim())],
+      [form.about, form.about.value.trim()],
+    ];
+    checks.forEach(([el, ok]) => el.toggleAttribute('aria-invalid', !ok));
+    const bad = form.querySelector('[aria-invalid]');
+    if (bad) {
+      status.textContent = 'Please add your name, a valid email and a few words about your experience.';
+      status.hidden = false;
+      bad.focus();
+      return;
+    }
+    const position = select.options[select.selectedIndex].text;
+    const body = [
+      `Position: ${position}`,
+      `Name: ${form.name.value.trim()}`,
+      `Email: ${form.email.value.trim()}`,
+      `Phone: ${form.phone.value.trim() || 'not given'}`,
+      `Link: ${form.link.value.trim() || 'not given'}`,
+      '',
+      form.about.value.trim(),
+    ].join('\n');
+    status.textContent = 'Your email app is opening with your application ready to send.';
+    status.hidden = false;
+    location.href = `mailto:${email}?subject=${encodeURIComponent(`Career application: ${position}`)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: var(--sunset-deep);
+  }
+
+  h2 {
+    margin-top: 0;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .facts {
+    display: grid;
+    gap: 10px;
+    margin: 22px 0 0;
+    padding-left: 1.1em;
+  }
+
+  .photo {
+    margin: 0;
+    overflow: hidden;
+    border: 6px solid #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--pop);
+  }
+
+  .photo :global(.photo-anim) {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Why */
+  .why h2 {
+    color: #fff;
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+  }
+
+  .why-grid li {
+    padding: 20px;
+    color: var(--espresso);
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--pop);
+  }
+
+  .why-grid strong {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    color: var(--sunset-deep);
+  }
+
+  .quote {
+    margin: 30px auto 0;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem);
+    color: #fff;
+  }
+
+  /* Invest */
+  .invest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+  }
+
+  .invest {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-left: 6px solid var(--header-orange);
+    border-radius: 14px;
+    box-shadow: var(--pop);
+  }
+
+  .invest strong {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+
+  .soon {
+    justify-self: start;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--coming-soon);
+    border-radius: 999px;
+  }
+
+  /* Positions */
+  .group-title {
+    margin: 34px 0 14px;
+    font-size: 1.3rem;
+  }
+
+  .jobs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    align-items: start;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .job {
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: 18px;
+    box-shadow: var(--pop);
+  }
+
+  .job summary {
+    display: grid;
+    gap: 6px;
+    padding: 20px 22px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .job summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .job-track {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brown-soft);
+  }
+
+  .job-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--espresso);
+  }
+
+  .job-more {
+    font-weight: 700;
+    color: var(--sunset-deep);
+  }
+
+  .job-more::after {
+    content: ' +';
+  }
+
+  .job[open] .job-more::after {
+    content: ' −';
+  }
+
+  .job-body {
+    padding: 0 22px 22px;
+    border-top: 1px solid #f0e2d6;
+  }
+
+  .job-body h4 {
+    margin: 16px 0 6px;
+    font-size: 1rem;
+  }
+
+  .job-body ul {
+    margin: 0;
+    padding-left: 1.1em;
+    display: grid;
+    gap: 4px;
+  }
+
+  .job-body .btn {
+    margin-top: 18px;
+    border-color: var(--header-orange);
+  }
+
+  /* Ladder */
+  .ladder-section .eyebrow {
+    color: var(--light-gold);
+  }
+
+  .ladder-section h2 {
+    color: #fff;
+  }
+
+  .ladder-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .ladder-intro .photo {
+    margin-top: 24px;
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+
+  .ladder-intro .photo :global(.photo-anim) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .ladder {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0;
+  }
+
+  .ladder::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    bottom: 18px;
+    left: 19px;
+    width: 4px;
+    background: var(--light-gold);
+    border-radius: 2px;
+  }
+
+  .ladder li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .rung {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--espresso);
+    background: var(--light-gold);
+    border: 3px solid var(--brown);
+    border-radius: 50%;
+  }
+
+  .rung-text {
+    display: grid;
+    gap: 2px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: #f6ece4;
+    font-size: 0.95rem;
+  }
+
+  .rung-text strong {
+    color: #fff;
+    font-size: 1.05rem;
+  }
+
+  /* Apply */
+  .narrow {
+    max-width: 760px;
+  }
+
+  .card {
+    margin-top: 20px;
+    padding: clamp(20px, 4vw, 34px);
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: var(--radius-card);
+    box-shadow: var(--pop);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    font-weight: 700;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--espresso);
+    background: #fff;
+    border: 2px solid #e6d3c4;
+    border-radius: 12px;
+  }
+
+  .field :is(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--header-orange);
+  }
+
+  .field [aria-invalid] {
+    border-color: #c0392b;
+  }
+
+  .card .btn {
+    border-color: var(--header-orange);
+  }
+
+  .notice {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    background: var(--paper);
+    border-radius: 12px;
+    max-width: none;
+  }
+
+  @media (max-width: 900px) {
+    .split,
+    .ladder-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .why-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .photo :global(.photo-anim) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .why-grid,
+    .jobs,
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

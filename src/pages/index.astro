@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
-import { site, homeIcons } from '../site.js';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import { site, homeIcons, studioPhotos } from '../site.js';
 import { services } from '../content.js';
 
 const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].includes(s.id));
@@ -15,21 +16,12 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
       </h1>
 
       <div class="stage">
-        <img
-          class="cloud cloud-left"
-          src="/images/cloud-left.webp"
-          alt="Am I building a business with a plan, or just hoping it works?"
-          width="497"
-          height="235"
-        />
-        <img
-          class="cloud cloud-right"
-          src="/images/cloud-right.webp"
-          alt="Is my business built for where I’m going?"
-          width="497"
-          height="241"
-        />
-        <img class="man" src="/images/thinking-man.webp" alt="" width="197" height="205" />
+        <Lottie name="hero-man" class="hero-anim wide" loop />
+        <Lottie name="hero-man-tall" class="hero-anim tall" loop />
+        <ul class="visually-hidden">
+          <li>Am I building a business with a plan, or just hoping it works?</li>
+          <li>Is my business built for where I’m going?</li>
+        </ul>
         <a class="btn consult" href="/contact/">Talk To A Business Consultant!</a>
       </div>
     </div>
@@ -41,13 +33,15 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
         const href = icon.href === 'abob' ? site.abobUrl : icon.href;
         return (
           <li>
-            {icon.comingSoon && <p class="soon">Coming soon!</p>}
             <a
               class="icon-link"
               href={href}
               {...(icon.external ? { target: '_blank', rel: 'noopener' } : {})}
             >
-              <Lottie name={icon.lottie} class="icon-anim" />
+              <span class="icon-top">
+                {icon.comingSoon && <span class="soon">Coming soon!</span>}
+                <Lottie name={icon.lottie} class="icon-anim" />
+              </span>
               <span class="icon-label">
                 {icon.label}
                 {icon.external && <span class="visually-hidden"> (opens A Box of Businesses in a new tab)</span>}
@@ -57,6 +51,29 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
         );
       })}
     </ul>
+  </section>
+
+  <section class="section intro" aria-labelledby="intro-title">
+    <div class="wrap intro-grid">
+      <div class="intro-copy">
+        <p class="eyebrow">Who we are</p>
+        <h2 id="intro-title">Welcome to the Neighborhood</h2>
+        <p>
+          ConVo Neighborhood is a branding, consulting and business development firm in {site.city}. We take
+          business ideas from a conversation to a brand people remember, and we stay with you while it grows.
+        </p>
+        <ul class="intro-list">
+          <li><strong>Branding</strong> logos, products, apparel, print and social media.</li>
+          <li><strong>Consulting</strong> business plans, contracts and one-on-one strategy.</li>
+          <li><strong>Business development</strong> websites, workshops and the people to help you scale.</li>
+        </ul>
+        <a class="btn btn-primary" href="/how-we-work/">See how we work</a>
+      </div>
+      <div class="intro-video">
+        <VideoEmbed id={site.introVideo.id} title={site.introVideo.title} />
+        {site.introVideo.placeholder && <p class="video-note">Our own video is on the way. This is a sample for now.</p>}
+      </div>
+    </div>
   </section>
 
   <section class="section what" aria-labelledby="what-title">
@@ -77,10 +94,30 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
       <a class="btn btn-primary all" href="/services/">See all services</a>
     </div>
   </section>
+
+  <section class="section studio on-dark" aria-labelledby="studio-title">
+    <div class="wrap">
+      <p class="eyebrow">Inside the Neighborhood</p>
+      <h2 id="studio-title">Where the work gets done</h2>
+      <ul class="studio-grid">
+        {studioPhotos.map((p) => (
+          <li>
+            <a class="studio-card" href={p.href}>
+              <Lottie name={p.lottie} class="studio-anim" loop fit="slice" />
+              <span class="studio-text">
+                <span class="studio-name">{p.title}</span>
+                <span>{p.text}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  /* Hero: matches the original home page */
+  /* Hero */
   .hero {
     overflow: hidden;
     padding-top: clamp(36px, 6vw, 64px);
@@ -103,35 +140,16 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   .stage {
     position: relative;
     width: min(100%, 1100px);
-    height: clamp(360px, 30vw + 220px, 560px);
     margin-top: clamp(16px, 3vw, 32px);
   }
 
-  .cloud {
-    position: absolute;
-    width: clamp(170px, 26vw + 60px, 440px);
-    height: auto;
-    animation: float 7s ease-in-out infinite;
+  .stage :global(.hero-anim.wide) {
+    aspect-ratio: 1100 / 520;
   }
 
-  .cloud-left {
-    left: 0;
-    top: 2%;
-  }
-
-  .cloud-right {
-    right: 0;
-    top: 12%;
-    animation-delay: -3.5s;
-  }
-
-  .man {
-    position: absolute;
-    bottom: 11%;
-    left: 50%;
-    width: clamp(190px, 16vw + 120px, 300px);
-    height: auto;
-    transform: translateX(-50%);
+  .stage :global(.hero-anim.tall) {
+    display: none;
+    aspect-ratio: 600 / 720;
   }
 
   .consult {
@@ -155,51 +173,29 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     transform: translateX(-50%) translateY(-2px);
   }
 
-  @keyframes float {
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  /* Icon band */
+  /* Icon band: always one straight row */
   .band {
-    padding-block: clamp(28px, 4vw, 48px);
+    padding-block: clamp(24px, 4vw, 48px);
   }
 
   .icons {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
     max-width: 1000px;
-    gap: clamp(8px, 2vw, 28px);
+    gap: clamp(6px, 2vw, 28px);
     list-style: none;
     margin-block: 0;
   }
 
-  .icons li {
-    display: grid;
-    grid-template-rows: 1.6em auto;
-    justify-items: center;
-  }
-
-  .soon {
-    grid-row: 1;
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(0.85rem, 0.7rem + 0.6vw, 1.15rem);
-    color: var(--coming-soon);
-  }
-
   .band .icon-link {
-    grid-row: 2;
     display: grid;
     justify-items: center;
     gap: 10px;
-    width: 100%;
     color: #fff;
     text-decoration: none;
     border-radius: 18px;
-    padding: 6px;
+    padding: 6px 2px;
     transition: background-color 0.2s ease;
   }
 
@@ -208,23 +204,92 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     color: #fff;
   }
 
-  .icon-link :global(.icon-anim) {
+  .icon-top {
+    position: relative;
+    display: block;
     width: min(100%, 190px);
   }
 
+  .icon-link :global(.icon-anim) {
+    width: 100%;
+  }
+
+  .soon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -30%);
+    padding: 0.15em 0.6em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(0.62rem, 0.5rem + 0.5vw, 0.95rem);
+    white-space: nowrap;
+    color: #fff;
+    background: var(--coming-soon);
+    border-radius: 999px;
+  }
+
   .icon-label {
-    padding: 0.35em 0.7em;
+    padding: 0.35em 0.6em;
     font-family: var(--font-serif);
-    font-size: clamp(0.82rem, 0.7rem + 0.5vw, 1.1rem);
+    font-size: clamp(0.7rem, 0.55rem + 0.6vw, 1.1rem);
     line-height: 1.3;
     text-align: center;
     background: var(--brown-soft);
     border-radius: 6px;
   }
 
+  /* Intro video */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: var(--sunset-deep);
+  }
+
+  .intro h2 {
+    margin-top: 0;
+  }
+
+  .intro-list {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0 26px;
+    padding-left: 1.1em;
+  }
+
+  .intro-list strong {
+    display: block;
+    color: var(--espresso);
+  }
+
+  .intro .btn {
+    border-color: var(--header-orange);
+  }
+
+  .video-note {
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    text-align: center;
+    max-width: none;
+  }
+
   /* Highlights */
   .what {
     text-align: center;
+    background: var(--paper);
   }
 
   .what .lede {
@@ -280,34 +345,81 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     border-color: var(--header-orange);
   }
 
-  @media (max-width: 760px) {
-    .stage {
-      height: 430px;
+  /* Studio photos */
+  .studio .eyebrow {
+    color: var(--light-gold);
+  }
+
+  .studio h2 {
+    margin-top: 0;
+    color: #fff;
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(14px, 2vw, 24px);
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+  }
+
+  .studio .studio-card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    border-radius: var(--radius-card);
+    border: 4px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease;
+  }
+
+  .studio .studio-card:hover {
+    color: #fff;
+    transform: translateY(-4px);
+  }
+
+  .studio-card :global(.studio-anim) {
+    aspect-ratio: 4 / 5;
+  }
+
+  .studio-text {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: 4px;
+    padding: 40px 16px 16px;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    background: linear-gradient(transparent, rgba(30, 20, 14, 0.88) 45%);
+  }
+
+  .studio-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--light-gold);
+  }
+
+  @media (max-width: 900px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
     }
 
-    .cloud {
-      width: 54%;
-    }
-
-    .cloud-left {
-      top: 0;
-    }
-
-    .cloud-right {
-      top: 22%;
-    }
-
-    .man {
-      width: 200px;
-    }
-
-    .icons {
+    .studio-grid {
       grid-template-columns: repeat(2, 1fr);
-      row-gap: 20px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .stage :global(.hero-anim.wide) {
+      display: none;
     }
 
-    .icon-link :global(.icon-anim) {
-      width: min(100%, 150px);
+    .stage :global(.hero-anim.tall) {
+      display: block;
     }
 
     .what-grid {
@@ -315,9 +427,13 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .cloud {
-      animation: none;
+  @media (max-width: 520px) {
+    .studio-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .studio-card :global(.studio-anim) {
+      aspect-ratio: 4 / 3;
     }
   }
 </style>

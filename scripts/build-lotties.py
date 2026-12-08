@@ -784,9 +784,78 @@ def photo_professional():
     c.save()
 
 
+# ---------------------------------------------------------------- home hero: the thinking man and his clouds
+def hero(name, w, h, left, right, man):
+    """left/right: (cx, cy, width) for each cloud; man: (cx, bottom, width). Coordinates from the centre.
+    The man breathes and sways, thought dots rise from his head to each cloud in turn, the clouds bob and
+    swell as he 'thinks' them, and a lightbulb pops on when the idea lands."""
+    op = 240
+    c = Comp(name, w, h, op=op)
+    # Clouds, each swelling while its thought dots arrive.
+    for (cx, cy, cw), file, ph, grow in ((left, "cloud-left.png", 0, 40), (right, "cloud-right.png", 1, 160)):
+        im = Image.open(os.path.join(SRC, file))
+        sc = cw / im.width * 100
+        bob = cycle(op, [cx, cy], [cx + 6, cy - 12], [cx, cy - 4], [cx - 6, cy - 14]) if ph == 0 else \
+            cycle(op, [cx, cy - 10], [cx - 6, cy], [cx, cy - 14], [cx + 6, cy - 2])
+        swell = an((0, [100, 100]), (grow, [100, 100]), (grow + 10, [106, 106]), (grow + 22, [99, 99]),
+                   (grow + 32, [101, 101]), (op, [100, 100]))
+        c.image(file[:-4], file, (cw, cw), p=bob, s=swell, r=cycle(op, -1.5 if ph == 0 else 1.5, 0,
+                                                                     1.5 if ph == 0 else -1.5, 0))
+    mx, mb, mw = man
+    mh = mw * 205 / 197
+    head = (mx + mw * 0.02, mb - mh * 0.86)
+    # Thought dots: three rising toward the left cloud, then three toward the right one.
+    for side, (tx, ty, _), d0 in ((0, left, 0), (1, right, 120)):
+        for i in range(3):
+            t0 = d0 + i * 10
+            f = (i + 1) / 4
+            px, py = head[0] + (tx - head[0]) * f * 0.85, head[1] + (ty + 60 - head[1]) * f
+            r = 10 + i * 6
+            pos = an((0, [head[0], head[1]]), (t0, [head[0], head[1]]), (t0 + 16, [px, py]), (op, [px, py]))
+            o = an((0, 0), (t0, 0), (t0 + 8, 100), (t0 + 70, 100), (t0 + 86, 0), (op, 0))
+            c.shapes("dot%d%d" % (side, i), group(ell(r * 2), fill("#FFFFFF", 92), stroke("#9EC3E6", 3)),
+                     p=pos, o=o)
+    # The man: breathing and a gentle sway from the hips.
+    c.image("man", "thinking-man-top.png", (mw, mh), a=(98.5, 205), p=(mx, mb),
+            s=cycle(op, [100, 100], [100.6, 101.8], [100, 100], [100.6, 101.8]),
+            r=cycle(op, 0, -1.6, 0, 1.2))
+    # Glint on his glasses.
+    gx, gy = mx + mw * (0.02 - 0.5 + 0.5), mb - mh * 0.77
+    for i, d in enumerate((70, 190)):
+        sc = an((0, [0, 0]), (d, [0, 0]), (d + 8, [100, 100]), (d + 18, [0, 0]), (op, [0, 0]))
+        c.shapes("glint%d" % i, group(star(mw * 0.05), fill("#FFFFFF"), s=sc), p=(gx - mw * 0.06 + i * mw * 0.14, gy))
+    # Lightbulb pops on above his head when the second thought lands.
+    bx, by = head[0] - mw * 0.62, head[1] + mh * 0.12
+    on = an((0, [0, 0]), (176, [0, 0]), (186, [118, 118]), (194, [96, 96]), (200, [100, 100]),
+            (226, [100, 100]), (236, [0, 0]), (op, [0, 0]))
+    rays = [group(rect(5, 16, 3, p=(0, -44)), fill(C["gold"]), r=a) for a in range(-75, 76, 30)]
+    c.shapes("bulb", group(ell(90), fill("#FFE58A", 35), s=cycle(op, [90, 90], [115, 115])),
+             *rays,
+             group(rect(18, 12, 3, p=(0, 24)), fill("#8C8C8C")),
+             group(ell(36, 38, p=(0, 2)), fill("#FFD84A")),
+             group(ell(12, 10, p=(-7, -6)), fill("#FFFFFF", 80)),
+             p=(bx, by), s=on, r=an((0, 0), (176, -20), (190, 8), (200, 0), (op, 0)))
+    for i, (x, y, d) in enumerate(((-0.62, -0.75, 20), (0.6, -0.55, 95), (-0.55, -0.2, 150), (0.66, -0.95, 210))):
+        sparkle_loop(c, "sp%d" % i, mx + x * mw, mb - mh + y * mh * 0.4, 9, C["gold"], d, op)
+    c.save()
+
+
+def sparkle_loop(c, name, x, y, size, color, d, op):
+    sc = an((0, [0, 0]), (d, [0, 0]), (d + 12, [100, 100]), (d + 26, [0, 0]), (op, [0, 0]))
+    c.shapes(name, group(star(size), fill(color), s=sc, r=an((0, 0), (op, 180))), p=(x, y))
+
+
+def hero_desktop():
+    hero("hero-man", 1100, 520, left=(-330, -150, 440), right=(330, -95, 440), man=(0, 203, 300))
+
+
+def hero_mobile():
+    hero("hero-man-tall", 600, 720, left=(-138, -278, 324), right=(138, -120, 324), man=(0, 281, 340))
+
+
 if __name__ == "__main__":
     for build in (home_invest, home_portal, home_key, home_insurance, home_support, svc_website, svc_logo,
                   svc_product, svc_apparel, svc_social, svc_print, svc_business_plan, svc_package,
                   svc_contracts, svc_consultant, svc_broker, svc_ghostwriter, svc_workshop, hood_header,
-                  photo_equipment, photo_tech, photo_typing, photo_professional):
+                  photo_equipment, photo_tech, photo_typing, photo_professional, hero_desktop, hero_mobile):
         build()

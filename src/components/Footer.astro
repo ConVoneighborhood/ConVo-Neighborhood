@@ -1,31 +1,30 @@
 ---
 import { site, nav, logo } from '../site.js';
 const year = new Date().getFullYear();
+// Careers lives only here in the footer: it is not in the menu.
+const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', label: 'Careers' }];
 ---
 
 <footer class="site-footer on-dark">
-  <div class="wrap footer-grid">
-    <div class="brand">
+  <div class="wrap top">
+    <a class="brand" href="/">
       <img src={logo.src} alt={logo.alt} width="256" height="256" class="coin" loading="lazy" />
-      <p class="motto">ConVo is a conversation. We just wanna start the conversation… the rest is history.</p>
-    </div>
-
-    <div>
-      <h2 class="col-title">Visit</h2>
-      <ul>
-        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-      </ul>
-    </div>
-
-    <div>
-      <h2 class="col-title">Talk to us</h2>
-      <ul>
-        <li><a href={site.phoneHref}>{site.phoneDisplay}</a></li>
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li>{site.city} and remote</li>
-      </ul>
-    </div>
+      <span class="motto">We just wanna start the conversation… the rest is history.</span>
+    </a>
+    <ul class="contact" aria-label="Talk to us">
+      <li><a href={site.phoneHref}>{site.phoneDisplay}</a></li>
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li>{site.city} and remote</li>
+    </ul>
   </div>
+
+  <nav class="wrap links" aria-label="Footer">
+    <ul>
+      {links.map((item) => (
+        <li><a href={item.href} class:list={{ careers: item.href === '/careers/' }}>{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
 
   <div class="wrap legal">
     <p>© {year} ConVo Neighborhood. Branding • Consulting • Business Development.</p>
@@ -35,62 +34,98 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    padding-bottom: 28px;
+    padding-bottom: 22px;
     border-top: 14px solid var(--header-orange);
-  }
-
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr 1.2fr;
-    gap: 40px;
-    padding-top: 56px;
-    padding-bottom: 40px;
-  }
-
-  .coin {
-    width: 96px;
-    height: 96px;
-  }
-
-  .motto {
-    margin-top: 18px;
-    max-width: 30ch;
-    font-family: var(--font-serif);
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-
-  .col-title {
-    font-family: var(--font-label);
-    font-weight: 800;
-    font-size: 0.85rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--light-gold);
-    margin-bottom: 14px;
   }
 
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 8px;
   }
 
-  ul a {
-    text-decoration: none;
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 40px;
+    padding-top: 30px;
+    padding-bottom: 22px;
+  }
+
+  .site-footer .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
     color: #fff;
+    text-decoration: none;
+  }
+
+  .coin {
+    flex: none;
+    width: 64px;
+    height: 64px;
+  }
+
+  .motto {
+    max-width: 30ch;
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 0;
+    color: #f6ece4;
+  }
+
+  .contact li + li::before {
+    content: '•';
+    margin: 0 12px;
+    color: var(--light-gold);
+  }
+
+  .site-footer a {
+    color: #fff;
+    text-decoration: none;
     overflow-wrap: anywhere;
   }
 
-  ul a:hover {
+  .site-footer a:hover {
     color: var(--light-gold);
     text-decoration: underline;
   }
 
-  li {
-    color: #f6ece4;
+  .links {
+    padding-block: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .links ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 26px;
+    font-weight: 600;
+  }
+
+  .site-footer .careers {
+    display: inline-block;
+    padding: 4px 16px;
+    color: var(--espresso);
+    background: var(--light-gold);
+    border-radius: 999px;
+  }
+
+  .site-footer .careers:hover {
+    color: var(--espresso);
+    background: #fff;
+    text-decoration: none;
   }
 
   .legal {
@@ -98,20 +133,35 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px 24px;
-    padding-top: 22px;
+    padding-top: 16px;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .legal p {
     margin: 0;
+    max-width: none;
     color: #e6d8cc;
   }
 
   @media (max-width: 760px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
-      gap: 32px;
+    .top,
+    .legal {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .contact {
+      justify-content: center;
+      gap: 6px 18px;
+    }
+
+    .contact li + li::before {
+      content: none;
+    }
+
+    .links ul {
+      gap: 10px 18px;
     }
   }
 </style>
