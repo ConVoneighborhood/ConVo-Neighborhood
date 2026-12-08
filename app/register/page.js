@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
 const GROUPS = [
@@ -23,6 +23,17 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  // Coming from the website's "Create digital key": preselect the account type, or go straight to Google.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const t = q.get('type');
+    if ([...GROUPS, ...TEAM].some(([v]) => v === t)) {
+      setForm((f) => ({ ...f, account_type: t }));
+      if (TEAM.some(([v]) => v === t)) setShowTeam(true);
+    }
+    if (q.get('provider') === 'google') google();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function onSubmit(e) {
     e.preventDefault(); setBusy(true); setError('');
