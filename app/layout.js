@@ -1,6 +1,7 @@
 import './globals.css';
 import { getSession } from '@/lib/supabase/server';
 import { isStaff, isDesk, isMaster } from '@/lib/roles';
+import HoodStrip from '@/components/HoodStrip';
 import { SITE_URL, PORTAL_HOST } from '@/lib/site';
 
 export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }) {
             {profile ? (
               <nav className="topnav" aria-label="Portal">
                 <a href="/dashboard">Workstation</a>
+                {(isDesk(profile) || isStaff(profile)) && <a href="/station">🖥 Board Station</a>}
                 {profile.status === 'approved' && <a href="/messages" aria-label={`Messages, ${chatUnread} unread`}>💬 Messages{chatUnread > 0 && <span className="badge">{chatUnread}</span>}</a>}
                 {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
                 {profile.status === 'approved' && (profile.account_type === 'neighbor' || isDesk(profile)) && <a href="/invoices">Invoices</a>}
@@ -71,7 +73,7 @@ export default async function RootLayout({ children }) {
             )}
           </div>
         </header>
-        <div className="hood-strip" aria-hidden="true" />
+        <HoodStrip />
         <main className="wrap">{children}</main>
         <footer className="sitefoot">
           <div className="wrap foot-top">

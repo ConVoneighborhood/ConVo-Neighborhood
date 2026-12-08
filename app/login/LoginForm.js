@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ACCOUNT_TYPES, about, typeMatches, wrongTypeMessage } from '@/lib/roles';
+import PasswordField from '@/components/PasswordField';
 import AuthPanel, { GoogleButton } from '@/components/AuthPanel';
 
 export default function LoginForm({ next, message, type: startType, provider }) {
@@ -63,7 +64,7 @@ export default function LoginForm({ next, message, type: startType, provider }) 
         <label htmlFor="email">Email</label>
         <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordField id="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p className="error">{error}</p>}
         <p><button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in with email'}</button></p>
       </form>

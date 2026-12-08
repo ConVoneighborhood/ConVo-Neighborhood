@@ -176,7 +176,28 @@ a { color: var(--rust); }
 .topbar .btn { background: #fff; color: var(--rust); border: 0; }
 .topbar .btn.ghost { background: transparent; border: 2px solid #fff; color: #fff !important; }
 .hood-strip { padding-top: 14px; background: #fff; }
-.hood-strip::after { content: ''; display: block; height: clamp(70px, 9vw, 120px); background: url('/images/neighborhood-still.webp') center 60% / cover no-repeat; }
+.hood-frame { position: relative; overflow: hidden; height: clamp(90px, 12vw, 170px); background: url('/images/neighborhood-strip.webp') center / cover no-repeat; }
+.hood-anim { position: absolute; inset: 0; }
+.hood-anim svg { display: block; width: 100% !important; height: 100% !important; }
+
+/* Password box with a Show / Hide button */
+.pw-field { position: relative; display: flex; align-items: center; }
+.pw-field input { width: 100%; padding-right: 92px; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font: 700 .85rem var(--font-body); color: var(--rust); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.pw-toggle:hover { background: #fff; }
+.pw-toggle:focus-visible { outline: 3px solid var(--header-orange); outline-offset: 2px; }
+
+/* Board Station */
+.station-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.station-tabs button { padding: 8px 16px; font: 700 .95rem var(--font-body); color: var(--rust); background: #fff; border: 2px solid var(--header-orange); border-radius: 999px; cursor: pointer; }
+.station-tabs button[aria-selected="true"] { color: #fff; background: var(--header-orange); }
+.station-frame { position: relative; overflow: hidden; height: 74vh; min-height: 420px; background: #f6efe8; border: 1px solid var(--line); border-radius: 18px; }
+.station-frame iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.station-frame:fullscreen { border-radius: 0; height: 100vh; }
+.station-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.station-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
+.station-tools a { display: grid; gap: 4px; padding: 14px; height: 100%; color: var(--espresso); text-decoration: none; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--header-orange); border-radius: 14px; }
+.station-tools a:hover { background: var(--paper); }
 
 /* Buttons: orange pills with a white rim, like the website */
 .btn { border: 3px solid #fff; background: var(--header-orange); color: #fff; font-family: var(--font-body); box-shadow: 0 6px 18px rgba(47, 34, 25, .18); transition: transform .15s ease, background-color .15s ease; }

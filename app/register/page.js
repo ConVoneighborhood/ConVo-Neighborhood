@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { about } from '@/lib/roles';
+import PasswordField from '@/components/PasswordField';
 import AuthPanel, { GoogleButton } from '@/components/AuthPanel';
 
 const GROUPS = [
@@ -83,7 +84,7 @@ export default function Register() {
         <label htmlFor="e">Email</label>
         <input id="e" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
         <label htmlFor="p">Password (at least 8 characters)</label>
-        <input id="p" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={set('password')} />
+        <PasswordField id="p" autoComplete="new-password" minLength={8} value={form.password} onChange={set('password')} />
         {error && <p className="error">{error}</p>}
         <p><button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create my digital key'}</button></p>
       </form>
