@@ -42,6 +42,19 @@ The Supabase integration on Vercel sets both of these automatically.
    update public.profiles set account_type = 'owner' where email = 'YOUR EMAIL';
    ```
 
+## Virtual Workstation (dual screen)
+
+`/workstation` gives every approved contractor (Resident), C-Suite member, firm team member and the Owner the same dual-screen desk:
+movable, resizable windows on two screens, an iframe for every portal page and every Back Office Portal platform from the OCD,
+logins kept under a coin Lottie cover, sticky notes, and (for masters) the Owner Master Checklist and its guide.
+
+To switch it on:
+
+1. Run `supabase/migrations/20261214000000_virtual_workstation.sql` in the Supabase SQL editor. It only adds new tables.
+2. In Vercel, add an environment variable `CVN_VAULT_KEY` set to a long random phrase (32+ characters). It encrypts saved logins. Don't change it later, or saved logins must be entered again.
+
+Lotties are built by `python3 design/lottie/build_lotties.py` into `public/lottie/cvn-*.json`.
+
 ## Next phases
 
 - Booking with text alerts

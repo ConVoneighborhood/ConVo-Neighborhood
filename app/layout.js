@@ -2,11 +2,14 @@ import './globals.css';
 import { getSession } from '@/lib/supabase/server';
 import { isStaff, isDesk, isMaster } from '@/lib/roles';
 import { SITE_URL, PORTAL_HOST } from '@/lib/site';
+import { hasWorkstation } from '@/lib/workstation';
 
 export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
 
 // Anyone on the portal app's own Vercel address is sent to the same page on the website's address.
 const sendHome = `if(location.hostname===${JSON.stringify(PORTAL_HOST)})location.replace(${JSON.stringify(SITE_URL)}+location.pathname+location.search+location.hash);`;
+// Portal pages opened inside a Virtual Workstation window drop the site header and footer.
+const inFrame = `try{if(window.self!==window.top)document.documentElement.classList.add('in-frame')}catch(e){document.documentElement.classList.add('in-frame')}`;
 const year = new Date().getFullYear();
 
 export default async function RootLayout({ children }) {
@@ -28,9 +31,10 @@ export default async function RootLayout({ children }) {
     }
   } catch {}
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: sendHome }} />
+        <script dangerouslySetInnerHTML={{ __html: inFrame }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@500;700;900&display=swap" />
@@ -43,6 +47,7 @@ export default async function RootLayout({ children }) {
             {profile ? (
               <nav className="topnav" aria-label="Portal">
                 <a href="/dashboard">Workstation</a>
+                {hasWorkstation(profile) && <a href="/workstation" className="nav-desk">📺 Dual Screen</a>}
                 {profile.status === 'approved' && <a href="/messages" aria-label={`Messages, ${chatUnread} unread`}>💬 Messages{chatUnread > 0 && <span className="badge">{chatUnread}</span>}</a>}
                 {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
                 {profile.status === 'approved' && (profile.account_type === 'neighbor' || isDesk(profile)) && <a href="/invoices">Invoices</a>}

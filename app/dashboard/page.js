@@ -3,6 +3,8 @@ import { getSession } from '@/lib/supabase/server';
 import { label, theme, isStaff, isDesk, isMaster, STATUS_TEXT } from '@/lib/roles';
 import { STAGES } from '@/lib/career';
 import { PROJECT_STATUS, money, day, when, pillFor } from '@/lib/projects';
+import { hasWorkstation } from '@/lib/workstation';
+import Lottie from '@/components/Lottie';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,6 +111,18 @@ export default async function Dashboard() {
         <h1>Hey {profile.professional_name}, welcome home.</h1>
         <p style={{ margin: 0, opacity: .9 }}>{t.panels}</p>
       </section>
+
+      {hasWorkstation(profile) && (
+        <a href="/workstation" className="ws-banner">
+          <Lottie name="cvn-workstation" className="ws-banner-anim" />
+          <div>
+            <p className="ws-kicker">Virtual Workstation</p>
+            <h2>Open your dual-screen desk 📺</h2>
+            <p>Every back-office platform, your logins under lock, {isMaster(profile) ? 'your Owner Master Checklist, ' : ''}and portal pages in windows you can move, resize and arrange your way.</p>
+          </div>
+          <span className="btn">Open</span>
+        </a>
+      )}
 
       {!ok && (
         <div className="card" style={{ borderColor: '#f6c27a' }}>
