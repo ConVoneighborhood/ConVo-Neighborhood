@@ -6,8 +6,10 @@ Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain i
 ## How it's built
 
 - [Astro](https://astro.build) static site, hosted on Vercel.
-- Brand: the ConVo Neighborhood Branding Blueprint Kit ("Retro Groove"): Espresso, Cream, Gold and Sunset Orange,
-  with Shrikhand headlines, Righteous labels and DM Sans body text.
+- Look: styled after the original convoneighborhood.com home page: orange header and hero, brown icon band,
+  white-rimmed pill buttons, Roboto headlines, Open Sans text and Merriweather labels.
+- Logo: the gold handshake coin (`public/images/cvn-coin.png`). Use it unaltered everywhere.
+- Animations: [Lottie](https://airbnb.io/lottie/) files in `public/lottie/`, played with lottie-web.
 
 ## Where things live
 
@@ -17,7 +19,11 @@ Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain i
 | Services, steps, packages, Neighborhood terms | `src/content.js` |
 | Brand colors and fonts | `src/styles/global.css` |
 | Pages | `src/pages/` |
-| Logo and icons | `public/images/`, `public/favicon.png` |
+| Home icon band (labels, links) and account types | `src/site.js` |
+| Services, prices and tiers | `src/content.js` (`services`) |
+| Checkout links for "Buy now" (Stripe Payment Links) | `src/payments.js` |
+| Logo and images | `public/images/`, `public/favicon.png` |
+| Lottie animations | `public/lottie/`, built by `scripts/build-lotties.py` from `design/lottie-src/` |
 
 ## Run it
 
@@ -27,3 +33,9 @@ npm run dev
 ```
 
 `npm run build` writes the finished site to `dist/`.
+
+To rebuild the animations after changing artwork in `design/lottie-src/`:
+
+```bash
+python3 scripts/build-lotties.py
+```

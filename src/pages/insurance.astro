@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Lottie from '../components/Lottie.astro';
+---
+
+<Layout
+  title="Insurance + Income Options"
+  description="Insurance and income options from ConVo Neighborhood are coming soon."
+>
+  <section class="soon on-orange">
+    <div class="wrap inner">
+      <Lottie name="insurance" class="soon-anim" />
+      <p class="label">Coming soon!</p>
+      <h1>Insurance + Income Options</h1>
+      <p class="lede">
+        We are putting together insurance and income options for our Neighbors. Leave your details and we will let you
+        know as soon as they open.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/contact/?topic=insurance">Notify me</a>
+        <a class="btn btn-dark" href="/">Back to home</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .soon {
+    padding-block: clamp(48px, 7vw, 96px);
+    text-align: center;
+    min-height: 60vh;
+  }
+
+  .inner {
+    display: grid;
+    justify-items: center;
+  }
+
+  .inner :global(.soon-anim) {
+    width: 240px;
+  }
+
+  .soon h1 {
+    color: #fff;
+  }
+
+  .soon .label {
+    color: #fff;
+  }
+
+  .soon .lede {
+    color: #fff;
+    max-width: 36rem;
+  }
+
+  .btn-row {
+    justify-content: center;
+  }
+</style>

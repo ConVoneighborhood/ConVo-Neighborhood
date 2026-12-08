@@ -5,6 +5,8 @@ import { site } from '../site.js';
 
 const topics = [
   { value: 'general', label: 'Not sure yet, let’s talk' },
+  { value: 'order', label: 'Place an order' },
+  { value: 'quote', label: 'Request a quote' },
   { value: 'consulting', label: 'Business consulting or a business plan' },
   { value: 'branding', label: 'Branding and creative' },
   { value: 'web', label: 'A website or software' },
@@ -12,6 +14,11 @@ const topics = [
   { value: 'jobs', label: 'Job seeker or career support' },
   { value: 'packages', label: 'Annual packages and pricing' },
   { value: 'join', label: 'Joining as a Resident or Kinfolk' },
+  { value: 'residency', label: 'Applying to be a future Resident' },
+  { value: 'support-business', label: 'Business support' },
+  { value: 'support-lifestyle', label: 'Lifestyle support' },
+  { value: 'support-ministry', label: 'Ministry support' },
+  { value: 'insurance', label: 'Insurance + income options' },
 ];
 ---
 
@@ -83,8 +90,21 @@ const topics = [
   const errorEl = document.getElementById('form-error');
   const topicSelect = document.getElementById('topic');
 
-  const preset = new URLSearchParams(location.search).get('topic');
+  const params = new URLSearchParams(location.search);
+  const preset = params.get('topic');
   if (preset && topics.some((t) => t.value === preset)) topicSelect.value = preset;
+
+  // "Buy now" and "Request a quote" buttons pass the service (and tier) they came from.
+  const service = params.get('service');
+  const tier = params.get('tier');
+  if (service) {
+    const order = preset === 'order';
+    form.message.value = order
+      ? `I'd like to order ${service}${tier ? `, ${tier}` : ''}. Please send me the next steps to pay and get started.`
+      : `I'd like a quote for ${service}. Here's what I have in mind: `;
+    const help = document.querySelector('.form-help');
+    if (help && order) help.textContent = `You picked ${service}${tier ? `, ${tier}` : ''}. Send this and we will reply with an invoice and next steps.`;
+  }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();

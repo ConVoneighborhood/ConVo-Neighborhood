@@ -1,26 +1,18 @@
 ---
-import Wordmark from './Wordmark.astro';
-import WaveBand from './WaveBand.astro';
-import { site, nav } from '../site.js';
+import { site, nav, logo } from '../site.js';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer on-dark">
-  <WaveBand
-    colors={['var(--light-gold)', 'var(--gold)', 'var(--orange)', 'var(--espresso)']}
-    background="var(--cream)"
-    height={60}
-  />
   <div class="wrap footer-grid">
     <div class="brand">
-      <Wordmark size="lg" tone="light" />
+      <img src={logo.src} alt={logo.alt} width="256" height="256" class="coin" loading="lazy" />
       <p class="motto">ConVo is a conversation. We just wanna start the conversation… the rest is history.</p>
     </div>
 
     <div>
       <h2 class="col-title">Visit</h2>
       <ul>
-        <li><a href="/">Home</a></li>
         {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
       </ul>
     </div>
@@ -44,6 +36,7 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     padding-bottom: 28px;
+    border-top: 14px solid var(--header-orange);
   }
 
   .footer-grid {
@@ -54,15 +47,23 @@ const year = new Date().getFullYear();
     padding-bottom: 40px;
   }
 
+  .coin {
+    width: 96px;
+    height: 96px;
+  }
+
   .motto {
-    margin-top: 20px;
+    margin-top: 18px;
     max-width: 30ch;
-    font-size: 1.05rem;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
   .col-title {
     font-family: var(--font-label);
-    font-size: 1rem;
+    font-weight: 800;
+    font-size: 0.85rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--light-gold);
@@ -79,7 +80,7 @@ const year = new Date().getFullYear();
 
   ul a {
     text-decoration: none;
-    color: var(--cream);
+    color: #fff;
     overflow-wrap: anywhere;
   }
 
@@ -89,7 +90,7 @@ const year = new Date().getFullYear();
   }
 
   li {
-    color: #e9dfcb;
+    color: #f6ece4;
   }
 
   .legal {
@@ -98,13 +99,13 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     gap: 8px 24px;
     padding-top: 22px;
-    border-top: 1px solid rgba(232, 195, 106, 0.3);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
     font-size: 0.9rem;
   }
 
   .legal p {
     margin: 0;
-    color: #cfc3aa;
+    color: #e6d8cc;
   }
 
   @media (max-width: 760px) {

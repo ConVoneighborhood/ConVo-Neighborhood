@@ -180,3 +180,98 @@ export const terms = [
     meaning: 'Our partners, mentors, outside experts and brand ambassadors.',
   },
 ];
+
+// Purchasable services. Prices come from the "Our Services" tab of the OCD spreadsheet
+// (Minimum / Mid / High). Services without prices there are quoted after a conversation.
+const tiers = (a, b, c) => [
+  { id: 'essential', name: 'Essential', price: a, note: 'Our starting option.' },
+  { id: 'plus', name: 'Plus', price: b, note: 'A step up in scope.', popular: true },
+  { id: 'premium', name: 'Premium', price: c, note: 'Our most complete option.' },
+];
+
+export const services = [
+  {
+    id: 'website',
+    name: 'Website Development',
+    lottie: 'svc-website',
+    blurb: 'A website that works as hard as you do: designed, built, launched and looked after.',
+    tiers: tiers(500, 750, 1000),
+  },
+  {
+    id: 'logo',
+    name: 'Logo Design + Branding',
+    lottie: 'svc-logo',
+    blurb: 'A logo and visual identity that people remember, with the files to use it everywhere.',
+    tiers: tiers(300, 450, 600),
+  },
+  {
+    id: 'product',
+    name: 'Product Design + Branding',
+    lottie: 'svc-product',
+    blurb: 'Packaging and product branding that looks ready for the shelf, the shop and the screen.',
+    tiers: tiers(600, 1300, 2000),
+  },
+  {
+    id: 'apparel',
+    name: 'Apparel Design + Mock-Up',
+    lottie: 'svc-apparel',
+    blurb: 'Shirts, hats and merch designs with realistic mock-ups, ready to print or sell.',
+    tiers: tiers(35, 70, 105),
+  },
+  {
+    id: 'social',
+    name: 'Social Media Branding',
+    lottie: 'svc-social',
+    blurb: 'Profiles, banners and post templates that make every account look like one brand.',
+    tiers: tiers(50, 425, 800),
+  },
+  {
+    id: 'print',
+    name: 'Print Design + Branding',
+    lottie: 'svc-print',
+    blurb: 'Business cards, flyers, brochures and signs, designed and ready for the printer.',
+    tiers: tiers(100, 300, 500),
+  },
+  {
+    id: 'business-plan',
+    name: 'Business Plans',
+    lottie: 'svc-business-plan',
+    blurb: 'Original, branded business plans with the research, numbers and strategy to back them up.',
+  },
+  {
+    id: 'branding-package',
+    name: 'Business & Branding Package',
+    lottie: 'svc-package',
+    blurb: 'Your business plan, brand and launch materials together, packaged and ready to show.',
+  },
+  {
+    id: 'contracts',
+    name: 'Custom Contracts',
+    lottie: 'svc-contracts',
+    blurb: 'Agreements written for how your business actually works.',
+  },
+  {
+    id: 'consultant',
+    name: 'Hire a Business Consultant',
+    lottie: 'svc-consultant',
+    blurb: 'A consultant in your corner to talk through strategy, growth and next steps.',
+  },
+  {
+    id: 'broker',
+    name: 'Hire a Financial Broker',
+    lottie: 'svc-broker',
+    blurb: 'Connect with a broker to plan funding, investment and the money side of growth.',
+  },
+  {
+    id: 'ghostwriter',
+    name: 'Ghost Writer: Ghost My Book',
+    lottie: 'svc-ghostwriter',
+    blurb: 'Your story, your voice, written and shaped into a finished book.',
+  },
+  {
+    id: 'workshop',
+    name: 'Our Workshop (Events)',
+    lottie: 'svc-workshop',
+    blurb: 'Hands-on workshops and events for founders, creatives and job seekers.',
+  },
+];

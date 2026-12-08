@@ -1,0 +1,65 @@
+---
+// A Lottie animation from public/lottie/<name>.json.
+// It idles on frames 0-120 and plays its "pop" (frames 120-150) when the nearest link
+// is hovered or focused. With reduced motion turned on it shows one still frame.
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+
+<div class:list={['lottie', className]} data-lottie={`/lottie/${name}.json`} aria-hidden="true"></div>
+
+<script>
+  import lottie from 'lottie-web/build/player/lottie_light';
+
+  const IDLE: [number, number] = [0, 120];
+  const POP: [number, number] = [120, 150];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function start(el: HTMLElement) {
+    const anim = lottie.loadAnimation({
+      container: el,
+      renderer: 'svg',
+      loop: true,
+      autoplay: false,
+      path: el.dataset.lottie!,
+      rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true },
+    });
+    anim.addEventListener('DOMLoaded', () => {
+      if (still.matches) anim.goToAndStop(60, true);
+      else anim.playSegments(IDLE, true);
+    });
+    const trigger = el.closest('a, button') ?? el;
+    const pop = () => {
+      if (!still.matches) anim.playSegments([POP, IDLE], true);
+    };
+    trigger.addEventListener('mouseenter', pop);
+    trigger.addEventListener('focus', pop);
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          io.unobserve(e.target);
+          start(e.target as HTMLElement);
+        }
+      }
+    },
+    { rootMargin: '200px' },
+  );
+  document.querySelectorAll<HTMLElement>('[data-lottie]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .lottie {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .lottie :global(svg) {
+    display: block;
+  }
+</style>

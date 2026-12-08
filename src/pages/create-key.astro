@@ -1,0 +1,127 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AuthShell from '../components/AuthShell.astro';
+import { accountTypes, site } from '../site.js';
+---
+
+<Layout
+  title="Create digital key"
+  description="Create your ConVo Neighborhood digital key: pick your account type, or apply to become a future Resident."
+>
+  <AuthShell
+    lottie="digital-key"
+    title="Create digital key"
+    lede="Your digital key opens your door to the Neighborhood. Pick the account that fits you, or apply to become a future Resident."
+  >
+    <h2>Get your key</h2>
+    <form id="key-form" novalidate>
+      <div class="field">
+        <label for="type">Account type</label>
+        <select id="type" name="type">
+          {accountTypes.map((t) => <option value={t.value}>{t.label}</option>)}
+          <option value="future-resident">Apply for future residents</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" />
+      </div>
+      <div class="resident-fields" hidden>
+        <div class="field">
+          <label for="skills">What do you do? (your trade, skills or services)</label>
+          <textarea id="skills" name="skills" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label for="portfolio">Portfolio or website link (optional)</label>
+          <input id="portfolio" name="portfolio" type="url" inputmode="url" />
+        </div>
+      </div>
+      <p class="hint" id="type-hint">Neighbors are our clients and anyone coming to us with an idea.</p>
+      <button class="btn btn-primary" type="submit" id="key-submit">Request my digital key</button>
+      <p class="notice" id="key-status" role="status" hidden></p>
+    </form>
+    <p class="alt-link">Already have a key? <a href="/portal/">Sign in to the Neighborhood Portal</a></p>
+  </AuthShell>
+</Layout>
+
+<script define:vars={{ email: site.email }}>
+  const hints = {
+    neighbor: 'Neighbors are our clients and anyone coming to us with an idea.',
+    kinfolk: 'Kinfolks are our partners, mentors, outside experts and brand ambassadors.',
+    resident: 'Residents are the independent professionals already working alongside us.',
+    'job-seeker': 'Job seekers get free help finding work and planning what comes next.',
+    'admin-assistant': 'Team accounts are approved by an administrator before they open.',
+    board: 'Team accounts are approved by an administrator before they open.',
+    'c-suite': 'Team accounts are approved by an administrator before they open.',
+    'part-owner': 'Ownership accounts are approved by the Owner before they open.',
+    owner: 'Ownership accounts are approved by the Owner before they open.',
+    'future-resident': 'Tell us about your work. We review every application and reply by email.',
+  };
+  const form = document.getElementById('key-form');
+  const type = document.getElementById('type');
+  const extra = form.querySelector('.resident-fields');
+  const hint = document.getElementById('type-hint');
+  const submit = document.getElementById('key-submit');
+  const status = document.getElementById('key-status');
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('type') && [...type.options].some((o) => o.value === params.get('type'))) type.value = params.get('type');
+
+  const sync = () => {
+    const applying = type.value === 'future-resident';
+    extra.hidden = !applying;
+    hint.textContent = hints[type.value] || '';
+    submit.textContent = applying ? 'Send my Resident application' : 'Request my digital key';
+  };
+  type.addEventListener('change', sync);
+  sync();
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const applying = type.value === 'future-resident';
+    const checks = [
+      [form.name, form.name.value.trim()],
+      [form.email, /^\S+@\S+\.\S+$/.test(form.email.value.trim())],
+      ...(applying ? [[form.skills, form.skills.value.trim()]] : []),
+    ];
+    checks.forEach(([el, ok]) => el.toggleAttribute('aria-invalid', !ok));
+    const bad = form.querySelector('[aria-invalid]');
+    if (bad) {
+      status.textContent = applying
+        ? 'Please add your name, a valid email and a few words about your work.'
+        : 'Please add your name and a valid email.';
+      status.hidden = false;
+      bad.focus();
+      return;
+    }
+    const label = type.options[type.selectedIndex].text;
+    const lines = [
+      `Account type: ${label}`,
+      `Name: ${form.name.value.trim()}`,
+      `Email: ${form.email.value.trim()}`,
+      `Phone: ${form.phone.value.trim() || 'not given'}`,
+    ];
+    if (applying) lines.push(`Skills and services: ${form.skills.value.trim()}`, `Portfolio: ${form.portfolio.value.trim() || 'not given'}`);
+    const subject = applying ? 'Future Resident application' : `Digital key request: ${label}`;
+    status.textContent = 'Your email app is opening with your request ready to send. We will reply with your next steps.';
+    status.hidden = false;
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  });
+</script>
+
+<style>
+  .hint {
+    margin: -4px 0 16px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    max-width: none;
+  }
+</style>

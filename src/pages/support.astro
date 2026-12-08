@@ -1,0 +1,135 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Lottie from '../components/Lottie.astro';
+import { site } from '../site.js';
+
+const areas = [
+  {
+    id: 'business',
+    lottie: 'svc-consultant',
+    title: 'Business support',
+    body: 'Questions about your plan, brand, website or an order with us? Our team will help you sort it out.',
+    topic: 'support-business',
+  },
+  {
+    id: 'lifestyle',
+    lottie: 'svc-workshop',
+    title: 'Lifestyle support',
+    body: 'Help with the life side of building something: balance, routines, money habits and finding your next step.',
+    topic: 'support-lifestyle',
+  },
+  {
+    id: 'ministry',
+    lottie: 'support',
+    title: 'Ministry support',
+    body: 'Faith-centered support for ministries, churches and leaders building something that serves their community.',
+    topic: 'support-ministry',
+  },
+];
+---
+
+<Layout
+  title="Support"
+  description="Business, lifestyle and ministry support from ConVo Neighborhood."
+>
+  <section class="intro on-orange">
+    <div class="wrap intro-inner">
+      <Lottie name="support" class="intro-anim" />
+      <h1>Support</h1>
+      <p class="lede">However you need us, we are here. Choose the kind of support you are looking for.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <ul class="wrap areas">
+      {areas.map((a) => (
+        <li id={a.id}>
+          <a class="area" href={`/contact/?topic=${a.topic}`}>
+            <Lottie name={a.lottie} class="area-anim" />
+            <h2>{a.title}</h2>
+            <p>{a.body}</p>
+            <span class="btn btn-primary">Get {a.title.toLowerCase()}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="wrap call">
+      Prefer to talk? Call <a href={site.phoneHref}>{site.phoneDisplay}</a>.
+    </p>
+  </section>
+</Layout>
+
+<style>
+  .intro {
+    padding-block: clamp(36px, 5vw, 64px);
+    text-align: center;
+  }
+
+  .intro-inner {
+    display: grid;
+    justify-items: center;
+  }
+
+  .intro-inner :global(.intro-anim) {
+    width: 200px;
+  }
+
+  .intro h1 {
+    color: #fff;
+  }
+
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(16px, 3vw, 32px);
+    list-style: none;
+    margin-block: 0;
+  }
+
+  .area {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    height: 100%;
+    padding: 20px 24px 28px;
+    text-align: center;
+    color: var(--espresso);
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: var(--radius-card);
+    box-shadow: var(--pop);
+    transition: transform 0.2s ease;
+  }
+
+  .area:hover {
+    color: var(--espresso);
+    transform: translateY(-4px);
+  }
+
+  .area :global(.area-anim) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .area h2 {
+    font-size: 1.5rem;
+  }
+
+  .area .btn {
+    margin-top: auto;
+    border-color: var(--header-orange);
+  }
+
+  .call {
+    margin-top: 32px;
+    text-align: center;
+    max-width: none;
+  }
+
+  @media (max-width: 860px) {
+    .areas {
+      grid-template-columns: 1fr;
+      max-width: 480px;
+    }
+  }
+</style>

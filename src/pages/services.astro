@@ -1,72 +1,69 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Lottie from '../components/Lottie.astro';
 import CallToAction from '../components/CallToAction.astro';
-import { departments, packages } from '../content.js';
+import { services, packages } from '../content.js';
+import { checkoutHref, quoteHref } from '../payments.js';
+
+const money = (n) => `$${n.toLocaleString('en-US')}`;
 ---
 
 <Layout
   title="Services"
-  description="Business consulting, branding, websites, marketing, job seeker support and more from ConVo Neighborhood in Austin, Texas."
+  description="Websites, logos, product, apparel, social media and print design, business plans and consulting from ConVo Neighborhood in Austin, Texas."
 >
   <PageHeader
     label="Services"
-    title="Everything your business needs, in one conversation."
-    lede="ConVo Neighborhood is organized into departments. You talk to one team, and we bring in the right people for each part of the work."
+    title="Pick a service. Get packaged."
+    lede="Choose an option and check out, or request a quote and we will scope it with you."
   />
 
-  <section class="section" aria-labelledby="dept-title">
-    <div class="wrap">
-      <h2 id="dept-title" class="visually-hidden">Our departments</h2>
-      <nav class="jump" aria-label="Jump to a department">
-        <ul>
-          {departments.map((d) => (
-            <li><a href={`#${d.id}`}>{d.name}</a></li>
-          ))}
-        </ul>
-      </nav>
+  <nav class="jump wrap" aria-label="Jump to a service">
+    <ul>
+      {services.map((s) => (
+        <li><a href={`#${s.id}`}>{s.name}</a></li>
+      ))}
+    </ul>
+  </nav>
 
-      <div class="depts">
-        {departments.map((d) => (
-          <article class="sticker dept" id={d.id}>
-            <h3>{d.name}</h3>
-            <p class="summary">{d.summary}</p>
-            <ul class="items">
-              {d.items.map((item) => <li>{item}</li>)}
+  {services.map((s, i) => (
+    <section class:list={['svc', { alt: i % 2 }]} id={s.id} aria-labelledby={`${s.id}-title`}>
+      <div class="wrap svc-inner">
+        <a class="svc-art" href={s.tiers ? `#${s.id}-options` : quoteHref(s)} tabindex="-1" aria-hidden="true">
+          <Lottie name={s.lottie} class="svc-anim" />
+        </a>
+        <div class="svc-body">
+          <h2 id={`${s.id}-title`}>{s.name}</h2>
+          <p class="lede">{s.blurb}</p>
+
+          {s.tiers ? (
+            <ul class="tiers" id={`${s.id}-options`}>
+              {s.tiers.map((t) => (
+                <li class:list={['tier', { popular: t.popular }]}>
+                  {t.popular && <span class="badge">Most popular</span>}
+                  <h3>{t.name}</h3>
+                  <p class="price">{money(t.price)}</p>
+                  <p class="tier-note">{t.note}</p>
+                  <a class="btn btn-primary" href={checkoutHref(s, t)}>
+                    Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
-            {d.note && <p class="note">{d.note}</p>}
-          </article>
-        ))}
+          ) : (
+            <div class="btn-row">
+              <a class="btn btn-primary" href={quoteHref(s)}>
+                Request a quote<span class="visually-hidden"> for {s.name}</span>
+              </a>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  ))}
 
-  <section class="section on-paper" aria-labelledby="jobs-title">
-    <div class="wrap jobs">
-      <div>
-        <p class="label">Job seekers</p>
-        <h2 id="jobs-title">Your next job can be more than a paycheck.</h2>
-        <p class="lede">
-          We help you find work in the city you live in now, while building a clear path toward financial stability,
-          career growth and the work you actually want to do.
-        </p>
-        <p>
-          When you are ready, we help plan your exit toward a business, side hustle or creative career. Websites, logos,
-          branding and networking are there when you need them, and you decide what to invest in.
-        </p>
-        <p>Our free Job Finder program is the place to start.</p>
-        <a class="btn btn-primary" href="/contact/?topic=jobs">Book a job seeker conversation</a>
-      </div>
-      <ul class="job-list">
-        <li><strong>Resume and CV support.</strong> Show your experience, skills and goals clearly.</li>
-        <li><strong>Job and career research.</strong> Openings near you that fit your experience and your money needs.</li>
-        <li><strong>Career direction.</strong> A route toward the industry or passion you want to work in.</li>
-        <li><strong>Job exit planning.</strong> A plan for moving from a job to your own thing.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="pkg-title">
+  <section class="section on-dark" aria-labelledby="pkg-title">
     <div class="wrap">
       <div class="section-head">
         <p class="label">Annual packages</p>
@@ -78,7 +75,7 @@ import { departments, packages } from '../content.js';
       </div>
       <ul class="pkgs">
         {packages.map((p) => (
-          <li class="sticker pkg">
+          <li class="pkg">
             <h3>{p.name}</h3>
             <p class="for">{p.for}</p>
             <p>{p.body}</p>
@@ -91,187 +88,185 @@ import { departments, packages } from '../content.js';
     </div>
   </section>
 
-  <CallToAction title="Not sure where to start?" body="That is what the first conversation is for. Tell us what is going on and we will point you to the right department." />
+  <div class="cta-gap"></div>
+  <CallToAction
+    title="Not sure where to start?"
+    body="That is what the first conversation is for. Tell us what is going on and we will point you to the right service."
+  />
 </Layout>
 
 <style>
   .jump ul {
     list-style: none;
-    margin: 0 0 48px;
-    padding: 0;
+    margin: 0;
+    padding: 28px 0 8px;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
   }
 
   .jump a {
     display: inline-block;
-    padding: 8px 16px;
-    font-family: var(--font-label);
-    font-size: 0.95rem;
-    color: var(--espresso);
+    padding: 7px 15px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--sunset-deep);
     text-decoration: none;
-    background: var(--cream);
-    border: 2px solid var(--espresso);
+    background: var(--paper);
     border-radius: var(--radius-pill);
   }
 
   .jump a:hover {
-    background: var(--light-gold);
+    background: var(--header-orange);
+    color: #fff;
   }
 
-  .depts {
+  .svc {
+    padding-block: clamp(40px, 6vw, 80px);
+    scroll-margin-top: 90px;
+  }
+
+  .svc.alt {
+    background: var(--paper);
+  }
+
+  .svc-inner {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(20px, 3vw, 36px);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5vw, 64px);
+    align-items: center;
   }
 
-  .dept {
-    padding: 32px 32px 30px;
-    scroll-margin-top: 100px;
-    border-left-width: 14px;
+  .alt .svc-art {
+    order: 2;
   }
 
-  .dept:nth-child(4n + 1) {
-    border-left-color: var(--orange);
+  .svc-art {
+    display: block;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: var(--pop);
   }
 
-  .dept:nth-child(4n + 2) {
-    border-left-color: var(--gold);
+  .svc-art :global(.svc-anim) {
+    aspect-ratio: 4 / 3;
   }
 
-  .dept:nth-child(4n + 3) {
-    border-left-color: var(--light-gold);
-  }
-
-  .dept:nth-child(4n + 4) {
-    border-left-color: var(--espresso);
-  }
-
-  .summary {
-    font-size: 1.1rem;
-    color: var(--ink-soft);
-  }
-
-  .items {
-    margin: 0;
-    padding: 0;
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
     list-style: none;
-    display: grid;
-    gap: 8px;
+    margin: 24px 0 0;
+    padding: 0;
   }
 
-  .items li {
+  .tier {
     position: relative;
-    padding-left: 26px;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 22px 18px 18px;
+    background: #fff;
+    border: 2px solid #f0e2d6;
+    border-radius: 20px;
   }
 
-  .items li::before {
-    content: '';
+  .tier.popular {
+    border-color: var(--header-orange);
+  }
+
+  .badge {
     position: absolute;
-    left: 0;
-    top: 0.5em;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--orange);
-    border: 2px solid var(--espresso);
+    top: -12px;
+    left: 18px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--header-orange);
+    border-radius: var(--radius-pill);
   }
 
-  .note {
-    margin: 20px 0 0;
-    padding-top: 14px;
-    border-top: 2px dashed var(--gold);
+  .tier h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .price {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--sunset-deep);
+  }
+
+  .tier-note {
+    margin: 0 0 12px;
     font-size: 0.92rem;
     color: var(--ink-soft);
   }
 
-  .jobs {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: clamp(32px, 6vw, 80px);
-    align-items: center;
-  }
-
-  .jobs .btn {
-    margin-top: 12px;
-  }
-
-  .job-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 14px;
-  }
-
-  .job-list li {
-    background: var(--cream);
-    border: var(--outline);
-    border-radius: 20px;
-    box-shadow: 4px 4px 0 var(--espresso);
-    padding: 18px 22px;
-  }
-
-  .job-list strong {
-    display: block;
-    font-family: var(--font-label);
-    font-weight: 400;
-    font-size: 1.08rem;
-    color: var(--sunset-deep);
+  .tier .btn {
+    min-height: 46px;
+    padding: 0.5em 1em;
+    font-size: 0.98rem;
+    border-color: var(--header-orange);
   }
 
   .pkgs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(20px, 3vw, 36px);
   }
 
   .pkg {
-    padding: 32px 30px;
-    background: var(--cream);
-    border-top-width: 14px;
-  }
-
-  .pkg:nth-child(1) {
-    border-top-color: var(--light-gold);
-  }
-
-  .pkg:nth-child(2) {
-    border-top-color: var(--orange);
-  }
-
-  .pkg:nth-child(3) {
-    border-top-color: var(--gold);
+    padding: 26px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-card);
   }
 
   .pkg h3 {
-    font-size: 2rem;
+    color: var(--light-gold);
   }
 
-  .pkg .for {
-    font-family: var(--font-label);
-    color: var(--sunset-deep);
-    margin-bottom: 0.6em;
+  .for {
+    font-weight: 700;
   }
 
-  .pkg p:last-child {
-    margin-bottom: 0;
-    color: var(--ink-soft);
+  .cta-gap {
+    height: clamp(48px, 7vw, 96px);
   }
 
   @media (max-width: 900px) {
-    .depts,
-    .jobs {
+    .svc-inner {
       grid-template-columns: 1fr;
+    }
+
+    .alt .svc-art {
+      order: 0;
+    }
+
+    .svc-art {
+      max-width: 420px;
     }
 
     .pkgs {
       grid-template-columns: 1fr;
-      max-width: 560px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .tiers {
+      grid-template-columns: 1fr;
     }
   }
 </style>

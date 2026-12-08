@@ -1,6 +1,4 @@
 ---
-import Sunburst from './Sunburst.astro';
-
 interface Props {
   label: string;
   title: string;
@@ -9,10 +7,7 @@ interface Props {
 const { label, title, lede } = Astro.props;
 ---
 
-<section class="page-header on-dark">
-  <div class="sun" aria-hidden="true">
-    <Sunburst rays={14} rayColor="var(--orange)" coreColor="var(--light-gold)" />
-  </div>
+<section class="page-header on-orange">
   <div class="wrap inner">
     <p class="label">{label}</p>
     <h1>{title}</h1>
@@ -23,38 +18,32 @@ const { label, title, lede } = Astro.props;
 
 <style>
   .page-header {
-    position: relative;
-    overflow: hidden;
-    padding-block: clamp(56px, 8vw, 104px);
-    border-bottom: 10px solid var(--orange);
+    padding-block: clamp(48px, 7vw, 88px);
+    text-align: center;
   }
 
   .inner {
-    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
+  .page-header .label {
+    color: #fff;
+    opacity: 0.9;
   }
 
   .page-header h1 {
-    color: var(--cream);
-    max-width: 16ch;
-    font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4.4rem);
+    color: #fff;
+    max-width: 22ch;
+    font-size: clamp(2rem, 1.4rem + 2.8vw, 3.4rem);
   }
 
   .page-header .lede {
-    max-width: 40rem;
+    max-width: 42rem;
+    color: #fff;
   }
 
-  .sun {
-    position: absolute;
-    right: -60px;
-    bottom: 0;
-    width: clamp(260px, 34vw, 520px);
-    opacity: 0.95;
-  }
-
-  @media (max-width: 760px) {
-    .sun {
-      opacity: 0.25;
-      right: -90px;
-    }
+  .page-header :global(.btn-row) {
+    justify-content: center;
   }
 </style>

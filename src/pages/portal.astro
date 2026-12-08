@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AuthShell from '../components/AuthShell.astro';
+import { accountTypes } from '../site.js';
+---
+
+<Layout
+  title="Neighborhood Portal"
+  description="Sign in to the ConVo Neighborhood portal for Neighbors, Kinfolks, Residents and the ConVo team."
+>
+  <AuthShell
+    lottie="neighborhood-portal"
+    title="Neighborhood Portal"
+    lede="Neighbors, Kinfolks, Residents and the whole ConVo team sign in here to reach their own portal."
+  >
+    <h2>Sign in</h2>
+    <form id="portal-form" novalidate>
+      <div class="field">
+        <label for="type">I am a…</label>
+        <select id="type" name="type" required>
+          {accountTypes.map((t) => <option value={t.value}>{t.label}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary" type="submit">Enter the Neighborhood</button>
+      <p class="notice" id="portal-status" role="status" hidden></p>
+    </form>
+    <p class="alt-link">New here? <a href="/create-key/">Create your digital key</a></p>
+  </AuthShell>
+</Layout>
+
+<script>
+  const form = document.getElementById('portal-form') as HTMLFormElement;
+  const status = document.getElementById('portal-status')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = form.email as HTMLInputElement;
+    const password = form.password as HTMLInputElement;
+    email.toggleAttribute('aria-invalid', !/^\S+@\S+\.\S+$/.test(email.value.trim()));
+    password.toggleAttribute('aria-invalid', !password.value);
+    const bad = form.querySelector<HTMLElement>('[aria-invalid]');
+    if (bad) {
+      status.textContent = 'Please enter your email and password.';
+      status.hidden = false;
+      bad.focus();
+      return;
+    }
+    // Sign-in is not connected yet. Nothing is sent or stored.
+    status.textContent =
+      'Portal sign-in opens soon. If you already requested a digital key, we will email you when your portal is ready.';
+    status.hidden = false;
+    password.value = '';
+  });
+</script>
