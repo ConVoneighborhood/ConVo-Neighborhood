@@ -2,7 +2,7 @@
 import { steps } from '../content.js';
 ---
 
-<ol class="steps">
+<ol class="steps row-scroll">
   {steps.map((step, i) => (
     <li class="step">
       <span class="num" aria-hidden="true">{i + 1}</span>
@@ -87,32 +87,9 @@ import { steps } from '../content.js';
     font-size: 0.98rem;
   }
 
-  @media (max-width: 1000px) {
-    .steps {
-      grid-template-columns: 1fr;
-      gap: 28px;
-      max-width: 620px;
-    }
-
+  @media (max-width: 640px) {
     .steps::before {
-      left: 29px;
-      right: auto;
-      top: 34px;
-      bottom: 34px;
-      width: 10px;
-      height: auto;
-      background: repeating-linear-gradient(180deg, var(--gold) 0 18px, transparent 18px 30px);
-    }
-
-    .step {
-      display: grid;
-      grid-template-columns: 68px 1fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .num {
-      margin-bottom: 0;
+      display: none;
     }
   }
 </style>

@@ -849,13 +849,9 @@ def hero_desktop():
     hero("hero-man", 1100, 520, left=(-330, -150, 440), right=(330, -95, 440), man=(0, 203, 300))
 
 
-def hero_mobile():
-    hero("hero-man-tall", 600, 720, left=(-138, -278, 324), right=(138, -120, 324), man=(0, 281, 340))
-
-
 if __name__ == "__main__":
     for build in (home_invest, home_portal, home_key, home_insurance, home_support, svc_website, svc_logo,
                   svc_product, svc_apparel, svc_social, svc_print, svc_business_plan, svc_package,
                   svc_contracts, svc_consultant, svc_broker, svc_ghostwriter, svc_workshop, hood_header,
-                  photo_equipment, photo_tech, photo_typing, photo_professional, hero_desktop, hero_mobile):
+                  photo_equipment, photo_tech, photo_typing, photo_professional, hero_desktop):
         build()

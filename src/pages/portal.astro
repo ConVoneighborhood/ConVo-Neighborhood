@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import AuthShell from '../components/AuthShell.astro';
 import GoogleButton from '../components/GoogleButton.astro';
-import { accountTypes } from '../site.js';
+import { accountTypes, site } from '../site.js';
 ---
 
 <Layout
@@ -15,7 +15,7 @@ import { accountTypes } from '../site.js';
     lede="Clients, partners, contractors and the whole ConVo team sign in here to reach their own portal."
   >
     <h2>Sign in</h2>
-    <form id="portal-form" novalidate>
+    <form id="portal-form" novalidate data-portal={site.portalUrl}>
       <div class="field">
         <label for="type">I am a…</label>
         <select id="type" name="type" required>
@@ -25,15 +25,7 @@ import { accountTypes } from '../site.js';
         <p class="hint">You can only sign in as the account type you registered with.</p>
       </div>
       <GoogleButton id="google-signin" />
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="username" required />
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
-      </div>
-      <button class="btn btn-primary" type="submit">Enter the Neighborhood</button>
+      <button class="btn btn-primary" type="submit">Sign in with email</button>
       <p class="notice" id="portal-status" role="status" hidden></p>
     </form>
     <p class="alt-link">New here? <a href="/create-key/">Create your digital key</a></p>
@@ -41,52 +33,30 @@ import { accountTypes } from '../site.js';
 </Layout>
 
 <script>
-  import { AUTH_CONNECTED, notConnectedMessage, googleNotConnectedMessage } from '../lib/auth.js';
+  import { portalLink } from '../lib/auth.js';
 
   const form = document.getElementById('portal-form') as HTMLFormElement;
   const status = document.getElementById('portal-status')!;
   const type = form.querySelector<HTMLSelectElement>('#type')!;
+  const portal = form.dataset.portal!;
 
-  const say = (text: string) => {
-    status.textContent = text;
-    status.hidden = false;
-  };
-
-  // Everyone must pick their account type first, for Google and for email sign-in alike.
-  const requireType = () => {
-    const ok = Boolean(type.value);
-    type.toggleAttribute('aria-invalid', !ok);
-    if (!ok) {
-      say('Choose your account type under “I am a…” first.');
+  // Everyone picks their account type first; the portal checks it against their account.
+  const go = (google: boolean) => {
+    if (!type.value) {
+      type.setAttribute('aria-invalid', '');
+      status.textContent = 'Choose your account type under “I am a…” first.';
+      status.hidden = false;
       type.focus();
-    }
-    return ok;
-  };
-
-  document.getElementById('google-signin')!.addEventListener('click', () => {
-    if (!requireType()) return;
-    // When accounts are connected: start Google sign-in here, then run checkRole() from lib/auth.js
-    // against the account's registered type before letting them in.
-    if (!AUTH_CONNECTED) say(googleNotConnectedMessage);
-  });
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!requireType()) return;
-    const email = form.querySelector<HTMLInputElement>('#email')!;
-    const password = form.querySelector<HTMLInputElement>('#password')!;
-    email.toggleAttribute('aria-invalid', !/^\S+@\S+\.\S+$/.test(email.value.trim()));
-    password.toggleAttribute('aria-invalid', !password.value);
-    const bad = form.querySelector<HTMLElement>('[aria-invalid]');
-    if (bad) {
-      say('Please enter your email and password.');
-      bad.focus();
       return;
     }
-    // Sign-in is not connected yet. Nothing is sent or stored. When it is, sign in, then:
-    //   const blocked = checkRole(account.role, type.value, chosenLabel); if (blocked) { signOut(); say(blocked); }
-    if (!AUTH_CONNECTED) say(notConnectedMessage);
-    password.value = '';
+    type.removeAttribute('aria-invalid');
+    location.href = portalLink(portal, 'login', type.value, google);
+  };
+
+  document.getElementById('google-signin')!.addEventListener('click', () => go(true));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    go(false);
   });
 </script>
 

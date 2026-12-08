@@ -55,7 +55,7 @@ const experienced = openings.filter((o) => o.level !== 'Entry level');
   <section class="section on-orange why" aria-labelledby="why-title">
     <div class="wrap">
       <h2 id="why-title">Why we built it this way</h2>
-      <ul class="why-grid">
+      <ul class="why-grid row-scroll">
         <li><strong>Career and entrepreneurship, together.</strong> You learn how a business really runs while you build your career.</li>
         <li><strong>Respect for traditional work.</strong> We keep its structure and its security, and we keep moving it forward.</li>
         <li><strong>Your goals matter here.</strong> We care about your dreams, not just your deliverables.</li>
@@ -583,26 +583,16 @@ const experienced = openings.filter((o) => o.level !== 'Entry level');
     max-width: none;
   }
 
-  @media (max-width: 900px) {
-    .split,
-    .ladder-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .why-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .photo :global(.photo-anim) {
-      aspect-ratio: 4 / 3;
-    }
-  }
-
   @media (max-width: 640px) {
-    .why-grid,
+    .split,
+    .ladder-grid,
     .jobs,
     .row {
-      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .job summary {
+      padding: 14px;
     }
   }
 </style>

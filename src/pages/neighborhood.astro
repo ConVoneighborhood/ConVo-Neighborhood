@@ -46,7 +46,7 @@ import { terms } from '../content.js';
         <h2 id="words-title">Everyone here has a name.</h2>
         <p class="lede">These are the words we use for the people in our neighborhood.</p>
       </div>
-      <dl class="terms">
+      <dl class="terms row-scroll">
         {terms.map((t) => (
           <div class="term">
             <dt>{t.word}</dt>
@@ -197,16 +197,4 @@ import { terms } from '../content.js';
     height: clamp(64px, 9vw, 120px);
   }
 
-  @media (max-width: 900px) {
-    .story,
-    .join,
-    .terms,
-    .platforms {
-      grid-template-columns: 1fr;
-    }
-
-    .story-photo :global(.story-anim) {
-      aspect-ratio: 4 / 3;
-    }
-  }
 </style>

@@ -249,9 +249,28 @@ const topics = [
     border-radius: 12px;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 640px) {
     .contact-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+      gap: 10px;
+    }
+
+    .way {
+      padding: 12px 10px;
+    }
+
+    .way-label {
+      font-size: 0.62rem;
+    }
+
+    .way-value,
+    .way-value.email {
+      font-size: 0.72rem;
+      overflow-wrap: anywhere;
+    }
+
+    .form {
+      padding: 16px 12px;
     }
   }
 </style>

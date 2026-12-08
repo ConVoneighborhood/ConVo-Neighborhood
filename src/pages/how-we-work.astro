@@ -56,15 +56,15 @@ import CallToAction from '../components/CallToAction.astro';
 <style>
   .expect {
     display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: clamp(32px, 6vw, 80px);
     align-items: start;
   }
 
   .facts {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 20px);
   }
 
   .fact {
@@ -88,10 +88,5 @@ import CallToAction from '../components/CallToAction.astro';
     height: clamp(64px, 9vw, 120px);
   }
 
-  @media (max-width: 900px) {
-    .expect,
-    .facts {
-      grid-template-columns: 1fr;
-    }
-  }
+
 </style>

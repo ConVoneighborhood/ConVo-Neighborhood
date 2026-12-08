@@ -15,7 +15,7 @@ import { accountTypes, site } from '../site.js';
     lede="Your digital key opens your door to the Neighborhood. Pick the account that fits you, or apply to become a future Resident."
   >
     <h2>Get your key</h2>
-    <form id="key-form" novalidate>
+    <form id="key-form" novalidate data-portal={site.portalUrl}>
       <div class="field">
         <label for="type">Account type</label>
         <select id="type" name="type">
@@ -25,103 +25,52 @@ import { accountTypes, site } from '../site.js';
       </div>
       <p class="hint" id="type-hint">Neighbor means prospect, customer or client: anyone coming to us with an idea or a project.</p>
       <GoogleButton id="google-signup" label="Sign up with Google" />
-      <div class="field">
-        <label for="name">Full name</label>
-        <input id="name" name="name" type="text" autocomplete="name" required />
-      </div>
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" required />
-      </div>
-      <div class="field">
-        <label for="phone">Phone (optional)</label>
-        <input id="phone" name="phone" type="tel" autocomplete="tel" />
-      </div>
-      <div class="resident-fields" hidden>
-        <div class="field">
-          <label for="skills">What do you do? (your trade, skills or services)</label>
-          <textarea id="skills" name="skills" rows="3"></textarea>
-        </div>
-        <div class="field">
-          <label for="portfolio">Portfolio or website link (optional)</label>
-          <input id="portfolio" name="portfolio" type="url" inputmode="url" />
-        </div>
-      </div>
-      <button class="btn btn-primary" type="submit" id="key-submit">Request my digital key</button>
-      <p class="notice" id="key-status" role="status" hidden></p>
+      <button class="btn btn-primary" type="submit" id="key-submit">Create my key with email</button>
     </form>
     <p class="alt-link">Already have a key? <a href="/portal/">Sign in to the Neighborhood Portal</a></p>
   </AuthShell>
 </Layout>
 
-<script define:vars={{ email: site.email }}>
-  const hints = {
+<script>
+  import { portalLink } from '../lib/auth.js';
+
+  const hints: Record<string, string> = {
     neighbor: 'Neighbor means prospect, customer or client: anyone coming to us with an idea or a project.',
-    kinfolk: 'Kinfolk means partner or brand ambassador: people who work with us and represent the brand.',
+    kinfolk: 'Kinfolk means partner or brand ambassador: people who work with us and represent the brand. Opens after approval.',
     resident: 'Resident means contractor: the independent professionals already doing the work with us.',
     'job-seeker': 'Job seekers get free help finding work and planning what comes next.',
-    'admin-assistant': 'Team accounts are approved by an administrator before they open.',
-    board: 'Team accounts are approved by an administrator before they open.',
-    'c-suite': 'Team accounts are approved by an administrator before they open.',
+    'admin-assistant': 'Team accounts are approved by the Owner before they open.',
+    board: 'Team accounts are approved by the Owner before they open.',
+    'c-suite': 'Team accounts are approved by the Owner before they open.',
     'part-owner': 'Ownership accounts are approved by the Owner before they open.',
     owner: 'Ownership accounts are approved by the Owner before they open.',
-    'future-resident': 'Tell us about your work. We review every application and reply by email.',
+    'future-resident': 'Start your Resident application in the portal. We review every application and reply by email.',
   };
-  const form = document.getElementById('key-form');
-  const type = document.getElementById('type');
-  const extra = form.querySelector('.resident-fields');
-  const hint = document.getElementById('type-hint');
-  const submit = document.getElementById('key-submit');
-  const status = document.getElementById('key-status');
+  const form = document.getElementById('key-form') as HTMLFormElement;
+  const type = form.querySelector<HTMLSelectElement>('#type')!;
+  const hint = document.getElementById('type-hint')!;
+  const submit = document.getElementById('key-submit')!;
+  const portal = form.dataset.portal!;
 
   const params = new URLSearchParams(location.search);
-  if (params.get('type') && [...type.options].some((o) => o.value === params.get('type'))) type.value = params.get('type');
+  const wanted = params.get('type');
+  if (wanted && [...type.options].some((o) => o.value === wanted)) type.value = wanted;
 
   const sync = () => {
-    const applying = type.value === 'future-resident';
-    extra.hidden = !applying;
     hint.textContent = hints[type.value] || '';
-    submit.textContent = applying ? 'Send my Resident application' : 'Request my digital key';
+    submit.textContent = type.value === 'future-resident' ? 'Start my Resident application' : 'Create my key with email';
   };
   type.addEventListener('change', sync);
   sync();
 
-  document.getElementById('google-signup').addEventListener('click', () => {
-    // Google sign-up turns on with portal accounts; the chosen account type is saved with the account.
-    status.textContent = 'Google sign-up turns on when portal accounts open. For now, fill in the form below and we will email your key.';
-    status.hidden = false;
+  // Future Residents apply through a Resident account in the portal.
+  const chosen = () => (type.value === 'future-resident' ? 'resident' : type.value);
+  document.getElementById('google-signup')!.addEventListener('click', () => {
+    location.href = portalLink(portal, 'register', chosen(), true);
   });
-
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const applying = type.value === 'future-resident';
-    const checks = [
-      [form.name, form.name.value.trim()],
-      [form.email, /^\S+@\S+\.\S+$/.test(form.email.value.trim())],
-      ...(applying ? [[form.skills, form.skills.value.trim()]] : []),
-    ];
-    checks.forEach(([el, ok]) => el.toggleAttribute('aria-invalid', !ok));
-    const bad = form.querySelector('[aria-invalid]');
-    if (bad) {
-      status.textContent = applying
-        ? 'Please add your name, a valid email and a few words about your work.'
-        : 'Please add your name and a valid email.';
-      status.hidden = false;
-      bad.focus();
-      return;
-    }
-    const label = type.options[type.selectedIndex].text;
-    const lines = [
-      `Account type: ${label}`,
-      `Name: ${form.name.value.trim()}`,
-      `Email: ${form.email.value.trim()}`,
-      `Phone: ${form.phone.value.trim() || 'not given'}`,
-    ];
-    if (applying) lines.push(`Skills and services: ${form.skills.value.trim()}`, `Portfolio: ${form.portfolio.value.trim() || 'not given'}`);
-    const subject = applying ? 'Future Resident application' : `Digital key request: ${label}`;
-    status.textContent = 'Your email app is opening with your request ready to send. We will reply with your next steps.';
-    status.hidden = false;
-    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    location.href = portalLink(portal, 'register', chosen());
   });
 </script>
 
@@ -131,5 +80,9 @@ import { accountTypes, site } from '../site.js';
     font-size: 0.92rem;
     color: var(--ink-soft);
     max-width: none;
+  }
+
+  #key-form .btn {
+    width: 100%;
   }
 </style>

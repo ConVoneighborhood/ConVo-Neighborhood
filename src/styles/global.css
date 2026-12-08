@@ -291,3 +291,52 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Phones keep the desktop layout: same columns, scaled down. */
+@media (max-width: 640px) {
+  body {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 1rem + 3vw, 2.2rem);
+  }
+
+  h2 {
+    font-size: clamp(1.35rem, 1rem + 2vw, 1.8rem);
+  }
+
+  .lede {
+    font-size: 1rem;
+  }
+
+  .section {
+    padding-block: 44px;
+  }
+
+  /* A row of text-heavy cards becomes a swipeable row instead of stacking. */
+  .row-scroll {
+    grid-template-columns: none !important;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72%, 260px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .row-scroll > * {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 640px) {
+  main :is(h1, h2, h3, h4, p, li, dt, dd, a, span, strong) {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+}

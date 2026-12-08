@@ -80,7 +80,7 @@ const areas = [
 
   .areas {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(16px, 3vw, 32px);
     list-style: none;
     margin-block: 0;
@@ -126,10 +126,17 @@ const areas = [
     max-width: none;
   }
 
-  @media (max-width: 860px) {
+
+
+  @media (max-width: 640px) {
     .areas {
-      grid-template-columns: 1fr;
-      max-width: 480px;
+      gap: 8px;
+    }
+
+    .area .btn {
+      font-size: 0.72rem;
+      padding: 0.5em 0.8em;
+      white-space: normal;
     }
   }
 </style>

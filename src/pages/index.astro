@@ -17,7 +17,6 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
 
       <div class="stage">
         <Lottie name="hero-man" class="hero-anim wide" loop />
-        <Lottie name="hero-man-tall" class="hero-anim tall" loop />
         <ul class="visually-hidden">
           <li>Am I building a business with a plan, or just hoping it works?</li>
           <li>Is my business built for where I’m going?</li>
@@ -145,11 +144,6 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
 
   .stage :global(.hero-anim.wide) {
     aspect-ratio: 1100 / 520;
-  }
-
-  .stage :global(.hero-anim.tall) {
-    display: none;
-    aspect-ratio: 600 / 720;
   }
 
   .consult {
@@ -403,37 +397,72 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     color: var(--light-gold);
   }
 
-  @media (max-width: 900px) {
+  /* Phones keep the desktop layout, scaled down. */
+  @media (max-width: 640px) {
+    .consult {
+      font-size: 0.8rem;
+      border-width: 3px;
+      bottom: 3%;
+    }
+
     .intro-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 14px;
+      align-items: start;
     }
 
+    .intro-copy p,
+    .intro-list {
+      font-size: 0.8rem;
+    }
+
+    .intro-list {
+      margin: 10px 0 16px;
+    }
+
+    .intro .btn {
+      font-size: 0.75rem;
+      padding: 0.5em 1em;
+    }
+
+    .video-note {
+      font-size: 0.7rem;
+    }
+
+    .what-grid,
     .studio-grid {
-      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
-  }
 
-  @media (max-width: 760px) {
-    .stage :global(.hero-anim.wide) {
+    .what-card {
+      padding: 10px 6px 12px;
+    }
+
+    .what-name {
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .what-go {
+      font-size: 0.72rem;
+    }
+
+    .studio .studio-card {
+      border-width: 2px;
+    }
+
+    .studio-text {
+      padding: 24px 6px 6px;
+      font-size: 0.6rem;
+    }
+
+    .studio-text > span:not(.studio-name) {
       display: none;
     }
 
-    .stage :global(.hero-anim.tall) {
-      display: block;
-    }
-
-    .what-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .studio-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .studio-card :global(.studio-anim) {
-      aspect-ratio: 4 / 3;
+    .studio-name {
+      font-size: 0.7rem;
+      line-height: 1.2;
     }
   }
 </style>

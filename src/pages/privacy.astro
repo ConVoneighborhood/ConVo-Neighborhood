@@ -3,61 +3,257 @@ import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import LegalBody from '../components/LegalBody.astro';
 import { site } from '../site.js';
+
+const updated = 'December 8, 2026';
+const sections = [
+  ['scope', 'Who we are and what this policy covers'],
+  ['collect', 'Information we collect'],
+  ['use', 'How we use your information'],
+  ['legal-bases', 'Why we are allowed to use it'],
+  ['share', 'When we share information'],
+  ['no-sale', 'We do not sell your information'],
+  ['cookies', 'Cookies, local storage and embedded content'],
+  ['providers', 'Service providers we rely on'],
+  ['accounts', 'Your account and sign-in with Google'],
+  ['payments', 'Payments'],
+  ['communications', 'Emails, calls and texts'],
+  ['applicants', 'Job applicants and contractors'],
+  ['retention', 'How long we keep information'],
+  ['security', 'How we protect information'],
+  ['rights', 'Your choices and rights'],
+  ['state-rights', 'Texas, California and other state rights'],
+  ['children', 'Children'],
+  ['international', 'International visitors'],
+  ['changes', 'Changes to this policy'],
+  ['contact', 'Contact us'],
+];
 ---
 
-<Layout banner={false} title="Privacy policy" description="How ConVo Neighborhood collects, uses and protects your information.">
-  <PageHeader label="Legal" title="Privacy policy" lede="Last updated November 2026." />
+<Layout banner={false} title="Privacy policy" description="How ConVo Neighborhood collects, uses, shares and protects your information, and the choices you have.">
+  <PageHeader label="Legal" title="Privacy policy" lede={`Last updated ${updated}.`} />
   <LegalBody>
-    <h2>1. Information we collect</h2>
-    <p>We may collect:</p>
-    <ul>
-      <li>Personal information (name, email, business details)</li>
-      <li>Usage data and interaction analytics</li>
-      <li>Content submitted through our platforms</li>
-    </ul>
-
-    <h2>2. How we use information</h2>
-    <p>Your information is used to:</p>
-    <ul>
-      <li>Deliver and improve our services</li>
-      <li>Communicate updates, support, and opportunities</li>
-      <li>Customize your experience within our ecosystem</li>
-    </ul>
-
-    <h2>3. Data sharing</h2>
-    <p>We do not sell your personal data. However, we may share information with:</p>
-    <ul>
-      <li>Trusted third-party platforms integrated into our ecosystem</li>
-      <li>Service providers assisting in operations</li>
-    </ul>
-
-    <h2>4. Third-party platforms</h2>
     <p>
-      As part of our expanding ecosystem, your experience may involve external tools or platforms. These platforms operate
-      under their own privacy policies, and we encourage reviewing them.
+      Your trust is the start of every conversation we have. This Privacy Policy explains what information ConVo
+      Neighborhood collects, how we use and share it, how we protect it, and the choices and rights you have.
     </p>
 
-    <h2>5. Data security</h2>
-    <p>We implement reasonable safeguards to protect your data; however, no system is completely secure.</p>
+    <nav class="toc" aria-label="Contents">
+      <strong>Contents</strong>
+      <ol>{sections.map(([id, title]) => <li><a href={`#${id}`}>{title}</a></li>)}</ol>
+    </nav>
 
-    <h2>6. Your rights</h2>
-    <p>You may:</p>
+    <h2 id="scope">1. Who we are and what this policy covers</h2>
+    <p>
+      ConVo Neighborhood (“CVN,” “we,” “our” or “us”) is a branding, consulting and business development firm based in
+      {' '}{site.city}. This policy applies to information we collect through our website at {site.domain} (including preview
+      and test addresses), the Neighborhood Portal, our services, workshops and events, and when you contact us by phone,
+      text, email, video call or social media. It does not cover third-party sites or services we link to, which have their
+      own policies.
+    </p>
+    <p>
+      If you are a client and we handle your customers’ information as part of your project (for example on a website or
+      CRM we build for you), we do so on your behalf and under your instructions, and your own privacy policy applies to
+      that information.
+    </p>
+
+    <h2 id="collect">2. Information we collect</h2>
+    <h3>Information you give us</h3>
     <ul>
-      <li>Request access to your data</li>
-      <li>Request corrections or deletion</li>
-      <li>Opt out of communications at any time</li>
+      <li><strong>Contact details:</strong> your name, email address, phone number, business name and city or state.</li>
+      <li><strong>Account details:</strong> your account type, professional name, country and region, password (stored only in scrambled form by our sign-in provider) and profile settings.</li>
+      <li><strong>Project information:</strong> what you tell us about your business, ideas, goals, budget and timeline, and the files, logos, text, photos and logins you share for a project.</li>
+      <li><strong>Messages:</strong> what you write in contact forms, emails, texts, Portal messages and video calls, and any recordings or notes of consultations we tell you we are making.</li>
+      <li><strong>Orders and billing:</strong> what you bought, your tier, invoices and billing address. Card details go straight to our payment provider (see section 10).</li>
+      <li><strong>Applications:</strong> for job seekers and contractor applicants, your work history, skills, portfolio links, résumé and anything else you choose to send.</li>
+      <li><strong>Events:</strong> registration details and any accessibility or dietary needs you share for a workshop or event.</li>
+    </ul>
+    <h3>Information collected automatically</h3>
+    <ul>
+      <li><strong>Device and usage data:</strong> your IP address, browser and device type, pages viewed, links clicked, the page that sent you to us, and dates and times of visits. Our hosting provider records this in standard server logs.</li>
+      <li><strong>Portal activity:</strong> when you sign in, what you open, submit or complete, and your progress through training.</li>
+    </ul>
+    <h3>Information from others</h3>
+    <ul>
+      <li><strong>Sign-in providers:</strong> if you sign in with Google, Google shares your name, email address and profile picture with us. We do not receive your Google password.</li>
+      <li><strong>Referrals and partners:</strong> people and partners who refer you to us may share your contact details and what you are looking for.</li>
+      <li><strong>Public sources:</strong> publicly available business information, such as your website or business listings, when we research a project you asked us to work on.</li>
     </ul>
 
-    <h2>7. Updates to this policy</h2>
+    <h2 id="use">3. How we use your information</h2>
+    <ul>
+      <li>to respond to you, give quotes and book consultations;</li>
+      <li>to deliver the services you order, manage projects and send deliverables;</li>
+      <li>to create and run your account and digital key, and to show you the Portal views that match your account type;</li>
+      <li>to process payments, send invoices and receipts, and keep financial records;</li>
+      <li>to review job and contractor applications, onboard and train contractors, and manage contractor work and pay;</li>
+      <li>to send service messages, such as confirmations, updates, reminders and security alerts;</li>
+      <li>to send news, offers and event invitations, if you have agreed or where the law allows (you can opt out any time);</li>
+      <li>to keep the Platform secure, prevent fraud and abuse, and enforce our <a href="/terms/">Terms of Use</a>;</li>
+      <li>to understand how the Site is used and improve our services, content and design; and</li>
+      <li>to meet legal, tax and accounting obligations and to protect our rights.</li>
+    </ul>
+
+    <h2 id="legal-bases">4. Why we are allowed to use it</h2>
+    <p>Where the law asks us to have a reason for using personal information, we rely on:</p>
+    <ul>
+      <li><strong>Contract:</strong> to provide services and accounts you asked for;</li>
+      <li><strong>Consent:</strong> for marketing messages and anything else we ask your permission for, which you can withdraw at any time;</li>
+      <li><strong>Legitimate interests:</strong> to run, secure and improve our business in ways you would reasonably expect; and</li>
+      <li><strong>Legal obligation:</strong> to keep records and respond to lawful requests.</li>
+    </ul>
+
+    <h2 id="share">5. When we share information</h2>
+    <p>We share information only as described here:</p>
+    <ul>
+      <li><strong>Our team:</strong> CVN contractors and mentors who need it to work on your project or support your account, all bound by confidentiality.</li>
+      <li><strong>Service providers:</strong> companies that host, store, process or deliver things for us (see section 8), only to do that work for us.</li>
+      <li><strong>Partners you ask us to involve:</strong> for example a printer, a business broker, or a platform such as A Box of Businesses, when you ask for an introduction or a service that needs them.</li>
+      <li><strong>Legal reasons:</strong> when the law requires it, to respond to valid legal process, or to protect the safety, rights or property of anyone.</li>
+      <li><strong>Business changes:</strong> if CVN is involved in a merger, acquisition, financing or sale of assets, information may transfer as part of it, under this policy’s protections.</li>
+      <li><strong>With your permission:</strong> any other time you tell us to.</li>
+    </ul>
+
+    <h2 id="no-sale">6. We do not sell your information</h2>
     <p>
-      We may update these Terms and Privacy Policy as our ecosystem evolves. Continued use of our services constitutes
-      acceptance of any updates.
+      We do not sell your personal information, and we do not share it for cross-context behavioral advertising. We do not
+      use the Site to show you targeted ads.
     </p>
 
-    <h2>Contact</h2>
+    <h2 id="cookies">7. Cookies, local storage and embedded content</h2>
+    <ul>
+      <li><strong>Necessary cookies:</strong> the Neighborhood Portal uses cookies to keep you signed in securely. The Portal cannot work without them.</li>
+      <li><strong>No advertising cookies:</strong> we do not use advertising or cross-site tracking cookies on the Site.</li>
+      <li><strong>Fonts:</strong> our pages load fonts from Google Fonts, which means your browser connects to Google and shares your IP address with it.</li>
+      <li><strong>Videos:</strong> videos are embedded from YouTube in privacy-enhanced mode and load only when you press play. Once you play one, YouTube (Google) may set cookies and collect data under its own policy.</li>
+      <li><strong>Your controls:</strong> you can block or delete cookies in your browser settings. If you block necessary cookies, you will not be able to sign in.</li>
+    </ul>
+    <p>If we ever add analytics or other cookies, we will update this policy first and ask for consent where required.</p>
+
+    <h2 id="providers">8. Service providers we rely on</h2>
+    <p>We use trusted providers to run our business. Depending on what you use, these include:</p>
+    <ul>
+      <li><strong>Vercel</strong>: hosting for the Site and Portal, and standard server logs;</li>
+      <li><strong>Supabase</strong>: the Portal’s accounts, sign-in and database;</li>
+      <li><strong>Google</strong>: sign-in with Google, email (Gmail), documents and storage (Google Workspace), fonts, YouTube and calendars;</li>
+      <li><strong>Payment processors</strong>: such as Stripe or Square, to take card and online payments; and</li>
+      <li><strong>Communication tools</strong>: phone, text and video-call services we use to talk with you.</li>
+    </ul>
     <p>
-      For questions regarding this Privacy Policy, contact the ConVo Neighborhood Support Team at
-      <a href={`mailto:${site.email}`}>{site.email}</a>.
+      These providers may process information in the United States and other countries, and they must protect it and use
+      it only to provide their services to us.
     </p>
+
+    <h2 id="accounts">9. Your account and sign-in with Google</h2>
+    <p>
+      When you create a digital key, we store your account details and account type so we can show you the right Portal and
+      check that you sign in under the account type you registered with. If you use Google to sign in, we use only your
+      name, email address and profile picture from Google, only to create and run your account. We do not read your Gmail,
+      contacts, files or calendar, and we do not use Google data for advertising. Our use of information received from
+      Google follows the Google API Services User Data Policy, including its Limited Use requirements. You can remove CVN’s
+      access at any time in your Google Account’s security settings.
+    </p>
+
+    <h2 id="payments">10. Payments</h2>
+    <p>
+      Payments are handled by our payment processor. Your full card number goes directly to the processor and never
+      touches our servers. We receive confirmation of the payment, the amount, the last four digits and type of card, and
+      your billing details, which we keep for our records. The processor’s own privacy policy applies to the information
+      it collects.
+    </p>
+
+    <h2 id="communications">11. Emails, calls and texts</h2>
+    <p>
+      We send service messages about your projects, account and payments. With your permission, we may also send news,
+      offers and invitations. You can unsubscribe from marketing emails with the link in the email, or by telling us. If
+      you agree to receive text messages, message and data rates may apply; reply STOP to stop texts or HELP for help. We
+      will not text you for marketing without your consent. Opting out of marketing does not stop service messages.
+    </p>
+
+    <h2 id="applicants">12. Job applicants and contractors</h2>
+    <p>
+      If you apply to work with us, we use your application to assess your fit, contact you and, if we work together, to
+      onboard, train and pay you and manage the contractor relationship. We may keep applications for up to two years to
+      consider you for future openings, unless you ask us to delete yours sooner. Contractors receive more detail about how
+      we handle their information in their contractor agreement and handbook.
+    </p>
+
+    <h2 id="retention">13. How long we keep information</h2>
+    <p>We keep information only as long as we need it:</p>
+    <ul>
+      <li>account information, while your account is open and for a reasonable time after it closes;</li>
+      <li>project files and communications, for up to seven years after a project ends, so we can support you and meet record-keeping duties;</li>
+      <li>payment and tax records, as long as the law requires (usually seven years);</li>
+      <li>contact form and quote requests that do not become projects, for up to two years; and</li>
+      <li>server logs, for the short period our hosting provider keeps them.</li>
+    </ul>
+    <p>When we no longer need information, we delete it or make it anonymous.</p>
+
+    <h2 id="security">14. How we protect information</h2>
+    <p>
+      We use reasonable administrative, technical and physical safeguards, including encrypted connections (HTTPS),
+      access controls so team members see only what their account type allows, secure password storage by our sign-in
+      provider, and confidentiality obligations for everyone on our team. No system is perfectly secure, so please use a
+      strong, unique password and tell us right away if you think your account has been compromised. If a security
+      incident affects your personal information, we will notify you as the law requires.
+    </p>
+
+    <h2 id="rights">15. Your choices and rights</h2>
+    <p>Wherever you live, you can ask us to:</p>
+    <ul>
+      <li>tell you what personal information we have about you and give you a copy;</li>
+      <li>correct information that is wrong;</li>
+      <li>delete your information or close your account (we may need to keep some records the law requires);</li>
+      <li>stop sending you marketing messages; and</li>
+      <li>explain anything in this policy.</li>
+    </ul>
+    <p>
+      To make a request, email <a href={`mailto:${site.email}`}>{site.email}</a> or call {site.phoneDisplay}. We will
+      verify your identity before acting on a request, usually by confirming details from the email address on your
+      account, and we will reply within 45 days. You may use an authorized agent, who will need your written permission.
+      We will not treat you differently for using your rights.
+    </p>
+
+    <h2 id="state-rights">16. Texas, California and other state rights</h2>
+    <p>
+      Residents of Texas, California and other states with privacy laws may have additional rights, such as the right to
+      know the categories of information we collect and why, to access, correct, delete and port their information, and to
+      opt out of the sale of personal information, targeted advertising and certain profiling. As explained in section 6, we
+      do not sell personal information or use it for targeted advertising. If we decline a request, you can appeal by
+      replying to our decision with “Appeal” in the subject line; we will answer within 60 days. If you are not satisfied
+      with the outcome, you may contact your state attorney general (in Texas, the Office of the Attorney General).
+    </p>
+    <p>
+      In the past 12 months we have collected the categories of information listed in section 2 (identifiers, commercial
+      information, internet activity, professional information and the content of communications), for the purposes in
+      section 3, and disclosed them only to the recipients in section 5.
+    </p>
+
+    <h2 id="children">17. Children</h2>
+    <p>
+      The Site and Portal are not meant for children under 13, and we do not knowingly collect personal information from
+      them. Accounts are for adults (see our <a href="/terms/">Terms of Use</a>). If you believe a child has given us
+      information, contact us and we will delete it.
+    </p>
+
+    <h2 id="international">18. International visitors</h2>
+    <p>
+      We are based in the United States, and the information we collect is stored and processed in the United States and
+      other countries where our providers operate. Privacy laws there may differ from those where you live. By using the
+      Platform, you understand your information will be handled in the United States as described in this policy.
+    </p>
+
+    <h2 id="changes">19. Changes to this policy</h2>
+    <p>
+      We may update this policy as our services change or the law requires. We will change the “last updated” date above,
+      and for significant changes we will tell you on the Site or by email before they take effect.
+    </p>
+
+    <h2 id="contact">20. Contact us</h2>
+    <p>Questions, requests or concerns about your privacy? Talk to us:</p>
+    <ul>
+      <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li>Phone: <a href={site.phoneHref}>{site.phoneDisplay}</a></li>
+      <li>ConVo Neighborhood, {site.city}</li>
+    </ul>
   </LegalBody>
 </Layout>

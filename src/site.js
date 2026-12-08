@@ -9,6 +9,8 @@ export const site = {
   services: ['Branding', 'Consulting', 'Business Development'],
   // A Box of Businesses (ABOB), our public brand. Listed in the business plan; confirm before launch.
   abobUrl: 'https://aboxofbusinesses.com',
+  // The Neighborhood Portal app (Supabase accounts, Google sign-in). Change to the portal's own domain once connected.
+  portalUrl: 'https://convo-neighborhood-portal.vercel.app',
   // Home page intro video. A placeholder until our own YouTube channel has videos: swap in the ID
   // (the part after "v=" in a YouTube link) and the title.
   introVideo: { id: 'aqz-KE-bpKQ', title: 'Meet ConVo Neighborhood', placeholder: true },

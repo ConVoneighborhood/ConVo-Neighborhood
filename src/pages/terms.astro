@@ -3,76 +3,348 @@ import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import LegalBody from '../components/LegalBody.astro';
 import { site } from '../site.js';
+
+const updated = 'December 8, 2026';
+const sections = [
+  ['about', 'Who we are and what these terms cover'],
+  ['accept', 'Accepting these terms'],
+  ['eligibility', 'Who may use our services'],
+  ['services', 'Our services'],
+  ['accounts', 'Accounts, digital keys and the Neighborhood Portal'],
+  ['account-types', 'Account types and access'],
+  ['orders', 'Quotes, orders and service agreements'],
+  ['pricing', 'Pricing, payment and taxes'],
+  ['refunds', 'Deposits, cancellations and refunds'],
+  ['client-duties', 'Your part in a project'],
+  ['revisions', 'Timelines, revisions and approvals'],
+  ['ip', 'Intellectual property and ownership'],
+  ['client-content', 'Content you give us'],
+  ['portfolio', 'Our portfolio'],
+  ['acceptable-use', 'Acceptable use'],
+  ['third-parties', 'Third-party platforms and integrations'],
+  ['contractors', 'Contractors, careers and applications'],
+  ['no-advice', 'No legal, tax or financial advice'],
+  ['investments', 'Investment and insurance information'],
+  ['confidential', 'Confidentiality'],
+  ['disclaimers', 'Disclaimers'],
+  ['liability', 'Limitation of liability'],
+  ['indemnity', 'Indemnity'],
+  ['termination', 'Suspension and termination'],
+  ['disputes', 'Disputes, governing law and venue'],
+  ['changes', 'Changes to these terms'],
+  ['general', 'General terms'],
+  ['contact', 'Contact us'],
+];
 ---
 
-<Layout banner={false} title="Terms of use" description="The terms for using ConVo Neighborhood's website and services.">
-  <PageHeader label="Legal" title="Terms of use" lede="Last updated November 2026." />
+<Layout banner={false} title="Terms of use" description="The terms for using ConVo Neighborhood's website, Neighborhood Portal and services.">
+  <PageHeader label="Legal" title="Terms of use" lede={`Last updated ${updated}.`} />
   <LegalBody>
-    <h2>1. Acceptance of terms</h2>
     <p>
-      By accessing or using ConVo Neighborhood (“CVN,” “we,” “our,” or “us”), you agree to be bound by these Terms of Use.
-      If you do not agree, please do not use our platform, services, or ecosystem.
+      Please read these Terms of Use carefully. They explain the rules for using our website, the Neighborhood Portal and
+      the services we provide, and they include important limits on our liability.
     </p>
 
-    <h2>2. Services overview</h2>
-    <p>ConVo Neighborhood is a branding and consulting firm providing digital services, including but not limited to:</p>
-    <ul>
-      <li>Brand development and strategy</li>
-      <li>Business consulting</li>
-      <li>Digital ecosystem integration</li>
-      <li>Access to third-party platforms and tools</li>
-    </ul>
-    <p>We reserve the right to modify, suspend, or discontinue any service at any time.</p>
+    <nav class="toc" aria-label="Contents">
+      <strong>Contents</strong>
+      <ol>{sections.map(([id, title]) => <li><a href={`#${id}`}>{title}</a></li>)}</ol>
+    </nav>
 
-    <h2>3. User responsibilities</h2>
-    <p>You agree to:</p>
-    <ul>
-      <li>Provide accurate and complete information</li>
-      <li>Use our services lawfully and ethically</li>
-      <li>Respect intellectual property and platform integrity</li>
-    </ul>
-    <p>You may not:</p>
-    <ul>
-      <li>Misuse, copy, or exploit our systems or content without permission</li>
-      <li>Attempt unauthorized access to any part of the ecosystem</li>
-    </ul>
-
-    <h2>4. Payments and refunds</h2>
+    <h2 id="about">1. Who we are and what these terms cover</h2>
     <p>
-      All payments for services are non-refundable unless otherwise stated in writing. Service delivery timelines and
-      follow-ups are based on the scope of each individual service agreement.
+      ConVo Neighborhood (“CVN,” “ConVo,” “we,” “our” or “us”) is a branding, consulting and business development firm
+      based in {site.city}. These Terms of Use (“Terms”) apply to:
+    </p>
+    <ul>
+      <li>our website at {site.domain} and any of its preview or test addresses (the “Site”);</li>
+      <li>the Neighborhood Portal and any account, digital key, dashboard or tool we provide (the “Portal”);</li>
+      <li>the branding, consulting, design, web, writing, marketing, workshop, brokerage and other services we sell or offer (the “Services”); and</li>
+      <li>any communication with us by phone, text, email, social media or video call.</li>
+    </ul>
+    <p>
+      Together we call these the “Platform.” Our public brand A Box of Businesses and any other CVN brand or platform may
+      have additional terms, which apply alongside these Terms when you use them.
     </p>
 
-    <h2>5. Third-party integrations</h2>
-    <p>Our ecosystem may integrate with third-party platforms, tools, or services. We are not responsible for:</p>
-    <ul>
-      <li>Third-party content, policies, or practices</li>
-      <li>Downtime, errors, or data handling by external platforms</li>
-    </ul>
-    <p>Users are encouraged to review each third party’s terms and policies.</p>
-
-    <h2>6. Intellectual property</h2>
+    <h2 id="accept">2. Accepting these terms</h2>
     <p>
-      All content, branding systems, frameworks, and materials created by CVN remain the intellectual property of ConVo
-      Neighborhood unless otherwise agreed in writing.
+      By visiting the Site, creating an account, requesting a digital key, placing an order, paying an invoice or otherwise
+      using the Platform, you agree to these Terms and to our <a href="/privacy/">Privacy Policy</a>. If you use the Platform
+      on behalf of a business or organization, you confirm that you are authorized to accept these Terms for it, and “you”
+      includes that business or organization.
     </p>
-    <p>Clients are granted usage rights only as defined within their service agreement.</p>
+    <p>If you do not agree to these Terms, please do not use the Platform.</p>
 
-    <h2>7. Limitation of liability</h2>
-    <p>ConVo Neighborhood is not liable for:</p>
+    <h2 id="eligibility">3. Who may use our services</h2>
+    <p>
+      You must be at least 18 years old, or the age of majority where you live, to create an account, buy Services or apply
+      to work with us. Younger people may take part in workshops or programs only with the written consent and involvement
+      of a parent or guardian. You may not use the Platform if you are barred from doing so under the laws that apply to
+      you.
+    </p>
+
+    <h2 id="services">4. Our services</h2>
+    <p>We offer services including, but not limited to:</p>
     <ul>
-      <li>Business outcomes, losses, or damages resulting from service use</li>
-      <li>Indirect or incidental damages</li>
-      <li>Platform interruptions or ecosystem changes</li>
+      <li>business consulting, business plans, startup and growth strategy, and financial forecasting;</li>
+      <li>brand development, logos and visual identity, product and packaging design, apparel and print design;</li>
+      <li>website and technology development, hosting set-up, online payments, CRMs and client portals;</li>
+      <li>social media planning, marketing and analytics;</li>
+      <li>custom contracts and business documents, and ghostwriting;</li>
+      <li>one-on-one consulting, business brokerage introductions, workshops and events; and</li>
+      <li>career support for job seekers and training for our contractors.</li>
+    </ul>
+    <p>
+      Descriptions on the Site are summaries. The exact scope of any project is set by the quote, order, invoice or written
+      service agreement for that project (each a “Service Agreement”). We may add, change, pause or stop offering any
+      Service at any time, but we will honor Service Agreements already accepted and paid for, or refund the unused part as
+      described in section 9.
+    </p>
+
+    <h2 id="accounts">5. Accounts, digital keys and the Neighborhood Portal</h2>
+    <p>
+      Some features require an account, which we call your digital key. You can create one with an email address and
+      password or by signing in with a third-party provider such as Google. When you create an account you agree to:
+    </p>
+    <ul>
+      <li>give accurate, current and complete information and keep it up to date;</li>
+      <li>keep your password and sign-in methods private and secure;</li>
+      <li>not share your account or let anyone else sign in as you; and</li>
+      <li>tell us right away at <a href={`mailto:${site.email}`}>{site.email}</a> if you think someone has used your account without permission.</li>
+    </ul>
+    <p>
+      You are responsible for everything that happens under your account until you tell us it has been compromised. We may
+      ask you to verify your identity before making changes to an account or sharing account information.
+    </p>
+
+    <h2 id="account-types">6. Account types and access</h2>
+    <p>
+      Each account has an account type (for example Neighbor, Job Seeker, Resident, Kinfolk, team or leadership). Your
+      account type controls what you can see and do in the Portal. You must sign in under the account type you registered
+      with; sign-in under a different type will be refused.
+    </p>
+    <p>
+      Some account types, including Kinfolk, Resident, team and ownership accounts, open only after we approve them. We may
+      approve, decline, change or remove an account type at our discretion, including after a review of your application or
+      conduct. Approval of an account does not create an employment, partnership or ownership relationship (see section 17).
+    </p>
+
+    <h2 id="orders">7. Quotes, orders and service agreements</h2>
+    <p>
+      You can order some Services directly at the listed price and request a quote for others. A quote is valid for 30 days
+      unless it says otherwise. An order is accepted only when we confirm it in writing (including by email or in the
+      Portal) and receive any required payment or deposit.
+    </p>
+    <p>
+      If a Service Agreement conflicts with these Terms, the Service Agreement controls for that project. Work that is not
+      described in the Service Agreement is outside its scope. We will tell you before starting out-of-scope work, and it
+      may be billed separately.
+    </p>
+
+    <h2 id="pricing">8. Pricing, payment and taxes</h2>
+    <ul>
+      <li>Prices are in U.S. dollars and can change at any time. A change does not affect an order we have already accepted.</li>
+      <li>Payments are processed by third-party payment providers. We do not store your full card number. Your payment is also subject to the provider’s terms.</li>
+      <li>Some Services require full payment up front; others require a deposit with the balance due on the schedule in your Service Agreement or invoice.</li>
+      <li>Invoices are due on the date shown. We may pause work on any project with an unpaid balance until it is paid, and deadlines move by the length of the pause.</li>
+      <li>You are responsible for any sales, use or similar taxes that apply, other than taxes on our income.</li>
+      <li>If you dispute a charge, please contact us first so we can try to fix it. Filing a chargeback for Services that were delivered as agreed is a breach of these Terms.</li>
     </ul>
 
-    <h2>8. Termination</h2>
-    <p>We reserve the right to suspend or terminate access to our services at our discretion if terms are violated.</p>
-
-    <h2>Contact</h2>
+    <h2 id="refunds">9. Deposits, cancellations and refunds</h2>
     <p>
-      For questions regarding these Terms, contact the ConVo Neighborhood Support Team at
-      <a href={`mailto:${site.email}`}>{site.email}</a>.
+      Because our work is custom and our team’s time is reserved for your project once it starts, payments are
+      non-refundable except as stated in this section or in your Service Agreement.
     </p>
+    <ul>
+      <li><strong>Before work begins.</strong> If you cancel in writing before we begin work, we will refund what you paid, less any non-refundable deposit stated in your Service Agreement and any third-party costs we have already paid for you (such as domains, stock assets, printing or software).</li>
+      <li><strong>After work begins.</strong> If you cancel after we begin, you pay for the work completed up to the cancellation date and any third-party costs. We will deliver the work completed so far once it is paid for.</li>
+      <li><strong>If we cancel.</strong> If we cannot complete a project for reasons on our side, we will refund the part of your payment for work not delivered.</li>
+      <li><strong>Physical goods and printing.</strong> Printed materials, apparel and other physical products are made to order and cannot be returned once production starts, unless they arrive damaged or wrong, in which case tell us within 7 days of delivery.</li>
+      <li><strong>Workshops and events.</strong> Refund and transfer rules for a workshop or event are stated when you register.</li>
+    </ul>
+
+    <h2 id="client-duties">10. Your part in a project</h2>
+    <p>Good work needs a good conversation. To keep your project on time, you agree to:</p>
+    <ul>
+      <li>give us the information, content, logins, approvals and feedback we need, when we need them;</li>
+      <li>name one person who can make decisions for your project;</li>
+      <li>review drafts and deliverables promptly and tell us in writing about any problem; and</li>
+      <li>make sure everything you give us is accurate and that you have the right to let us use it (see section 13).</li>
+    </ul>
+    <p>
+      If a project is on hold waiting for you for more than 30 days, we may close it. Restarting it may require a new
+      schedule and a restart fee.
+    </p>
+
+    <h2 id="revisions">11. Timelines, revisions and approvals</h2>
+    <p>
+      Timelines are estimates and depend on you meeting your part in section 10. The number of revision rounds included is
+      stated in your Service Agreement or tier; extra rounds may be billed. When you approve a deliverable, in writing or by
+      using it publicly, it is accepted. A deliverable is also treated as accepted if you do not ask for changes within 14
+      days of receiving it.
+    </p>
+
+    <h2 id="ip">12. Intellectual property and ownership</h2>
+    <h3>Our materials</h3>
+    <p>
+      The Platform and everything on it, including our names and logos (among them the ConVo Neighborhood handshake coin),
+      text, graphics, animations, photos, videos, software, templates, processes, frameworks, training and pricing
+      materials, belong to CVN or our licensors and are protected by copyright, trademark and other laws. You may view the
+      Site for your own personal or business research. You may not copy, sell, republish, frame, scrape or create
+      derivative works from it without our written permission.
+    </p>
+    <h3>Your deliverables</h3>
+    <p>
+      Unless your Service Agreement says otherwise, once you have paid in full for a project, we transfer to you the
+      ownership of the final deliverables we created specifically for you (for example your final logo files). Until full
+      payment, we keep ownership and grant you a limited license to review the work.
+    </p>
+    <p>We keep ownership of, and grant you a non-exclusive, perpetual license to use as part of your deliverables:</p>
+    <ul>
+      <li>our pre-existing tools, code, templates, frameworks and know-how;</li>
+      <li>drafts, concepts and options you did not select; and</li>
+      <li>third-party materials (such as fonts, stock images, plugins or platforms), which remain subject to their own licenses, which you agree to follow.</li>
+    </ul>
+
+    <h2 id="client-content">13. Content you give us</h2>
+    <p>
+      You keep ownership of the logos, text, photos, data and other material you provide (“Client Content”). You grant us a
+      license to use, copy, edit and display Client Content as needed to perform the Services and run the Portal. You
+      promise that you own or have permission to use all Client Content, and that it does not infringe anyone’s rights or
+      break any law.
+    </p>
+
+    <h2 id="portfolio">14. Our portfolio</h2>
+    <p>
+      Unless you tell us otherwise in writing, we may show finished work we created for you, along with your business name,
+      in our portfolio, on the Site and on social media, after the work has been made public. We will never share
+      confidential information this way.
+    </p>
+
+    <h2 id="acceptable-use">15. Acceptable use</h2>
+    <p>When using the Platform, you agree not to:</p>
+    <ul>
+      <li>break any law or anyone else’s rights, including privacy and intellectual property rights;</li>
+      <li>upload or send anything unlawful, defamatory, harassing, hateful, sexually explicit or deceptive;</li>
+      <li>pretend to be someone else, or misrepresent your account type or your connection with anyone;</li>
+      <li>try to get into accounts, systems or data you are not allowed to access, or test, scan or probe the Platform for weaknesses;</li>
+      <li>upload viruses or harmful code, or interfere with the Platform or other users;</li>
+      <li>scrape, crawl or collect data from the Platform by automated means, or use it to train software without our written permission;</li>
+      <li>copy our Services, materials or pricing to build a competing offering; or</li>
+      <li>use the Platform to send spam or unsolicited messages.</li>
+    </ul>
+
+    <h2 id="third-parties">16. Third-party platforms and integrations</h2>
+    <p>
+      The Platform uses and links to services run by other companies, for example hosting, sign-in (such as Google),
+      payment processing, video (such as YouTube), calendars, messaging and social media. Those companies are responsible
+      for their own services, content, security and privacy practices, and their terms apply when you use them. We are not
+      responsible for their outages, errors, changes or data handling, and a link to another site is not an endorsement of
+      it.
+    </p>
+
+    <h2 id="contractors">17. Contractors, careers and applications</h2>
+    <p>
+      CVN works with independent contractors, not employees. Applying through the Site, receiving a title, joining the
+      Portal or being approved as a Resident or Kinfolk does not make anyone an employee, partner, agent or owner of CVN.
+      Any contractor relationship is governed only by a separate signed contractor agreement. Titles, ranks, pay, bonuses,
+      equity and benefits described on the Site are descriptions of our programs, some marked as coming soon; they are not
+      offers or promises, and they apply to a person only as stated in their signed agreement.
+    </p>
+
+    <h2 id="no-advice">18. No legal, tax or financial advice</h2>
+    <p>
+      Our consulting, business plans, forecasts, contract templates, workshops and content are business services and
+      general information. We are not a law firm, accounting firm, financial adviser or broker-dealer, and nothing we
+      provide is legal, tax, accounting or investment advice. Forecasts are estimates, not guarantees. Please consult a
+      licensed professional before acting on decisions with legal, tax or financial consequences. Contract templates
+      should be reviewed by an attorney licensed where you do business.
+    </p>
+
+    <h2 id="investments">19. Investment and insurance information</h2>
+    <p>
+      Links on the Site to investment opportunities (including A Box of Businesses) and insurance or income options are
+      for information only. They are not an offer to sell, or a request for an offer to buy, any security, insurance
+      product or financial product. Any such opportunity is offered only through its own documents, by properly licensed
+      parties where required, and only where lawful. Investing involves risk, including the loss of everything you invest.
+    </p>
+
+    <h2 id="confidential">20. Confidentiality</h2>
+    <p>
+      We keep the non-public business information you share with us for a project confidential and use it only to provide
+      the Services, except where it is already public, we received it lawfully from someone else, or the law requires us to
+      disclose it. You agree to keep our non-public pricing, processes, training and Portal materials confidential too. If
+      either of us needs a separate non-disclosure agreement, we are happy to sign one.
+    </p>
+
+    <h2 id="disclaimers">21. Disclaimers</h2>
+    <p class="caps">
+      We perform our Services with care and skill. Except as expressly stated in a Service Agreement, the Platform and
+      Services are provided “as is” and “as available,” without warranties of any kind, express or implied, including
+      warranties of merchantability, fitness for a particular purpose, title and non-infringement. We do not guarantee any
+      particular business result, such as sales, funding, rankings, followers, growth or profit, or that the Platform will
+      be uninterrupted, error-free or secure at all times.
+    </p>
+
+    <h2 id="liability">22. Limitation of liability</h2>
+    <p class="caps">
+      To the fullest extent the law allows, CVN and its owners, officers, contractors and partners will not be liable for
+      any indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, data, goodwill or
+      business opportunities, arising from or related to the Platform or Services, even if we were told they were possible.
+      Our total liability for any claim related to the Platform or Services is limited to the amount you paid us for the
+      Service that gave rise to the claim in the 12 months before the claim arose, or $100 if you have paid us nothing.
+    </p>
+    <p>Some places do not allow certain of these limits, so they apply to you only as far as the law allows.</p>
+
+    <h2 id="indemnity">23. Indemnity</h2>
+    <p>
+      You agree to defend and hold harmless CVN and its owners, officers, contractors and partners from claims, losses and
+      costs (including reasonable attorneys’ fees) brought by third parties that arise from your Client Content, your
+      misuse of the Platform, your breach of these Terms, or your violation of any law or anyone else’s rights.
+    </p>
+
+    <h2 id="termination">24. Suspension and termination</h2>
+    <p>
+      You may stop using the Platform and ask us to close your account at any time. We may suspend or close an account, or
+      refuse service, if you break these Terms, do not pay, put others at risk, or if the law requires it. Closing an
+      account does not cancel amounts owed for work already done. Sections that by their nature should continue (such as
+      payment, ownership, confidentiality, disclaimers, limitation of liability, indemnity and disputes) continue after
+      termination.
+    </p>
+
+    <h2 id="disputes">25. Disputes, governing law and venue</h2>
+    <p>
+      If you have a concern, please contact us first. Most problems can be solved with a conversation, and we will try in
+      good faith to resolve it within 30 days of hearing from you. These Terms are governed by the laws of the State of
+      Texas and applicable U.S. federal law, without regard to conflict-of-law rules. Any lawsuit related to these Terms,
+      the Platform or the Services must be brought in the state or federal courts located in Travis County, Texas, and you
+      and we consent to those courts’ jurisdiction. Either of us may bring a qualifying claim in small claims court.
+    </p>
+
+    <h2 id="changes">26. Changes to these terms</h2>
+    <p>
+      We may update these Terms from time to time. We will change the “last updated” date above, and for significant
+      changes we will give notice on the Site or by email. Changes apply from the date they are posted and do not affect
+      orders already accepted. If you keep using the Platform after a change, you accept the updated Terms.
+    </p>
+
+    <h2 id="general">27. General terms</h2>
+    <ul>
+      <li>These Terms, our Privacy Policy and any Service Agreement are the entire agreement between you and us about their subject.</li>
+      <li>If any part of these Terms is found unenforceable, the rest stays in effect.</li>
+      <li>Our not enforcing a right right away does not waive it.</li>
+      <li>You may not transfer your rights under these Terms without our written consent. We may transfer ours as part of a merger, acquisition or sale of assets.</li>
+      <li>Neither of us is responsible for delays caused by events beyond reasonable control, such as natural disasters, outages of third-party services, or government action.</li>
+      <li>We may send you notices by email, in the Portal or on the Site. You may send notices to us at the email below.</li>
+    </ul>
+
+    <h2 id="contact">28. Contact us</h2>
+    <p>Questions about these Terms? Talk to us:</p>
+    <ul>
+      <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li>Phone: <a href={site.phoneHref}>{site.phoneDisplay}</a></li>
+      <li>ConVo Neighborhood, {site.city}</li>
+    </ul>
   </LegalBody>
 </Layout>

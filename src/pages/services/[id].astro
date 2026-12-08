@@ -54,7 +54,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
       </div>
 
       {s.tiers ? (
-        <ul class="tiers">
+        <ul class="tiers row-scroll">
           {s.tiers.map((t) => (
             <li class:list={['tier', { popular: t.popular }]}>
               {t.popular && <span class="badge">Most popular</span>}
@@ -274,15 +274,10 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     text-decoration: underline;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 640px) {
     .intro,
     .studio-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .tiers {
-      grid-template-columns: 1fr;
-      max-width: 420px;
+      gap: 16px;
     }
   }
 </style>
