@@ -14,14 +14,14 @@ const experienced = openings.filter((o) => o.level !== 'Entry level');
   banner={false}
   noindex
   title="Careers"
-  description="Build a career at ConVo Neighborhood: open positions, the CVN ladder and what we invest in for our contractors."
+  description="Build a career at ConVo Neighborhood: our positions, the CVN ladder and what we invest in for our contractors."
 >
   <PageHeader
     label="Careers"
     title="Build your career in the Neighborhood."
     lede="Real titles, real mentors and a ladder you can climb all the way to ownership."
   >
-    <a class="btn btn-primary" href="#positions">See open positions</a>
+    <a class="btn btn-primary" href="#positions">See our positions</a>
   </PageHeader>
 
   <section class="section" aria-labelledby="hire-title">
@@ -83,11 +83,12 @@ const experienced = openings.filter((o) => o.level !== 'Entry level');
 
   <section class="section on-paper" id="positions" aria-labelledby="positions-title">
     <div class="wrap">
-      <p class="eyebrow">Open positions</p>
+      <p class="eyebrow">Positions</p>
       <h2 id="positions-title">Find your place on the team</h2>
       <p class="lede">
-        Everyone new starts on the first rung with a mentor. Experienced professionals can apply straight to a mentor
-        position. Open a position to read the full role.
+        Apply for any position at any time. We keep every application on file and reach out when we are ready to hire
+        and interview for that role. Everyone new starts on the first rung with a mentor; experienced professionals can
+        apply straight to a mentor position. Open a position to read the full role.
       </p>
 
       {[{ name: 'Start here', list: entry }, { name: 'For experienced professionals', list: experienced }].map((g) => (
@@ -150,7 +151,7 @@ const experienced = openings.filter((o) => o.level !== 'Entry level');
   <section class="section" id="apply" aria-labelledby="apply-title">
     <div class="wrap narrow">
       <h2 id="apply-title">Apply</h2>
-      <p>Tell us about yourself. We read every application and reply by email.</p>
+      <p>Tell us about yourself. We read every application, keep it on file, and get back to you when we are ready to hire and interview for your position.</p>
       <form id="apply-form" class="card" novalidate>
         <div class="field">
           <label for="position">Position</label>
@@ -230,7 +231,7 @@ const experienced = openings.filter((o) => o.level !== 'Entry level');
       '',
       form.about.value.trim(),
     ].join('\n');
-    status.textContent = 'Your email app is opening with your application ready to send.';
+    status.textContent = 'Your email app is opening with your application ready to send. We will get back to you when we are ready to hire and interview.';
     status.hidden = false;
     location.href = `mailto:${email}?subject=${encodeURIComponent(`Career application: ${position}`)}&body=${encodeURIComponent(body)}`;
   });

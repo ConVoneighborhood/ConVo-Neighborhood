@@ -5,5 +5,175 @@
       "site-v1": false,
       "site-v2": false
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "https://convo-neighborhood-portal.vercel.app/login"
+    },
+    {
+      "source": "/login/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/login/:path*"
+    },
+    {
+      "source": "/register",
+      "destination": "https://convo-neighborhood-portal.vercel.app/register"
+    },
+    {
+      "source": "/register/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/register/:path*"
+    },
+    {
+      "source": "/auth",
+      "destination": "https://convo-neighborhood-portal.vercel.app/auth"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/auth/:path*"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://convo-neighborhood-portal.vercel.app/dashboard"
+    },
+    {
+      "source": "/dashboard/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/dashboard/:path*"
+    },
+    {
+      "source": "/onboarding",
+      "destination": "https://convo-neighborhood-portal.vercel.app/onboarding"
+    },
+    {
+      "source": "/onboarding/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/onboarding/:path*"
+    },
+    {
+      "source": "/mentor",
+      "destination": "https://convo-neighborhood-portal.vercel.app/mentor"
+    },
+    {
+      "source": "/mentor/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/mentor/:path*"
+    },
+    {
+      "source": "/admin",
+      "destination": "https://convo-neighborhood-portal.vercel.app/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/admin/:path*"
+    },
+    {
+      "source": "/notifications",
+      "destination": "https://convo-neighborhood-portal.vercel.app/notifications"
+    },
+    {
+      "source": "/notifications/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/notifications/:path*"
+    },
+    {
+      "source": "/projects",
+      "destination": "https://convo-neighborhood-portal.vercel.app/projects"
+    },
+    {
+      "source": "/projects/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/projects/:path*"
+    },
+    {
+      "source": "/invoices",
+      "destination": "https://convo-neighborhood-portal.vercel.app/invoices"
+    },
+    {
+      "source": "/invoices/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/invoices/:path*"
+    },
+    {
+      "source": "/career",
+      "destination": "https://convo-neighborhood-portal.vercel.app/career"
+    },
+    {
+      "source": "/career/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/career/:path*"
+    },
+    {
+      "source": "/kinfolk",
+      "destination": "https://convo-neighborhood-portal.vercel.app/kinfolk"
+    },
+    {
+      "source": "/kinfolk/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/kinfolk/:path*"
+    },
+    {
+      "source": "/hq",
+      "destination": "https://convo-neighborhood-portal.vercel.app/hq"
+    },
+    {
+      "source": "/hq/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/hq/:path*"
+    },
+    {
+      "source": "/business",
+      "destination": "https://convo-neighborhood-portal.vercel.app/business"
+    },
+    {
+      "source": "/business/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/business/:path*"
+    },
+    {
+      "source": "/configure",
+      "destination": "https://convo-neighborhood-portal.vercel.app/configure"
+    },
+    {
+      "source": "/configure/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/configure/:path*"
+    },
+    {
+      "source": "/shop",
+      "destination": "https://convo-neighborhood-portal.vercel.app/shop"
+    },
+    {
+      "source": "/shop/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/shop/:path*"
+    },
+    {
+      "source": "/messages",
+      "destination": "https://convo-neighborhood-portal.vercel.app/messages"
+    },
+    {
+      "source": "/messages/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/messages/:path*"
+    },
+    {
+      "source": "/meet",
+      "destination": "https://convo-neighborhood-portal.vercel.app/meet"
+    },
+    {
+      "source": "/meet/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/meet/:path*"
+    },
+    {
+      "source": "/meetings",
+      "destination": "https://convo-neighborhood-portal.vercel.app/meetings"
+    },
+    {
+      "source": "/meetings/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/meetings/:path*"
+    },
+    {
+      "source": "/books",
+      "destination": "https://convo-neighborhood-portal.vercel.app/books"
+    },
+    {
+      "source": "/books/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/books/:path*"
+    },
+    {
+      "source": "/_next",
+      "destination": "https://convo-neighborhood-portal.vercel.app/_next"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/_next/:path*"
+    }
+  ]
 }

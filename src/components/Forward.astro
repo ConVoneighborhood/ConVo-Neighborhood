@@ -1,0 +1,26 @@
+---
+// Old website address that now lives in the Neighborhood Portal. Sends visitors on, keeping ?type=.
+interface Props {
+  to: string;
+}
+const { to } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <title>ConVo Neighborhood</title>
+    <script define:vars={{ to }}>
+      const q = new URLSearchParams(location.search);
+      const t = q.get('type');
+      if (t) q.set('type', t === 'future-resident' ? 'resident' : t.replace(/-/g, '_'));
+      location.replace(to + (q.toString() ? `?${q}` : ''));
+    </script>
+  </head>
+  <body>
+    <p><a href={to}>Continue to the Neighborhood Portal</a></p>
+  </body>
+</html>

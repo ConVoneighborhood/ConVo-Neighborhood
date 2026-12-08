@@ -1,7 +1,7 @@
 // Careers page content, drawn from the ConVo Neighborhood Contractor Handbook
 // (Position Ladder, Advancement Map, Mentor titles, "What CVN invests in").
 
-// Open positions. Everyone new starts at the first rung with a mentor; experienced professionals can
+// Positions people can apply for at any time. Everyone new starts at the first rung with a mentor; experienced professionals can
 // apply straight to a mentor position.
 export const openings = [
   {

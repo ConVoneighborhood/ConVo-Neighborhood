@@ -9,8 +9,6 @@ export const site = {
   services: ['Branding', 'Consulting', 'Business Development'],
   // A Box of Businesses (ABOB), our public brand. Listed in the business plan; confirm before launch.
   abobUrl: 'https://aboxofbusinesses.com',
-  // The Neighborhood Portal app (Supabase accounts, Google sign-in). Change to the portal's own domain once connected.
-  portalUrl: 'https://convo-neighborhood-portal.vercel.app',
   // Home page intro video. A placeholder until our own YouTube channel has videos: swap in the ID
   // (the part after "v=" in a YouTube link) and the title.
   introVideo: { id: 'aqz-KE-bpKQ', title: 'Meet ConVo Neighborhood', placeholder: true },
@@ -34,8 +32,8 @@ export const nav = [
   { href: '/services/', label: 'Services' },
   { href: '/how-we-work/', label: 'How we work' },
   { href: '/neighborhood/', label: 'The Neighborhood' },
-  { href: '/portal/', label: 'Neighborhood Portal' },
-  { href: '/create-key/', label: 'Create digital key' },
+  { href: '/login', label: 'Neighborhood Portal' },
+  { href: '/register', label: 'Create digital key' },
   { href: '/support/', label: 'Support' },
   { href: '/contact/', label: 'Contact' },
 ];
@@ -44,36 +42,8 @@ export const nav = [
 // The gold key now floats on every page instead (src/components/KeyFab.astro).
 export const homeIcons = [
   { lottie: 'invest', label: 'Invest', href: 'abob', external: true },
-  { lottie: 'neighborhood-portal', label: 'Neighborhood Portal', href: '/portal/' },
+  { lottie: 'neighborhood-portal', label: 'Neighborhood Portal', href: '/login' },
   { lottie: 'insurance', label: 'Insurance + Income Options', href: '/insurance/', comingSoon: true },
   { lottie: 'support', label: 'Support', href: '/support/' },
 ];
 
-// Account types for the Neighborhood Portal and digital keys (from the Portal Login Map).
-// Our own words come with their everyday meaning so first-time visitors know which to pick.
-export const accountTypes = [
-  { value: 'neighbor', label: 'Neighbor – also known as prospect, customer or client', short: 'Neighbor',
-    about: 'You came to us with an idea or a project. Your home portal: project status, files, invoices and messages.' },
-  { value: 'job-seeker', label: 'Job Seeker', short: 'Job Seeker',
-    about: 'You want help finding work or changing careers. Your home portal: career plan, vision board, coaching sessions and applications.' },
-  { value: 'resident', label: 'Resident – also known as contractor', short: 'Resident',
-    about: 'You do the work with us as an independent contractor. Your home portal: task board, training hub, mentor and deadlines. Opens after approval.' },
-  { value: 'kinfolk', label: 'Kinfolk – also known as partner or brand ambassador', short: 'Kinfolk',
-    about: 'You partner with us, mentor or represent the brand. Your home portal: partnership board, referrals and shared projects. Opens after approval.' },
-  { value: 'admin-assistant', label: 'Admin Assistant', short: 'Admin Assistant',
-    about: 'You support the Owner on the firm team. Your home portal: approvals, member registry, calendar and meeting log. Approved by the Owner.' },
-  { value: 'mentor', label: 'Mentor', short: 'Mentor', signup: false,
-    about: 'You train and grade Residents. Your home portal: grading queue, Resident progress and reviews. Set by the Owner.' },
-  { value: 'supervisor', label: 'Supervisor', short: 'Supervisor', signup: false,
-    about: 'You lead a team of Residents. Your home portal: grading queue, Resident progress and reviews. Set by the Owner.' },
-  { value: 'c-suite', label: 'C-Suite', short: 'C-Suite',
-    about: 'You are an executive officer. Your home portal: department dashboards and team performance. Approved by the Owner.' },
-  { value: 'board', label: 'Board of Directors', short: 'Board',
-    about: 'You sit on the board. Your home portal: company reports, board votes and meeting records. Approved by the Owner.' },
-  { value: 'part-owner', label: 'Part Owner', short: 'Part Owner',
-    about: 'You co-own the firm. Your home portal: most owner panels, as the Owner allows. Approved by the Owner.' },
-  { value: 'admin', label: 'Admin', short: 'Admin', signup: false,
-    about: 'You administer the firm. Your home portal: approvals, member registry and roles. Set by the Owner.' },
-  { value: 'owner', label: 'Owner', short: 'Owner', signup: false,
-    about: 'The firm’s Owner. Your home portal: every dashboard, approvals, money and settings.' },
-];
