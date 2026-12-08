@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { SUPABASE_URL, SUPABASE_KEY } from './lib/supabase/env';
+import { SITE_URL } from './lib/site';
 
 export async function middleware(request) {
   let response = NextResponse.next({ request });
@@ -19,8 +20,7 @@ export async function middleware(request) {
   const p = request.nextUrl.pathname;
   const protectedPath = ['/dashboard', '/onboarding', '/mentor', '/admin', '/notifications', '/projects', '/invoices', '/career', '/kinfolk', '/hq', '/business', '/configure', '/shop', '/messages', '/meet', '/meetings', '/books'].some((x) => p.startsWith(x));
   if (protectedPath && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
+    const url = new URL('/login', SITE_URL);
     url.searchParams.set('next', p);
     return NextResponse.redirect(url);
   }

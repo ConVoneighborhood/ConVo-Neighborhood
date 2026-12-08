@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { about } from '@/lib/roles';
+import AuthPanel, { GoogleButton } from '@/components/AuthPanel';
 
 const GROUPS = [
-  ['neighbor', 'Neighbor', 'Client, customer or prospect. Access right away.'],
+  ['neighbor', 'Neighbor', 'Also known as prospect, customer or client. Access right away.'],
   ['job_seeker', 'Job Seeker', 'Career coaching and job search support. Access right away.'],
-  ['resident', 'Resident', 'CVN contractor. Start your application now; full access after approval.'],
-  ['kinfolk', 'Kinfolk', 'Partner, mentor or brand ambassador. Full access after approval.'],
+  ['resident', 'Resident', 'Also known as contractor. Start your application now; full access after approval.'],
+  ['kinfolk', 'Kinfolk', 'Also known as partner or brand ambassador. Full access after approval.'],
 ];
 const TEAM = [
   ['admin_assistant', 'Admin Assistant', "The Owner's administrative support"],
@@ -51,21 +52,28 @@ export default function Register() {
     // Google sign-ups start as Neighbors; the Owner can change the account type in Admin.
     await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } });
   }
-  if (done) return <div className="card" style={{ maxWidth: 520, margin: '20px auto' }}><h1>Check your email</h1><p>We sent a confirmation link to <b>{form.email}</b>. Click it to open your workstation.</p></div>;
+  const intro = { lottie: 'digital-key', title: 'Create digital key', lede: 'Your digital key opens your door to the Neighborhood. Pick the account that fits you, or apply to become a future Resident.' };
+  if (done) return (
+    <AuthPanel {...intro} heading="Check your email">
+      <p>We sent a confirmation link to <b>{form.email}</b>. Click it to open your workstation.</p>
+    </AuthPanel>
+  );
   return (
-    <div className="card" style={{ maxWidth: 560, margin: '20px auto' }}>
-      <h1>Join the Neighborhood</h1>
+    <AuthPanel {...intro} heading="Get your key">
       <form onSubmit={onSubmit}>
         <label>I am joining as a…</label>
         {GROUPS.map(([v, t, d]) => (
           <label key={v} className="choice" title={about(v)}><input type="radio" name="g" value={v} checked={form.account_type === v} onChange={set('account_type')} /><span><b>{t}</b><br /><span className="muted">{d}</span></span></label>
         ))}
-        <p className="type-about">{about(form.account_type)}</p>
-        <p className="muted">Choose carefully: you will sign in with this account type every time.</p>
-        <p><button type="button" className="btn ghost sm" onClick={() => setShowTeam(!showTeam)}>{showTeam ? 'Hide' : 'I am on the firm team'}</button></p>
+        <p><button type="button" className="btn ghost sm" onClick={() => setShowTeam(!showTeam)}>{showTeam ? 'Hide firm team accounts' : 'I am on the firm team'}</button></p>
         {showTeam && TEAM.map(([v, t, d]) => (
           <label key={v} className="choice" title={about(v)}><input type="radio" name="g" value={v} checked={form.account_type === v} onChange={set('account_type')} /><span><b>{t}</b><br /><span className="muted">{d}. The Owner approves these accounts.</span></span></label>
         ))}
+        <p className="type-about">{about(form.account_type)}</p>
+        <p className="muted">Choose carefully: you will sign in with this account type every time.</p>
+        <GoogleButton onClick={google}>Sign up with Google</GoogleButton>
+        <p className="muted" style={{ fontSize: '.85rem' }}>Google sign-ups start as Neighbors. The Owner can change your account type afterwards.</p>
+        <p className="or-line">or sign up with email</p>
         <label htmlFor="n">Professional name</label>
         <input id="n" required value={form.professional_name} onChange={set('professional_name')} />
         <div style={{ display: 'flex', gap: 10 }}>
@@ -73,14 +81,13 @@ export default function Register() {
           <div style={{ flex: 1 }}><label htmlFor="r">State or region</label><input id="r" value={form.region} onChange={set('region')} /></div>
         </div>
         <label htmlFor="e">Email</label>
-        <input id="e" type="email" required value={form.email} onChange={set('email')} />
+        <input id="e" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
         <label htmlFor="p">Password (at least 8 characters)</label>
-        <input id="p" type="password" minLength={8} required value={form.password} onChange={set('password')} />
+        <input id="p" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={set('password')} />
         {error && <p className="error">{error}</p>}
-        <p><button className="btn" disabled={busy} style={{ width: '100%' }}>{busy ? 'Creating…' : 'Create account'}</button></p>
+        <p><button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create my digital key'}</button></p>
       </form>
-      <button className="btn gold" style={{ width: '100%' }} onClick={google}>Sign up with Google</button>
-      <p className="muted">Google sign-ups start as Neighbors. The Owner can change your account type afterwards.</p>
-    </div>
+      <p className="auth-alt">Already have a key? <a href="/login">Sign in</a></p>
+    </AuthPanel>
   );
 }

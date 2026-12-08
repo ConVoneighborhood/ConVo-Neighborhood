@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { typeMatches, wrongTypeMessage } from '@/lib/roles';
+import { SITE_URL } from '@/lib/site';
 
 export async function GET(request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = SITE_URL;
   const code = searchParams.get('code');
   const next = searchParams.get('next') || '/dashboard';
   const type = searchParams.get('type');

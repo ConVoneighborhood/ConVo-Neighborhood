@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { ScheduleMeeting, Rsvp, HostTools } from '@/components/MeetingTools';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 const when = (d) => new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -19,7 +20,7 @@ export default async function Meetings({ searchParams }) {
   const [{ data: list }, { data: contacts }, { data: firm }] = await Promise.all([
     supabase.rpc('meet_list'), supabase.rpc('chat_contacts'), supabase.from('cvn_settings').select('value').eq('key', 'firm').maybeSingle(),
   ]);
-  const base = firm?.value?.portal || 'https://convo-neighborhood-portal.vercel.app';
+  const base = SITE_URL;
   const L = list || [];
   const soon = (m) => m.status === 'live' || (m.status === 'scheduled' && new Date(m.scheduled_for).getTime() > Date.now() - 2 * 3600e3);
   const shown = tab === 'upcoming' ? L.filter(soon).sort((a, b) => (a.status === 'live' ? -1 : 0) - (b.status === 'live' ? -1 : 0) || new Date(a.scheduled_for) - new Date(b.scheduled_for)) : L.filter((m) => !soon(m));

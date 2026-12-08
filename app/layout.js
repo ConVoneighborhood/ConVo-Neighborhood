@@ -1,8 +1,13 @@
 import './globals.css';
 import { getSession } from '@/lib/supabase/server';
 import { isStaff, isDesk, isMaster } from '@/lib/roles';
+import { SITE_URL, PORTAL_HOST } from '@/lib/site';
 
-export const metadata = { title: 'ConVo Neighborhood Portal', description: 'ConVo is Conversation — the CVN workstation portal.' };
+export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
+
+// Anyone on the portal app's own Vercel address is sent to the same page on the website's address.
+const sendHome = `if(location.hostname===${JSON.stringify(PORTAL_HOST)})location.replace(${JSON.stringify(SITE_URL)}+location.pathname+location.search+location.hash);`;
+const year = new Date().getFullYear();
 
 export default async function RootLayout({ children }) {
   let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false;
@@ -24,12 +29,19 @@ export default async function RootLayout({ children }) {
   } catch {}
   return (
     <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: sendHome }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700;800&family=Roboto:wght@500;700;900&display=swap" />
+        <meta name="theme-color" content="#EC6D36" />
+      </head>
       <body>
         <header className="topbar">
           <div className="wrap">
-            <a href="/" className="brand"><span className="coin">🤝</span> ConVo Neighborhood</a>
+            <a href="/" className="brand" aria-label="ConVo Neighborhood home"><img src="/images/cvn-coin-256.png" alt="ConVo Neighborhood" width="64" height="64" className="brand-coin" /><span>Neighborhood Portal</span></a>
             {profile ? (
-              <>
+              <nav className="topnav" aria-label="Portal">
                 <a href="/dashboard">Workstation</a>
                 {profile.status === 'approved' && <a href="/messages" aria-label={`Messages, ${chatUnread} unread`}>💬 Messages{chatUnread > 0 && <span className="badge">{chatUnread}</span>}</a>}
                 {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
@@ -48,22 +60,38 @@ export default async function RootLayout({ children }) {
                 {isMaster(profile) && <a href="/configure" style={{ color: '#f6d36b', fontWeight: 700 }}>⚙ Configure</a>}
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>
                 <form action="/auth/signout" method="post" style={{ margin: 0 }}><button className="btn ghost" style={{ padding: '6px 14px', color: '#fbf3e1' }}>Sign out</button></form>
-              </>
+              </nav>
             ) : (
-              <>
+              <nav className="topnav" aria-label="Website">
+                <a href="/services/">Services</a>
+                <a href="/contact/">Contact</a>
                 <a href="/login">Log in</a>
-                <a href="/register" className="btn" style={{ padding: '6px 16px' }}>Join the Neighborhood</a>
-              </>
+                <a href="/register" className="btn" style={{ padding: '6px 16px' }}>Create digital key</a>
+              </nav>
             )}
           </div>
         </header>
-        <div className="groove" />
+        <div className="hood-strip" aria-hidden="true" />
         <main className="wrap">{children}</main>
         <footer className="sitefoot">
-          <div className="wrap">
-            <b>{firm?.name || 'ConVo Neighborhood'}</b> · {firm?.tagline || 'Think for the future.'}
-            {firm?.city ? ` · ${firm.city}` : ''}{firm?.email ? <> · <a href={`mailto:${firm.email}`}>{firm.email}</a></> : null}
-            {firm?.website ? <> · <a href={firm.website}>Website</a></> : null}
+          <div className="wrap foot-top">
+            <a className="foot-brand" href="/">
+              <img src="/images/cvn-coin-256.png" alt="ConVo Neighborhood" width="64" height="64" />
+              <span>{firm?.tagline || 'We just wanna start the conversation… the rest is history.'}</span>
+            </a>
+            <ul className="foot-contact">
+              <li><a href="tel:+16693867921">+1 (669) 386-7921</a></li>
+              <li><a href={`mailto:${firm?.email || 'convoneighborhood@gmail.com'}`}>{firm?.email || 'convoneighborhood@gmail.com'}</a></li>
+              <li>{firm?.city || 'Austin, Texas'} and remote</li>
+            </ul>
+          </div>
+          <nav className="wrap foot-links" aria-label="Footer">
+            <a href="/">Home</a><a href="/services/">Services</a><a href="/how-we-work/">How we work</a><a href="/neighborhood/">The Neighborhood</a>
+            <a href="/support/">Support</a><a href="/contact/">Contact</a><a href="/careers/" className="foot-careers">Careers</a>
+          </nav>
+          <div className="wrap foot-legal">
+            <p>© {year} {firm?.name || 'ConVo Neighborhood'}. Branding • Consulting • Business Development.</p>
+            <p><a href="/terms/">Terms of use</a> / <a href="/privacy/">Privacy policy</a></p>
           </div>
         </footer>
       </body>
