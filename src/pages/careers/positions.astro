@@ -4,13 +4,14 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { site } from '../../site.js';
-import { openings } from '../../careers.js';
+import { openings, floater, terminologist } from '../../careers.js';
 
-const entry = openings.filter((o) => o.level === 'Entry level');
-const mentors = openings.filter((o) => o.level !== 'Entry level');
+// Positions the "CVN Primary Position List" marks OPEN POSITION come first.
+const open = openings.filter((o) => o.open);
+const more = openings.filter((o) => !o.open);
 const groups = [
-  { id: 'start-here', name: 'Start here', note: 'Entry-level roles. You start on the first rung of the CVN ladder with a mentor beside you.', list: entry },
-  { id: 'professionals', name: 'For professionals', note: 'Mentor roles. Lead the work and develop the people coming up behind you. No set amount of experience is required.', list: mentors },
+  { id: 'open', name: 'Open positions', note: 'The positions we are building our team for now.', list: open },
+  { id: 'all', name: 'More positions', note: 'Apply for these any time as well. We keep your application on file.', list: more },
 ];
 ---
 
@@ -41,6 +42,13 @@ const groups = [
 
   <section class="section on-paper positions" aria-label="All positions">
     <div class="wrap">
+      <div class="start">
+        <p class="start-label">Where everyone starts</p>
+        <h2>{floater.title}</h2>
+        <p>{floater.summary}</p>
+        <p class="start-note">Whatever position you apply for, you begin as a Floater and keep your primary position as you climb the <a href="/careers/#ladder-title">CVN ladder</a>.</p>
+      </div>
+
       <nav class="jump" aria-label="Jump to a position">
         {groups.map((g) => (
           <div class="jump-group">
@@ -57,30 +65,25 @@ const groups = [
           <ul class="jobs">
             {g.list.map((o) => (
               <li class="job" id={o.id}>
-                <div class="job-head">
-                  <div class="tags">
-                    <span class="tag">{o.track}</span>
-                    <span class:list={['tag', 'level', { exp: o.level !== 'Entry level' }]}>{o.level}</span>
-                  </div>
-                  <h3>{o.title}</h3>
-                  <p class="job-summary">{o.summary}</p>
-                  <a class="btn btn-primary" href="#apply" data-apply={o.id}>Apply for this position</a>
+                <div class="tags">
+                  <span class="tag">{o.area}</span>
+                  {o.open && <span class="tag open">Open position</span>}
                 </div>
-                <div class="job-detail">
-                  <div>
-                    <h4>What you’ll do</h4>
-                    <ul>{o.duties.map((d) => <li>{d}</li>)}</ul>
-                  </div>
-                  <div>
-                    <h4>What you bring</h4>
-                    <ul>{o.bring.map((d) => <li>{d}</li>)}</ul>
-                  </div>
-                </div>
+                <h3>{o.title}</h3>
+                <p class="job-summary">{o.summary}</p>
+                <a class="btn btn-primary" href="#apply" data-apply={o.id}>Apply<span class="visually-hidden"> for {o.title}</span></a>
               </li>
             ))}
           </ul>
         </div>
       ))}
+
+      <aside class="terminologist">
+        <p class="start-label">Not a position you apply for</p>
+        <h2>{terminologist.title}</h2>
+        <p class="quote">“{terminologist.quote}”</p>
+        <p>{terminologist.summary}</p>
+      </aside>
     </div>
   </section>
 
@@ -92,12 +95,13 @@ const groups = [
         <div class="field">
           <label for="position">Position</label>
           <select id="position" name="position">
-            <optgroup label="Start here">
-              {entry.map((o) => <option value={o.id}>{o.title}</option>)}
+            <optgroup label="Open positions">
+              {open.map((o) => <option value={o.id}>{o.title}</option>)}
             </optgroup>
-            <optgroup label="For professionals">
-              {mentors.map((o) => <option value={o.id}>{o.title}</option>)}
+            <optgroup label="More positions">
+              {more.map((o) => <option value={o.id}>{o.title}</option>)}
             </optgroup>
+            <option value="not-sure">Not sure yet: start as a Floater and find my fit</option>
           </select>
         </div>
         <div class="row">
@@ -283,6 +287,51 @@ const groups = [
     border-color: var(--header-orange);
   }
 
+  /* Where everyone starts, and the Terminologist note */
+  .start,
+  .terminologist {
+    margin-bottom: 18px;
+    padding: clamp(18px, 3vw, 28px);
+    background: #fff;
+    border-left: 6px solid var(--header-orange);
+    border-radius: 18px;
+    box-shadow: var(--pop);
+  }
+
+  .terminologist {
+    margin: 40px 0 0;
+    border-left-color: var(--light-gold);
+  }
+
+  .start-label {
+    margin: 0 0 4px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sunset-deep);
+  }
+
+  .start h2,
+  .terminologist h2 {
+    margin: 0 0 6px;
+  }
+
+  .start p,
+  .terminologist p {
+    max-width: 62rem;
+  }
+
+  .start-note {
+    margin-bottom: 0;
+    color: var(--ink-soft);
+  }
+
+  .quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
   /* Positions */
   .group {
     scroll-margin-top: 100px;
@@ -299,6 +348,7 @@ const groups = [
 
   .jobs {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     list-style: none;
     margin: 0;
@@ -307,26 +357,19 @@ const groups = [
 
   .job {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
-    overflow: hidden;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 10px;
+    padding: 22px;
     background: #fff;
     border: 1px solid #f0e2d6;
-    border-radius: 22px;
+    border-top: 5px solid var(--header-orange);
+    border-radius: 20px;
     box-shadow: var(--pop);
     scroll-margin-top: 100px;
   }
 
   .job:target {
     outline: 3px solid var(--header-orange);
-  }
-
-  .job-head {
-    display: grid;
-    align-content: start;
-    gap: 10px;
-    padding: 24px;
-    background: linear-gradient(160deg, var(--paper), #fff);
-    border-right: 1px solid #f0e2d6;
   }
 
   .tags {
@@ -337,63 +380,37 @@ const groups = [
 
   .tag {
     padding: 3px 10px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--brown);
-    background: #fff;
+    background: var(--paper);
     border: 1px solid #ecd9c9;
     border-radius: 999px;
   }
 
-  .tag.level {
+  .tag.open {
     color: #fff;
     background: var(--header-orange);
     border-color: var(--header-orange);
   }
 
-  .tag.level.exp {
-    color: var(--espresso);
-    background: var(--light-gold);
-    border-color: var(--light-gold);
-  }
-
-  .job-head h3 {
-    margin: 4px 0 0;
-    font-size: 1.4rem;
+  .job h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.25;
   }
 
   .job-summary {
     margin: 0;
     color: var(--ink-soft);
-  }
-
-  .job-head .btn {
-    justify-self: start;
-    margin-top: 6px;
-    border-color: var(--header-orange);
-  }
-
-  .job-detail {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    padding: 24px;
-  }
-
-  .job-detail h4 {
-    margin: 0 0 8px;
-    font-size: 1rem;
-    color: var(--sunset-deep);
-  }
-
-  .job-detail ul {
-    display: grid;
-    gap: 6px;
-    margin: 0;
-    padding-left: 1.1em;
     font-size: 0.95rem;
+  }
+
+  .job .btn {
+    justify-self: start;
+    border-color: var(--header-orange);
   }
 
   /* Apply */
@@ -481,29 +498,33 @@ const groups = [
       padding: 4px 10px;
     }
 
-    .job-head,
-    .job-detail {
-      padding: 14px 12px;
+    .jobs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .job-head h3 {
-      font-size: 1.05rem;
+    .job {
+      padding: 12px 10px;
+      gap: 6px;
     }
 
-    .job-detail {
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .job h3 {
+      font-size: 0.92rem;
     }
 
-    .job-detail ul,
     .job-summary {
-      font-size: 0.82rem;
+      font-size: 0.76rem;
     }
 
-    .job-head .btn {
-      font-size: 0.78rem;
-      min-height: 40px;
-      padding: 0.4em 0.9em;
+    .tag {
+      font-size: 0.6rem;
+      padding: 2px 7px;
+    }
+
+    .job .btn {
+      font-size: 0.74rem;
+      min-height: 36px;
+      padding: 0.35em 0.9em;
     }
 
     .row {

@@ -38,7 +38,7 @@ import { ladder, investments } from '../careers.js';
           <li><strong>Work by project, not by the hour.</strong> Pick up your work any day through your own portal.</li>
           <li><strong>A full week of work.</strong> About seven projects a week, each with a one- to two-week deadline.</li>
           <li><strong>Hybrid.</strong> Work from home, with scheduled travel for client work and team days.</li>
-          <li><strong>A real start.</strong> Your first 90 days are orientation and training, with your mentor beside you.</li>
+          <li><strong>A real start.</strong> Your first four months are structured onboarding and certification, with your mentor beside you.</li>
           <li><strong>Clear terms.</strong> Every contractor signs an agreement that spells out the work and the pay.</li>
         </ul>
       </div>
@@ -83,7 +83,7 @@ import { ladder, investments } from '../careers.js';
         <p class="eyebrow">Positions</p>
         <h2 id="positions-title">Find your place on the team</h2>
         <p>
-          Entry-level roles for every department and mentor roles for professionals. No set amount of experience is required. Apply any time; we keep
+          Sixteen positions across branding, technology, creative and media, finance, events, education and publishing. No set amount of experience is required. Apply any time; we keep
           every application on file and get back to you when we are ready to hire and interview.
         </p>
       </div>
@@ -95,10 +95,14 @@ import { ladder, investments } from '../careers.js';
     <div class="wrap ladder-grid">
       <div class="ladder-intro">
         <p class="eyebrow">The CVN ladder</p>
-        <h2 id="ladder-title">Sixteen rungs, from your first project to ownership</h2>
+        <h2 id="ladder-title">Eighteen rungs, from your first day to ownership</h2>
         <p>
           Every promotion is earned through your training progress, your performance and your strategic thinking. Each
           step up brings a pay increase, bonuses, more responsibility and a new title.
+        </p>
+        <p>
+          You always keep your primary position. Each rung is your position plus a firm role, so a Photography Consultant
+          can also be a Senior Coordinator, and later a Director.
         </p>
         <p>Coming from another field? You can change tracks, train up and step back in at the rank you held.</p>
         <figure class="photo">
@@ -111,7 +115,8 @@ import { ladder, investments } from '../careers.js';
             <span class="rung" aria-hidden="true">{i + 1}</span>
             <span class="rung-text">
               <strong>{r.title}</strong>
-              <span>{r.text}</span>
+              {r.focus && <span>{r.focus}</span>}
+              <span class:list={['trade', { on: !r.trade.startsWith('Not') }]}>{r.trade}</span>
             </span>
           </li>
         ))}
@@ -333,6 +338,23 @@ import { ladder, investments } from '../careers.js';
     border-radius: 12px;
     color: #f6ece4;
     font-size: 0.95rem;
+  }
+
+  .trade {
+    justify-self: start;
+    margin-top: 2px;
+    padding: 1px 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #e8d9cc;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+  }
+
+  .trade.on {
+    color: var(--espresso);
+    background: var(--light-gold);
+    border-color: var(--light-gold);
   }
 
   .rung-text strong {

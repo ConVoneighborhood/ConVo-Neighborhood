@@ -1,250 +1,81 @@
-// Careers page content, drawn from the ConVo Neighborhood Contractor Handbook
-// (Position Ladder, Advancement Map, Mentor titles, "What CVN invests in").
+// Careers page content. Sources (Google Drive): "CVN Primary Position List" (positions), the
+// "CVN Career Ladder" tab of the (OCD) Operations Compliance Dashboard (ladder), and the Contractor
+// Handbook ("What CVN invests in").
 
-// Positions people can apply for at any time. Everyone new starts at the first rung with a mentor; professionals can
-// apply straight to a mentor position. No set amount of experience is required for any role.
+// Positions, from the Google Doc "CVN Primary Position List" (Drive). "open" marks the roles that
+// document labels OPEN POSITION. Descriptions are the document's "What the role covers" text.
+export const floater = {
+  title: 'Floater',
+  summary:
+    'Every new contractor starts as a Floater and works in every department to learn everything about the firm, while training in software engineering and in website development for WordPress and Hostinger.',
+};
+
 export const openings = [
-  {
-    id: 'assistant-web-developer',
-    title: 'Assistant Web Developer',
-    track: 'Website & Technology',
-    level: 'Entry level',
+  { id: 'business-branding-consultant', title: 'Business & Branding Consultant', area: 'Business & Branding', open: false,
+    summary: 'Business development, branding, business models, positioning and client strategy.' },
+  { id: 'website-development-consultant', title: 'Website Development Consultant', area: 'Technology', open: false,
+    summary: 'Website creation, maintenance, UX, content implementation and web systems.' },
+  { id: 'software-engineering-consultant', title: 'Software Engineering & Technology Consultant', area: 'Technology', open: false,
+    summary: 'Software, applications, technical systems, integrations and technology strategy.' },
+  { id: 'photography-consultant', title: 'Photography Consultant', area: 'Creative & Media', open: true,
+    summary: 'Photography, visual production, photo direction and image development.' },
+  { id: 'marketing-media-consultant', title: 'Marketing & Media Consultant', area: 'Creative & Media', open: true,
+    summary: 'Marketing strategy, social media, campaigns, media planning and promotion.' },
+  { id: 'client-partner-relations-consultant', title: 'Client & Partner Relations Consultant', area: 'Relationships', open: false,
+    summary: 'Client and partner relationships, communication, building rapport, onboarding and coordination.' },
+  { id: 'ethics-confidentiality-consultant', title: 'Ethics & Confidentiality Consultant', area: 'Standards', open: true,
+    summary: 'Professional standards, confidentiality, ethical practices, contract writing, research and internal compliance.' },
+  { id: 'liaison-consultant', title: 'Liaison Consultant', area: 'Relationships', open: true,
+    summary: 'The communication bridge between CVN, clients, partners, contractors and outside professionals.' },
+  { id: 'financial-literacy-consultant', title: 'Financial Literacy Consultant', area: 'Finance', open: false,
     summary:
-      'Build and look after the websites, online stores and client portals our clients run their businesses on.',
-    duties: [
-      'Build pages and features for client websites from approved designs',
-      'Set up domains, hosting, online payments and website maintenance',
-      'Test sites on phones, tablets and computers before launch, and fix what you find',
-      'Help set up CRMs, client portals and the tools inside our own portal',
-      'Keep each project’s notes and updates current so the team always knows where it stands',
-    ],
-    bring: [
-      'Working knowledge of HTML and CSS, or a portfolio of sites you have built',
-      'Comfort learning new tools quickly',
-      'Care for detail: a button out of place bothers you',
-    ],
-  },
-  {
-    id: 'branding-assistant',
-    title: 'Branding & Design Assistant',
-    track: 'Branding & Creative',
-    level: 'Entry level',
-    summary: 'Help give businesses a look people remember, from the logo to the packaging and the print.',
-    duties: [
-      'Create logo concepts, color palettes and brand guides with the creative lead',
-      'Design product packaging, apparel, flyers, business cards and signage',
-      'Prepare company profiles and business presentations',
-      'Get files ready for print and for the web, at the right sizes and formats',
-      'Present options to clients and turn their feedback into revisions',
-    ],
-    bring: [
-      'A portfolio, even a small one, of design work',
-      'Experience with Adobe tools, Canva or similar',
-      'An eye for type, color and layout',
-    ],
-  },
-  {
-    id: 'marketing-assistant',
-    title: 'Marketing & Analytics Assistant',
-    track: 'Marketing & Analytics',
-    level: 'Entry level',
-    summary: 'Help clients find their customers and show them, with numbers, what is working.',
-    duties: [
-      'Plan and schedule social media content for client brands',
-      'Write captions, posts and short campaign copy',
-      'Track campaign results and put together simple weekly reports',
-      'Research competitors and audiences for new clients',
-      'Suggest what to try next based on what the numbers say',
-    ],
-    bring: [
-      'Strong writing and an ear for a brand’s voice',
-      'Familiarity with the major social platforms and their analytics',
-      'Comfort with spreadsheets',
-    ],
-  },
-  {
-    id: 'consulting-assistant',
-    title: 'Business Consulting Assistant',
-    track: 'Business Consulting & Development',
-    level: 'Entry level',
-    summary: 'Help entrepreneurs turn ideas into organized, fundable businesses.',
-    duties: [
-      'Research markets, competitors and startup costs for business plans',
-      'Draft sections of business plans, proposals and company documents',
-      'Build simple financial forecasts with the consulting lead',
-      'Take notes in client consultations and turn them into next steps',
-      'Keep client files, contracts and deadlines organized',
-    ],
-    bring: [
-      'Clear, organized writing',
-      'Interest in business, startups and finance',
-      'Comfort talking with clients',
-    ],
-  },
-  {
-    id: 'events-assistant',
-    title: 'Events & Workshops Assistant',
-    track: 'Events & Community',
-    level: 'Entry level',
-    summary: 'Bring people together at our workshops, community events and coworking days.',
-    duties: [
-      'Plan workshop schedules, venues, supplies and sign-ups',
-      'Promote events and follow up with everyone who attended',
-      'Run check-in and keep events moving on the day',
-      'Gather feedback and report what to keep and what to change',
-    ],
-    bring: [
-      'Organization and follow-through',
-      'Friendly, confident with people',
-      'Some availability for in-person events in the Austin area',
-    ],
-  },
-  {
-    id: 'technology-mentor',
-    title: 'Technology Mentor',
-    track: 'Website & Technology',
-    level: 'Mentor role',
-    summary: 'Lead technology projects and develop the developers coming up behind you.',
-    duties: [
-      'Lead website, platform and software projects from plan to launch',
-      'Review code and set the standards the team builds to',
-      'Mentor assistant developers week to week and guide their training',
-      'Advise clients on the right tools for their business',
-    ],
-    bring: [
-      'Development skills, from work, school or projects of your own',
-      'Projects you can show us, of any size',
-      'Patience and enjoyment in teaching',
-    ],
-  },
-  {
-    id: 'brand-development-mentor',
-    title: 'Brand Development Mentor',
-    track: 'Branding & Creative',
-    level: 'Mentor role',
-    summary: 'Set the creative direction for client brands and grow our design team.',
-    duties: [
-      'Lead brand strategy and identity projects',
-      'Give creative direction on logos, packaging, content and campaigns',
-      'Review work before it reaches the client',
-      'Mentor design assistants through their training',
-    ],
-    bring: [
-      'A strong brand and design portfolio',
-      'A love of leading creative work',
-      'Clear, kind feedback',
-    ],
-  },
-  {
-    id: 'marketing-mentor',
-    title: 'Marketing Mentor',
-    track: 'Marketing & Analytics',
-    level: 'Mentor role',
-    summary: 'Own marketing strategy for client brands and teach the team to read the results.',
-    duties: [
-      'Build marketing plans and campaigns for clients',
-      'Set the goals and reports the team tracks',
-      'Mentor marketing assistants and review their work',
-      'Present results and recommendations to clients',
-    ],
-    bring: [
-      'Campaigns or content you can talk us through',
-      'Comfort reading the numbers',
-      'A wish to teach and develop others',
-    ],
-  },
-  {
-    id: 'business-development-mentor',
-    title: 'Business Development Mentor',
-    track: 'Business Consulting & Development',
-    level: 'Mentor role',
-    summary: 'Guide clients from idea to launch and grow the people who do it with you.',
-    duties: [
-      'Lead business plan, startup and growth consulting engagements',
-      'Build partnerships that open doors for our clients',
-      'Mentor consulting assistants and review their plans and forecasts',
-      'Help shape the services we offer',
-    ],
-    bring: [
-      'A head for business, whether you have run one or are learning how',
-      'Strong financial and planning skills',
-      'A network you are happy to put to work for clients',
-    ],
-  },
-  {
-    id: 'operations-mentor',
-    title: 'Operations Mentor',
-    track: 'Operations',
-    level: 'Mentor role',
-    summary: 'Keep projects, deadlines and the team running smoothly across departments.',
-    duties: [
-      'Plan weekly project loads and keep deadlines on track',
-      'Improve how work moves through the portal',
-      'Coach team members on workflow and communication',
-      'Report on department performance to leadership',
-    ],
-    bring: [
-      'A knack for organizing projects and people',
-      'Comfort with systems, schedules and numbers',
-      'Calm under deadlines',
-    ],
-  },
-  {
-    id: 'financial-development-mentor',
-    title: 'Financial Development Mentor',
-    track: 'Finance',
-    level: 'Mentor role',
-    summary: 'Teach financial discipline across the firm and help clients plan their money.',
-    duties: [
-      'Advise on budgets, forecasts and startup investment plans',
-      'Train team members in finance and trading fundamentals',
-      'Support financial planning for client businesses',
-      'Help prepare the firm’s own financial reports',
-    ],
-    bring: [
-      'Interest and skill in finance, accounting or trading',
-      'Skill explaining money matters in plain words',
-      'Strong integrity',
-    ],
-  },
-  {
-    id: 'people-development-mentor',
-    title: 'People Development Mentor',
-    track: 'People',
-    level: 'Mentor role',
-    summary: 'Help every team member grow, from their first week to their next promotion.',
-    duties: [
-      'Run onboarding and the first 90 days for new team members',
-      'Plan training and track each person’s progress up the ladder',
-      'Coach mentors on how to develop people',
-      'Gather feedback and improve how the team works together',
-    ],
-    bring: [
-      'A gift for training, coaching or looking after people',
-      'Genuine interest in people’s goals',
-      'Strong organization',
-    ],
-  },
+      'Financial education, budgeting, business finance, financial planning, consumer behavior, UX strategy and financial blueprinting. Certified professionals trained in software engineering and UX design who build user-friendly structures, strengthen sales strategies and create new ways for clients to engage with and buy services worldwide.' },
+  { id: 'multicultural-graphic-design-consultant', title: 'Multicultural Graphic Design Consultant', area: 'Creative & Media', open: true,
+    summary: 'Graphic design with awareness of different cultures, markets, languages and visual traditions.' },
+  { id: 'multicultural-copywriting-consultant', title: 'Multicultural Copywriting Consultant', area: 'Creative & Media', open: false,
+    summary: 'Written content adapted for different cultures, audiences, languages and markets.' },
+  { id: 'globalverse-virtual-events-consultant', title: 'GlobalVerse Virtual Events Consultant', area: 'Events', open: true,
+    summary: 'Virtual events, international programming, online experiences, event coordination and global participation.' },
+  { id: 'multimedia-consultant', title: 'Multimedia Consultant', area: 'Creative & Media', open: true,
+    summary: 'Video, audio, photography, digital content, production and multimedia experiences.' },
+  { id: 'printmaster', title: 'Printmaster', area: 'Print & Publishing', open: true,
+    summary:
+      'Print production, publishing coordination, print partnerships, print-ready file preparation, production quality control, physical marketing materials and building the printing department.' },
+  { id: 'educational-development-consultant', title: 'Educational Development Consultant', area: 'Education', open: true,
+    summary: 'Training and education across many disciplines, professional development, workshops and instructional programs.' },
+  { id: 'publisher', title: 'Publisher', area: 'Print & Publishing', open: false,
+    summary: 'Publishing, editing, content production, publication management and distribution of books, documents and digital materials.' },
 ];
 
-// The CVN Position Ladder, first rung to last.
+// Not a position you apply for: a status every CVN professional reaches through training.
+export const terminologist = {
+  title: 'Technology Terminologist',
+  quote: 'Every professional eventually becomes a Technology Terminologist.',
+  summary:
+    'A CVN professional who has completed training in Website Development, Software Engineering and Technology. They can understand, speak, collaborate and perform in the technology environment while keeping their primary professional role.',
+};
+
+// The CVN Role Ladder, from the "CVN Career Ladder" tab of the (OCD) Operations Compliance Dashboard.
+// Contractors always keep their primary career field role alongside these firm roles.
 export const ladder = [
-  { title: 'Intern / Assistant', text: 'Learn the system, support the team, and understand the workflow and how we communicate.' },
-  { title: 'Analyst Coordinator', text: 'Track data, help with reports and start reading performance numbers.' },
-  { title: 'Senior Coordinator', text: 'Oversee small projects, make sure work is accurate and on time, and understand how the department performs.' },
-  { title: 'Supervisor of Operations', text: 'Supervise team members, keep work flowing and watch operational performance.' },
-  { title: 'Manager of Operations', text: 'Manage the department’s output, align it with goals and learn budgeting basics.' },
-  { title: 'Head of Department', text: 'Lead the whole department, own its profit and structure, and begin training in trading fundamentals.' },
-  { title: 'Director', text: 'Oversee several departments, make high-level decisions and train actively as a trader.' },
-  { title: 'Executive Director', text: 'Carry out trading strategy for the firm and manage capital with discipline.' },
-  { title: 'Junior Vice President', text: 'Trade for the firm and help scale its capital and strategy.' },
-  { title: 'Senior Vice President', text: 'Lead trading strategy and oversee risk and portfolio decisions.' },
-  { title: 'Vice President', text: 'Set the direction of trading and make executive financial decisions.' },
-  { title: 'President', text: 'Oversee the growth of the whole firm and align trading with its vision.' },
-  { title: 'Chief Financial Officer', text: 'Manage the firm’s financial structure and its trading capital strategy.' },
-  { title: 'Chief Operating Officer', text: 'Make sure operations keep pace with financial growth and support trading at scale.' },
-  { title: 'Board of Directors', text: 'The highest oversight: guide strategy, advanced trading and how capital is governed.' },
-  { title: 'Shareholder', text: 'Own a share of what you helped build, when eligible.' },
+  { title: 'Floater / Web Developer / Software Engineer Trainee', step: '4-month structured onboarding & certification', focus: 'Strategic professional training during the 4-month structured onboarding and certification phase', trade: 'Not eligible for trading' },
+  { title: 'Website Developer / Software Engineer / Terminologist', step: 'Your position +', focus: 'Choose a role', trade: 'Not eligible for trading' },
+  { title: 'Consultant', step: 'Your position +', focus: 'Understand the firm and learn to consult', trade: 'Not eligible for trading' },
+  { title: 'Analyst Coordinator', step: 'Your position +', focus: 'Analyze and coordinate', trade: 'Not eligible for trading' },
+  { title: 'Senior Coordinator', step: 'Your position +', focus: 'Coordinate and mentor', trade: 'Not eligible for trading' },
+  { title: 'Supervisor of Operations', step: 'Your position +', focus: 'Develop people and operations', trade: 'Not eligible for trading' },
+  { title: 'Manager of Operations', step: 'Your position +', focus: 'Manage systems and performance', trade: 'Not eligible for trading' },
+  { title: 'Head of Department', step: 'Your position +', focus: 'Build the department', trade: 'Not eligible for trading' },
+  { title: 'Director', step: 'Your position +', focus: 'Lead multiple functions', trade: 'Not eligible for trading' },
+  { title: 'Executive Director', step: 'Your position +', focus: 'Lead major organizational operations', trade: 'Introduced to trading' },
+  { title: 'Jr. VP', step: 'Your position +', focus: 'Executive development', trade: 'Training to trade' },
+  { title: 'Senior VP', step: 'Your position +', focus: 'Strategic leadership', trade: 'Becomes a trading understudy' },
+  { title: 'Vice President', step: 'Your position +', focus: 'Organizational leadership', trade: 'Starts trading' },
+  { title: 'President', step: 'Your position +', focus: 'Enterprise leadership', trade: 'Trading for CVN' },
+  { title: 'Chief Financial Officer', step: 'Your position +', focus: 'Executive specialization', trade: 'Trader for CVN' },
+  { title: 'Chief Operating Officer', step: 'Your position +', focus: 'Governance and oversight', trade: 'Trader for CVN' },
+  { title: 'Board of Directors', step: 'Board of Directors', focus: 'Ownership', trade: 'Trader for CVN' },
+  { title: 'Shareholder (when eligible)', step: 'Shareholder', focus: '', trade: 'Trader for CVN' },
 ];
 
 // What the firm invests in for its contractors.
