@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { ACCOUNT_TYPES, typeMatches, wrongTypeMessage } from '@/lib/roles';
+import { ACCOUNT_TYPES, about, typeMatches, wrongTypeMessage } from '@/lib/roles';
 
 export default function LoginForm({ next, message, type: startType, provider }) {
   const [type, setType] = useState(ACCOUNT_TYPES[startType] ? startType : '');
@@ -48,9 +48,14 @@ export default function LoginForm({ next, message, type: startType, provider }) 
       <label htmlFor="type">I am a…</label>
       <select id="type" required value={type} onChange={(e) => setType(e.target.value)}>
         <option value="" disabled>Choose the account type you signed up with</option>
-        {Object.entries(ACCOUNT_TYPES).map(([v, t]) => <option key={v} value={v}>{t.label}</option>)}
+        {Object.entries(ACCOUNT_TYPES).map(([v, t]) => <option key={v} value={v} title={about(v)}>{t.label}</option>)}
       </select>
-      <p className="muted">You can only sign in as the account type you registered with.</p>
+      {type && <p className="type-about">{about(type)}</p>}
+      <details className="type-guide">
+        <summary>What do these mean?</summary>
+        <dl>{Object.entries(ACCOUNT_TYPES).map(([v, t]) => <div key={v}><dt>{t.label}</dt><dd>{about(v)}</dd></div>)}</dl>
+      </details>
+      <p className="muted">You can only sign in as the account type you registered with. Signed up under the wrong one? Contact us and the Owner will reset it.</p>
       <button className="btn gold" style={{ width: '100%' }} onClick={google}>Continue with Google</button>
       <p className="muted" style={{ textAlign: 'center' }}>or</p>
       <form onSubmit={onSubmit}>

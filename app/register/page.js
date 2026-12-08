@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { about } from '@/lib/roles';
 
 const GROUPS = [
   ['neighbor', 'Neighbor', 'Client, customer or prospect. Access right away.'],
@@ -57,11 +58,13 @@ export default function Register() {
       <form onSubmit={onSubmit}>
         <label>I am joining as a…</label>
         {GROUPS.map(([v, t, d]) => (
-          <label key={v} className="choice"><input type="radio" name="g" value={v} checked={form.account_type === v} onChange={set('account_type')} /><span><b>{t}</b><br /><span className="muted">{d}</span></span></label>
+          <label key={v} className="choice" title={about(v)}><input type="radio" name="g" value={v} checked={form.account_type === v} onChange={set('account_type')} /><span><b>{t}</b><br /><span className="muted">{d}</span></span></label>
         ))}
+        <p className="type-about">{about(form.account_type)}</p>
+        <p className="muted">Choose carefully: you will sign in with this account type every time.</p>
         <p><button type="button" className="btn ghost sm" onClick={() => setShowTeam(!showTeam)}>{showTeam ? 'Hide' : 'I am on the firm team'}</button></p>
         {showTeam && TEAM.map(([v, t, d]) => (
-          <label key={v} className="choice"><input type="radio" name="g" value={v} checked={form.account_type === v} onChange={set('account_type')} /><span><b>{t}</b><br /><span className="muted">{d}. The Owner approves these accounts.</span></span></label>
+          <label key={v} className="choice" title={about(v)}><input type="radio" name="g" value={v} checked={form.account_type === v} onChange={set('account_type')} /><span><b>{t}</b><br /><span className="muted">{d}. The Owner approves these accounts.</span></span></label>
         ))}
         <label htmlFor="n">Professional name</label>
         <input id="n" required value={form.professional_name} onChange={set('professional_name')} />
