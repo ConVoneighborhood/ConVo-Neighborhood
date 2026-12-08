@@ -7,10 +7,10 @@ import { site } from '../../site.js';
 import { openings } from '../../careers.js';
 
 const entry = openings.filter((o) => o.level === 'Entry level');
-const experienced = openings.filter((o) => o.level !== 'Entry level');
+const mentors = openings.filter((o) => o.level !== 'Entry level');
 const groups = [
   { id: 'start-here', name: 'Start here', note: 'Entry-level roles. You start on the first rung of the CVN ladder with a mentor beside you.', list: entry },
-  { id: 'experienced', name: 'For experienced professionals', note: 'Mentor roles. Lead the work and develop the people coming up behind you.', list: experienced },
+  { id: 'professionals', name: 'For professionals', note: 'Mentor roles. Lead the work and develop the people coming up behind you. No set amount of experience is required.', list: mentors },
 ];
 ---
 
@@ -95,8 +95,8 @@ const groups = [
             <optgroup label="Start here">
               {entry.map((o) => <option value={o.id}>{o.title}</option>)}
             </optgroup>
-            <optgroup label="For experienced professionals">
-              {experienced.map((o) => <option value={o.id}>{o.title}</option>)}
+            <optgroup label="For professionals">
+              {mentors.map((o) => <option value={o.id}>{o.title}</option>)}
             </optgroup>
           </select>
         </div>

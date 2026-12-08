@@ -28,11 +28,9 @@ import { services, packages } from '../../content.js';
         <li>
           <a class="card" href={`/services/${s.id}/`}>
             <Lottie name={s.lottie} class="card-anim" />
-            <span class="card-body">
-              <span class="card-name">{s.name}</span>
-              <span class="card-blurb">{s.blurb}</span>
-              <span class="card-go">View service <span aria-hidden="true">→</span></span>
-            </span>
+            <span class="card-name">{s.name}</span>
+            <span class="card-blurb">{s.blurb}</span>
+            <span class="card-go">See options <span aria-hidden="true">→</span></span>
           </a>
         </li>
       ))}
@@ -80,52 +78,50 @@ import { services, packages } from '../../content.js';
     margin-block: 0;
   }
 
+  /* Same cards as the home page's "Show up. Stand out. Get packaged." */
   .card {
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: center;
+    gap: 8px;
     height: 100%;
+    padding: 20px 20px 24px;
+    text-align: center;
     color: var(--espresso);
     text-decoration: none;
     background: #fff;
     border: 1px solid #f0e2d6;
     border-radius: var(--radius-card);
     box-shadow: var(--pop);
-    overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   .card:hover {
     color: var(--espresso);
-    transform: translateY(-5px);
-    box-shadow: 0 20px 40px rgba(47, 34, 25, 0.22);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px rgba(47, 34, 25, 0.2);
   }
 
   .card :global(.card-anim) {
     aspect-ratio: 4 / 3;
-    background: var(--paper);
-  }
-
-  .card-body {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 18px 22px 22px;
   }
 
   .card-name {
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.25rem;
-    line-height: 1.2;
+    line-height: 1.25;
+    text-wrap: balance;
   }
 
   .card-blurb {
+    max-width: 30ch;
     color: var(--ink-soft);
     font-size: 0.95rem;
+    line-height: 1.5;
   }
 
   .card-go {
-    margin-top: 6px;
     font-weight: 700;
     color: var(--sunset-deep);
   }
@@ -158,13 +154,33 @@ import { services, packages } from '../../content.js';
     height: clamp(48px, 7vw, 96px);
   }
 
+  /* Phones: the same three columns as the home page, with the short description left out so names stay readable. */
   @media (max-width: 640px) {
     .grid {
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .card {
+      padding: 10px 6px 12px;
+      gap: 6px;
+    }
+
+    .card-name {
+      font-size: 0.85rem;
     }
 
     .card-blurb {
-      font-size: 0.8rem;
+      display: none;
     }
+
+    .card-go {
+      font-size: 0.72rem;
+    }
+  }
+
+  /* Photo animations (Logo & Brand Identity) get soft corners like the cards. */
+  :global(.card-anim) {
+    overflow: hidden;
+    border-radius: 14px;
   }
 </style>

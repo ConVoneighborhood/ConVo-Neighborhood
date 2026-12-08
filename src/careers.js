@@ -1,8 +1,8 @@
 // Careers page content, drawn from the ConVo Neighborhood Contractor Handbook
 // (Position Ladder, Advancement Map, Mentor titles, "What CVN invests in").
 
-// Positions people can apply for at any time. Everyone new starts at the first rung with a mentor; experienced professionals can
-// apply straight to a mentor position.
+// Positions people can apply for at any time. Everyone new starts at the first rung with a mentor; professionals can
+// apply straight to a mentor position. No set amount of experience is required for any role.
 export const openings = [
   {
     id: 'assistant-web-developer',
@@ -103,7 +103,7 @@ export const openings = [
     id: 'technology-mentor',
     title: 'Technology Mentor',
     track: 'Website & Technology',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Lead technology projects and develop the developers coming up behind you.',
     duties: [
       'Lead website, platform and software projects from plan to launch',
@@ -112,8 +112,8 @@ export const openings = [
       'Advise clients on the right tools for their business',
     ],
     bring: [
-      'Several years of professional development experience',
-      'A record of shipped projects',
+      'Development skills, from work, school or projects of your own',
+      'Projects you can show us, of any size',
       'Patience and enjoyment in teaching',
     ],
   },
@@ -121,7 +121,7 @@ export const openings = [
     id: 'brand-development-mentor',
     title: 'Brand Development Mentor',
     track: 'Branding & Creative',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Set the creative direction for client brands and grow our design team.',
     duties: [
       'Lead brand strategy and identity projects',
@@ -131,7 +131,7 @@ export const openings = [
     ],
     bring: [
       'A strong brand and design portfolio',
-      'Experience leading creative projects',
+      'A love of leading creative work',
       'Clear, kind feedback',
     ],
   },
@@ -139,7 +139,7 @@ export const openings = [
     id: 'marketing-mentor',
     title: 'Marketing Mentor',
     track: 'Marketing & Analytics',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Own marketing strategy for client brands and teach the team to read the results.',
     duties: [
       'Build marketing plans and campaigns for clients',
@@ -148,16 +148,16 @@ export const openings = [
       'Present results and recommendations to clients',
     ],
     bring: [
-      'Proven campaign results you can show',
-      'Strong analytics skills',
-      'Experience managing or mentoring others',
+      'Campaigns or content you can talk us through',
+      'Comfort reading the numbers',
+      'A wish to teach and develop others',
     ],
   },
   {
     id: 'business-development-mentor',
     title: 'Business Development Mentor',
     track: 'Business Consulting & Development',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Guide clients from idea to launch and grow the people who do it with you.',
     duties: [
       'Lead business plan, startup and growth consulting engagements',
@@ -166,7 +166,7 @@ export const openings = [
       'Help shape the services we offer',
     ],
     bring: [
-      'Experience starting, running or advising businesses',
+      'A head for business, whether you have run one or are learning how',
       'Strong financial and planning skills',
       'A network you are happy to put to work for clients',
     ],
@@ -175,7 +175,7 @@ export const openings = [
     id: 'operations-mentor',
     title: 'Operations Mentor',
     track: 'Operations',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Keep projects, deadlines and the team running smoothly across departments.',
     duties: [
       'Plan weekly project loads and keep deadlines on track',
@@ -184,7 +184,7 @@ export const openings = [
       'Report on department performance to leadership',
     ],
     bring: [
-      'Operations or project management experience',
+      'A knack for organizing projects and people',
       'Comfort with systems, schedules and numbers',
       'Calm under deadlines',
     ],
@@ -193,7 +193,7 @@ export const openings = [
     id: 'financial-development-mentor',
     title: 'Financial Development Mentor',
     track: 'Finance',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Teach financial discipline across the firm and help clients plan their money.',
     duties: [
       'Advise on budgets, forecasts and startup investment plans',
@@ -202,7 +202,7 @@ export const openings = [
       'Help prepare the firm’s own financial reports',
     ],
     bring: [
-      'A background in finance, accounting or trading',
+      'Interest and skill in finance, accounting or trading',
       'Skill explaining money matters in plain words',
       'Strong integrity',
     ],
@@ -211,7 +211,7 @@ export const openings = [
     id: 'people-development-mentor',
     title: 'People Development Mentor',
     track: 'People',
-    level: 'Experienced',
+    level: 'Mentor role',
     summary: 'Help every team member grow, from their first week to their next promotion.',
     duties: [
       'Run onboarding and the first 90 days for new team members',
@@ -220,7 +220,7 @@ export const openings = [
       'Gather feedback and improve how the team works together',
     ],
     bring: [
-      'Experience in training, coaching or HR',
+      'A gift for training, coaching or looking after people',
       'Genuine interest in people’s goals',
       'Strong organization',
     ],

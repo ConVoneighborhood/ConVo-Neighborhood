@@ -1,14 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
+import IconBand from '../components/IconBand.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
-import { site, homeIcons, studioPhotos } from '../site.js';
+import { site, studioPhotos } from '../site.js';
 import { services } from '../content.js';
 
 const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].includes(s.id));
 ---
 
-<Layout>
+<Layout icons={false}>
   <section class="hero on-orange" aria-labelledby="hero-title">
     <div class="wrap hero-inner">
       <h1 id="hero-title">
@@ -26,31 +27,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     </div>
   </section>
 
-  <section class="band on-dark" aria-label="Where would you like to go?">
-    <ul class="wrap icons">
-      {homeIcons.map((icon) => {
-        const href = icon.href === 'abob' ? site.abobUrl : icon.href;
-        return (
-          <li>
-            <a
-              class="icon-link"
-              href={href}
-              {...(icon.external ? { target: '_blank', rel: 'noopener' } : {})}
-            >
-              <span class="icon-top">
-                {icon.comingSoon && <span class="soon">Coming soon!</span>}
-                <Lottie name={icon.lottie} class="icon-anim" />
-              </span>
-              <span class="icon-label">
-                {icon.label}
-                {icon.external && <span class="visually-hidden"> (opens A Box of Businesses in a new tab)</span>}
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </section>
+  <IconBand />
 
   <section class="section intro" aria-labelledby="intro-title">
     <div class="wrap intro-grid">
@@ -104,7 +81,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
             <a class="studio-card" href={p.href}>
               <Lottie name={p.lottie} class="studio-anim" loop fit="slice" />
               <span class="studio-text">
-                <span class="studio-name">{p.title}</span>
+                <span class="studio-name"><span class="full">{p.title}</span><span class="short" aria-hidden="true">{p.short}</span></span>
                 <span>{p.text}</span>
               </span>
             </a>
@@ -165,73 +142,6 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     color: #fff;
     background: #d95c26;
     transform: translateX(-50%) translateY(-2px);
-  }
-
-  /* Icon band: always one straight row */
-  .band {
-    padding-block: clamp(24px, 4vw, 48px);
-  }
-
-  .icons {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    max-width: 1000px;
-    gap: clamp(6px, 2vw, 28px);
-    list-style: none;
-    margin-block: 0;
-  }
-
-  .band .icon-link {
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    color: #fff;
-    text-decoration: none;
-    border-radius: 18px;
-    padding: 6px 2px;
-    transition: background-color 0.2s ease;
-  }
-
-  .band .icon-link:hover {
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
-  }
-
-  .icon-top {
-    position: relative;
-    display: block;
-    width: min(100%, 190px);
-  }
-
-  .icon-link :global(.icon-anim) {
-    width: 100%;
-  }
-
-  .soon {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    z-index: 1;
-    transform: translate(-50%, -30%);
-    padding: 0.15em 0.6em;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(0.62rem, 0.5rem + 0.5vw, 0.95rem);
-    white-space: nowrap;
-    color: #fff;
-    background: var(--coming-soon);
-    border-radius: 999px;
-  }
-
-  .icon-label {
-    padding: 0.35em 0.6em;
-    font-family: var(--font-serif);
-    font-size: clamp(0.7rem, 0.55rem + 0.6vw, 1.1rem);
-    line-height: 1.3;
-    text-align: center;
-    background: var(--brown-soft);
-    border-radius: 6px;
   }
 
   /* Intro video */
@@ -390,6 +300,10 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     background: linear-gradient(transparent, rgba(30, 20, 14, 0.88) 45%);
   }
 
+  .studio-name .short {
+    display: none;
+  }
+
   .studio-name {
     font-family: var(--font-display);
     font-weight: 700;
@@ -461,8 +375,24 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     }
 
     .studio-name {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       line-height: 1.2;
+      white-space: nowrap;
+      text-align: center;
     }
+
+    .studio-name .full {
+      display: none;
+    }
+
+    .studio-name .short {
+      display: inline;
+    }
+  }
+
+  /* Photo animations (Logo & Brand Identity) get soft corners like the cards. */
+  :global(.what-anim) {
+    overflow: hidden;
+    border-radius: 14px;
   }
 </style>

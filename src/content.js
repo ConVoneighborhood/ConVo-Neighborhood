@@ -208,7 +208,7 @@ export const services = [
   },
   {
     id: 'logo',
-    name: 'Logo Design + Branding',
+    name: 'Logo & Brand Identity',
     lottie: 'svc-logo',
     blurb: 'A logo and visual identity that people remember, with the files to use it everywhere.',
     tiers: tiers(300, 450, 600),

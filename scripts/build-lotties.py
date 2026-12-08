@@ -419,19 +419,26 @@ def svc_website():
 
 
 def svc_logo():
-    c = scene("svc-logo")
-    draw = an((0, 0), (60, 100), (100, 100), (110, 100), (IDLE, 0), (END, 100))
-    c.shapes("artboard", panel(190, 170, 18), group(rect(190, 26, 12, p=(0, -72)), fill(C["navy"])),
-             group(ell(8, p=(-80, -72)), ell(8, p=(-68, -72)), ell(8, p=(-56, -72)), fill(C["orange"])))
-    c.shapes("mark", group(ell(92), stroke(C["orange"], 9), trim(draw)),
-             group(star(26, 11, 5), fill(C["gold"]),
-                   s=an((0, [0, 0]), (55, [0, 0]), (70, [115, 115]), (80, [100, 100]), (110, [100, 100]),
-                        (IDLE, [0, 0]), (END, [100, 100]))), p=(0, 12))
-    pen = an((0, [46, 12]), (15, [0, 58]), (30, [-46, 12]), (45, [0, -34]), (60, [46, 12]), (110, [46, 12]),
-             (IDLE, [46, 12]), (END, [46, 12]))
-    c.shapes("pen", group(path([(0, 0), (8, -26), (20, -22)]), fill(C["navy"]),
-                          r=20), group(rect(10, 54, 3, p=(14, -50)), fill(C["gold"]), r=20), p=pen)
-    sparkle(c, "sp", 120, -100, 10, C["gold"], 70)
+    """Logo & Brand Identity: a designer sketching logo marks (design/lottie-src/logo-sketch.png). A gold line
+    traces the mark at the pen tip, sparkles flash and the brand's color palette pops in one swatch at a time."""
+    c = Comp("svc-logo", 480, 360)
+    ph = photo(c, "logo-sketch.png", 1.0, box=(60, 0, 540, 360), drift=((-4, 2), (4, -2)), zoom=(101, 105))
+    gold, ink = "#E9B949", "#B5461A"
+    d1 = an((0, 0), (10, 0), (50, 100), (100, 100), (IDLE, 0), (END, 100))
+    d2 = an((0, 0), (40, 0), (80, 100), (100, 100), (IDLE, 0), (END, 100))
+    on_photo(c, ph, "trace1", 345, 182, group(ell(52), stroke(gold, 4), trim(d1)))
+    on_photo(c, ph, "trace2", 303, 170, group(ell(50), stroke(ink, 3), trim(d2)))
+    # Sparkle at the pen tip while it draws, and one over the finished mark.
+    for i, (x, y, d, size) in enumerate([(378, 188, 20, 10), (378, 188, 60, 8), (322, 140, 90, 12)]):
+        sc = an((0, [0, 0]), (d, [0, 0]), (d + 10, [100, 100]), (d + 24, [0, 0]), (IDLE, [0, 0]), (END, [0, 0]))
+        on_photo(c, ph, "spark%d" % i, x, y, group(star(size), fill("#FFFFFF"), s=sc), group(star(size * 0.6), fill(gold), s=sc))
+    # The brand palette, popping in on the blank paper above the drawing.
+    for i, col in enumerate(["#EC6D36", "#E9B949", "#715540", "#2F2219", "#FFF4EC"]):
+        t = 20 + i * 12
+        sc = an((0, [0, 0]), (t, [0, 0]), (t + 8, [118, 118]), (t + 14, [100, 100]), (IDLE - 6, [100, 100]),
+                (IDLE, [0, 0]), (IDLE + 10, [118, 118]), (END, [100, 100]))
+        on_photo(c, ph, "swatch%d" % i, 268 + i * 28, 112, group(ell(22), fill(col), stroke("#FFFFFF", 3), s=sc),
+                 group(ell(26, p=(1, 2)), fill("#000000", 14), s=sc))
     c.save()
 
 
@@ -840,6 +847,79 @@ def hero(name, w, h, left, right, man):
     c.save()
 
 
+def linear(prop):
+    for f in prop["k"]:
+        if "o" in f:
+            f["o"], f["i"] = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
+    return prop
+
+
+def car(body, roof="#DCE8F2"):
+    """A small side-view car facing right, about 80 x 36 photo pixels, wheels on y = 12."""
+    return [
+        group(ell(78, 10, p=(0, 16)), fill("#000000", 22)),
+        group(path([(-24, -9), (-15, -24), (14, -24), (25, -9)]), fill(body)),
+        group(path([(-19, -10), (-12, -21), (-2, -21), (-2, -10)]), fill(roof)),
+        group(path([(2, -10), (2, -21), (12, -21), (20, -10)]), fill(roof)),
+        group(rect(80, 20, 8, p=(0, 0)), fill(body)),
+        group(rect(80, 4, 2, p=(0, 4)), fill("#000000", 14)),
+        group(rect(6, 4, 2, p=(38, -3)), fill("#FFE9A6")),
+        group(rect(5, 4, 2, p=(-38, -3)), fill("#E0402F")),
+        group(ell(17), fill("#2A2522"), p=(-24, 10)),
+        group(ell(8), fill("#9AA3AD"), p=(-24, 10)),
+        group(ell(17), fill("#2A2522"), p=(24, 10)),
+        group(ell(8), fill("#9AA3AD"), p=(24, 10)),
+    ]
+
+
+def hood_portal():
+    """The portal's neighborhood strip: the same neighborhood photo cropped to its streets, with birds
+    flying over the rooftops and cars driving through. Saved straight into the portal app."""
+    op = 600
+    box = (0, 380, 1344, 640)
+    c = Comp("neighborhood-portal-hood", 1344, 260, op=op)
+    ph = photo(c, "neighborhood.png", 1.0, box=box, drift=((-8, 2), (8, -2)), zoom=(101, 103))
+    ind, e, (ox, oy) = ph
+
+    def drive(name, color, pts, start, dur, flip=False, fade=(True, True), roof="#DCE8F2"):
+        (x0, y0, s0), (x1, y1, s1) = pts
+        end = start + dur
+        pk = linear(an((0, [x0 - ox, y0 - oy]), (start, [x0 - ox, y0 - oy]), (end, [x1 - ox, y1 - oy]),
+                       (op, [x1 - ox, y1 - oy])))
+        sx = -1 if flip else 1
+        sk = linear(an((0, [s0 * sx, s0]), (start, [s0 * sx, s0]), (end, [s1 * sx, s1]), (op, [s1 * sx, s1])))
+        o = an((0, 0), (max(start - 1, 0), 0), (start, 0 if fade[0] else 100), (start + 18, 100),
+               (end - 18, 100), (end, 0 if fade[1] else 100), (min(end + 1, op), 0), (op, 0))
+        c.shapes(name, *car(color, roof), parent=ind, p=pk, s=sk, o=o)
+
+    # Left street, rising toward the big house in the middle (it hides the far end, so cars fade there).
+    drive("car-red", "#C8452F", ((-60, 588, 100), (560, 522, 82)), 20, 230, fade=(False, True))
+    drive("car-white", "#F2EEE6", ((560, 508, 78), (-70, 566, 98)), 300, 240, flip=True, fade=(True, False), roof="#9FB4C6")
+    drive("car-blue", "#2F6DB5", ((-60, 588, 100), (560, 522, 82)), 380, 210, fade=(False, True))
+    # The street behind, between the houses on the right.
+    drive("car-gold", "#E2A93B", ((1110, 470, 62), (960, 480, 68)), 140, 150, flip=True)
+    drive("car-green", "#4E7D4F", ((960, 480, 68), (1110, 470, 62)), 470, 120)
+
+    # Birds glide across, flapping, over the rooftops.
+    for i, (y, d, sc) in enumerate([(-90, 40, 100), (-105, 70, 80), (-80, 330, 90), (-100, 350, 70)]):
+        flap = {"a": 1, "k": [{"t": t, "s": [100, 100 if (t // 6) % 2 == 0 else 35], "h": 1} for t in range(0, op + 1, 6)]}
+        bird = group(path([(-14, -6), (0, 2), (14, -6)], closed=False), stroke("#3B2A1E", 3), s=flap)
+        p = linear(an((0, [-700, y]), (d, [-700, y]), (d + 240, [720, y - 30]), (op, [720, y - 30])))
+        c.shapes("bird%d" % i, bird, p=p, s=sc)
+    # Glints on rooftops and windows.
+    for i, (x, y, d) in enumerate([(640, 440, 60), (1015, 430, 200), (300, 470, 330), (1180, 520, 470)]):
+        sc = an((0, [0, 0]), (d, [0, 0]), (d + 12, [100, 100]), (d + 26, [0, 0]), (op, [0, 0]))
+        on_photo(c, ph, "glint%d" % i, x, y, group(star(16), fill("#FFFFFF"), s=sc))
+    c.save()
+    # Move it into the portal app, with a still of the same crop for before it loads.
+    portal = os.environ.get("PORTAL_DIR")
+    src = os.path.join(OUT, c.name + ".json")
+    if portal:
+        os.replace(src, os.path.join(portal, "public", "lottie", c.name + ".json"))
+        Image.open(os.path.join(SRC, "neighborhood.png")).convert("RGB").crop(box).save(
+            os.path.join(portal, "public", "images", "neighborhood-strip.webp"), "WEBP", quality=78, method=6)
+
+
 def sparkle_loop(c, name, x, y, size, color, d, op):
     sc = an((0, [0, 0]), (d, [0, 0]), (d + 12, [100, 100]), (d + 26, [0, 0]), (op, [0, 0]))
     c.shapes(name, group(star(size), fill(color), s=sc, r=an((0, 0), (op, 180))), p=(x, y))
@@ -850,6 +930,11 @@ def hero_desktop():
 
 
 if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1:
+        for n in sys.argv[1:]:
+            globals()[n]()
+        sys.exit()
     for build in (home_invest, home_portal, home_key, home_insurance, home_support, svc_website, svc_logo,
                   svc_product, svc_apparel, svc_social, svc_print, svc_business_plan, svc_package,
                   svc_contracts, svc_consultant, svc_broker, svc_ghostwriter, svc_workshop, hood_header,

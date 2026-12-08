@@ -16,10 +16,10 @@ export const site = {
 
 // The four developer photos, animated (public/lottie/photo-*.json), used as brand imagery around the site.
 export const studioPhotos = [
-  { lottie: 'photo-equipment', title: 'The design studio', text: 'Logos, products, apparel and print, made by hand and by machine.', href: '/services/logo/' },
-  { lottie: 'photo-tech', title: 'The web lab', text: 'Websites and digital tools, built and tested in-house.', href: '/services/website/' },
-  { lottie: 'photo-typing', title: 'The writing desk', text: 'Business plans, contracts and ghostwriting, drafted with care.', href: '/services/business-plan/' },
-  { lottie: 'photo-professional', title: 'The consulting room', text: 'One-on-one strategy with a consultant who knows your business.', href: '/services/consultant/' },
+  { lottie: 'photo-equipment', title: 'The design studio', short: 'Design', text: 'Logos, products, apparel and print, made by hand and by machine.', href: '/services/logo/' },
+  { lottie: 'photo-tech', title: 'The web lab', short: 'Web Lab', text: 'Websites and digital tools, built and tested in-house.', href: '/services/website/' },
+  { lottie: 'photo-typing', title: 'The writing desk', short: 'Writing', text: 'Business plans, contracts and ghostwriting, drafted with care.', href: '/services/business-plan/' },
+  { lottie: 'photo-professional', title: 'The consulting room', short: 'Consulting', text: 'One-on-one strategy with a consultant who knows your business.', href: '/services/consultant/' },
 ];
 
 // The firm's logo (the gold handshake coin). Use it everywhere, unaltered.

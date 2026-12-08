@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import HoodBanner from '../../components/HoodBanner.astro';
 import Lottie from '../../components/Lottie.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { site } from '../../site.js';
 import PricingDialog from '../../components/PricingDialog.astro';
 import { services } from '../../content.js';
 import { checkoutHref, quoteHref } from '../../payments.js';
@@ -14,6 +16,8 @@ export function getStaticPaths() {
 }
 
 const { service: s, prev, next } = Astro.props;
+// Each service can name its own YouTube video (video: { id }); until then the sample video shows.
+const video = s.video || { ...site.introVideo, title: `How ${s.name} works at ConVo Neighborhood` };
 const money = (n) => `$${n.toLocaleString('en-US')}`;
 ---
 
@@ -38,6 +42,23 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
         <ul class="includes">
           {s.includes.map((item) => <li>{item}</li>)}
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section watch" aria-labelledby="watch-title">
+    <div class="wrap watch-grid">
+      <div>
+        <p class="label">Watch and learn</p>
+        <h2 id="watch-title">{s.name}, step by step</h2>
+        <p>
+          A short video on what we do, how the work moves from the first conversation to the finished result, and what
+          you will need to get started.
+        </p>
+      </div>
+      <div>
+        <VideoEmbed id={video.id} title={video.title} />
+        {video.placeholder && <p class="video-note">Our own video for this service is on the way. This is a sample for now.</p>}
       </div>
     </div>
   </section>
@@ -279,5 +300,48 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     .studio-grid {
       gap: 16px;
     }
+  }
+
+  .watch {
+    padding-top: 0;
+  }
+
+  .watch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: clamp(14px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .watch h2 {
+    margin-top: 0;
+  }
+
+  .video-note {
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    text-align: center;
+    max-width: none;
+  }
+
+  @media (max-width: 640px) {
+    .watch-grid {
+      align-items: start;
+    }
+
+    .watch-grid p {
+      font-size: 0.8rem;
+    }
+
+    .watch-grid .video-note {
+      font-size: 0.7rem;
+    }
+  }
+
+  /* Photo animations (Logo & Brand Identity) get soft corners like the cards. */
+  :global(.art-anim) {
+    overflow: hidden;
+    border-radius: 14px;
   }
 </style>
