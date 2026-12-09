@@ -177,7 +177,7 @@ export const terms = [
   },
   {
     word: 'Kinfolks',
-    meaning: 'Our partners, mentors, outside experts and brand ambassadors.',
+    meaning: 'Our partners, outside experts and brand ambassadors.',
   },
 ];
 

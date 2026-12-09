@@ -48,6 +48,14 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/onboarding/:path*"
     },
     {
+      "source": "/reviews",
+      "destination": "https://convo-neighborhood-portal.vercel.app/reviews"
+    },
+    {
+      "source": "/reviews/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/reviews/:path*"
+    },
+    {
       "source": "/mentor",
       "destination": "https://convo-neighborhood-portal.vercel.app/mentor"
     },

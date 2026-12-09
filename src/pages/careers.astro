@@ -18,7 +18,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
   <PageHeader
     label="Careers"
     title="Build your career in the Neighborhood."
-    lede="Real titles, real mentors and a ladder you can climb all the way to ownership."
+    lede="Real titles, real training and a ladder you can climb all the way to ownership."
   >
     <a class="btn btn-primary hero-btn" href="/careers/positions/">See our positions</a>
   </PageHeader>
@@ -30,7 +30,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
         <h2 id="hire-title">Contractors, not employees. It still feels like full-time work.</h2>
         <p>
           Everyone who works with ConVo Neighborhood is an independent contractor. But this is not gig work. You get a
-          steady load of projects every week, a title, a mentor, a team that knows your name, a ladder to climb and pay
+          steady load of projects every week, a title, training, a team that knows your name, a ladder to climb and pay
           that grows as you do.
         </p>
         <p>
@@ -41,7 +41,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
           <li><strong>Work by project, not by the hour.</strong> Pick up your work any day through your own portal.</li>
           <li><strong>A full week of work.</strong> About seven projects a week, each with a one- to two-week deadline.</li>
           <li><strong>Hybrid.</strong> Work from home, with scheduled travel for client work and team days.</li>
-          <li><strong>A real start.</strong> Your first four months are structured onboarding and certification, with your mentor beside you.</li>
+          <li><strong>A real start.</strong> Your first four months are structured onboarding and certification: software engineering training plus your chosen lead role.</li>
           <li><strong>Clear terms.</strong> Every contractor signs an agreement that spells out the work and the pay.</li>
         </ul>
       </div>
@@ -123,7 +123,8 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
             <span class="rung" aria-hidden="true">{i + 1}</span>
             <span class="rung-text">
               <strong>{r.title}</strong>
-              {r.focus && <span>{r.focus}</span>}
+              {r.focus && <span class="focus">{r.focus}</span>}
+              {r.does && <span class="does">{r.does}</span>}
               <span class:list={['trade', { on: !r.trade.startsWith('Not') }]}>{r.trade}</span>
             </span>
           </li>
@@ -372,6 +373,16 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
     color: var(--espresso);
     background: var(--light-gold);
     border-color: var(--light-gold);
+  }
+
+  .focus {
+    font-weight: 700;
+    color: var(--light-gold);
+  }
+
+  .does {
+    font-size: 0.9rem;
+    color: #e8d9cc;
   }
 
   .rung-text strong {
