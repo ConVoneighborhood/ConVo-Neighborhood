@@ -6,24 +6,30 @@ import { createClient } from '@/lib/supabase/client';
 // In-house video: browser-to-browser (WebRTC) with Supabase Realtime as the private signaling channel.
 // Mesh: every participant connects to every other one, which suits small meetings (about 6 people).
 
-function Tile({ stream, name, muted, mirror, off }) {
+function Tile({ stream, name, muted, mirror, off, state, version }) {
   const ref = useRef(null);
-  useEffect(() => { if (ref.current && stream && ref.current.srcObject !== stream) ref.current.srcObject = stream; }, [stream]);
+  useEffect(() => {
+    const v = ref.current;
+    if (v && stream) { if (v.srcObject !== stream) v.srcObject = stream; v.play?.().catch(() => {}); }
+  }, [stream, version]);
+  const label = state === 'failed' ? '⚠ Can’t connect: see note above' : state && state !== 'connected' ? 'Connecting…' : '';
   return (
     <div className="tile">
       {stream && !off ? <video ref={ref} autoPlay playsInline muted={muted} style={mirror ? { transform: 'scaleX(-1)' } : undefined} /> : <div className="tile-off">{(name || '?').slice(0, 1).toUpperCase()}</div>}
+      {label && <span className="tile-state">{label}</span>}
       <span className="tile-name">{name}</span>
     </div>
   );
 }
 
-export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref }) {
+export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, hasRelay }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const myPeer = useMemo(() => `${me.id}:${Math.random().toString(36).slice(2, 8)}`, [me.id]);
   const [joined, setJoined] = useState(false);
   const [local, setLocal] = useState(null);
-  const [remotes, setRemotes] = useState({}); // peerId -> { stream, name }
+  const [remotes, setRemotes] = useState({}); // peerId -> { stream, v }
+  const [states, setStates] = useState({}); // peerId -> connection state
   const [roster, setRoster] = useState({}); // peerId -> name
   const [mic, setMic] = useState(true);
   const [cam, setCam] = useState(true);
@@ -41,31 +47,46 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref })
     const e = pcs.current.get(peer);
     if (e) { e.pc.close(); pcs.current.delete(peer); }
     setRemotes((r) => { const n = { ...r }; delete n[peer]; return n; });
+    setStates((r) => { const n = { ...r }; delete n[peer]; return n; });
   }
 
   function getPeer(peer) {
     if (pcs.current.has(peer)) return pcs.current.get(peer);
     const pc = new RTCPeerConnection({ iceServers });
-    const entry = { pc, makingOffer: false, ignoreOffer: false };
+    const entry = { pc, makingOffer: false, ignoreOffer: false, videoSender: null, remote: new MediaStream() };
     pcs.current.set(peer, entry);
     const stream = localRef.current;
-    if (stream) stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-    else { pc.addTransceiver('audio', { direction: 'recvonly' }); pc.addTransceiver('video', { direction: 'recvonly' }); }
-    if (screenRef.current) {
-      const st = screenRef.current.getVideoTracks()[0];
-      const sender = pc.getSenders().find((s) => s.track?.kind === 'video');
-      if (sender && st) sender.replaceTrack(st);
-    }
+    const audio = stream?.getAudioTracks()[0];
+    const video = stream?.getVideoTracks()[0];
+    if (audio) pc.addTrack(audio, stream); else pc.addTransceiver('audio', { direction: 'recvonly' });
+    // Always keep a video slot, so screen sharing works even without a camera.
+    if (video) entry.videoSender = pc.addTrack(video, stream);
+    else entry.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
+    const st = screenRef.current?.getVideoTracks()[0];
+    if (st) entry.videoSender.replaceTrack(st);
     pc.onnegotiationneeded = async () => {
       try { entry.makingOffer = true; await pc.setLocalDescription(); send({ to: peer, description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }
       catch (e) { console.warn(e); } finally { entry.makingOffer = false; }
     };
     pc.onicecandidate = ({ candidate }) => { if (candidate) send({ to: peer, candidate: candidate.toJSON() }); };
-    pc.ontrack = ({ streams }) => { const s = streams[0]; if (s) setRemotes((r) => ({ ...r, [peer]: { stream: s } })); };
+    pc.ontrack = ({ track, streams }) => {
+      // Collect every incoming track into one stream per person (some browsers send tracks without a stream).
+      const rs = entry.remote;
+      rs.getTracks().filter((t) => t.kind === track.kind && t.id !== track.id).forEach((t) => rs.removeTrack(t));
+      if (!rs.getTracks().includes(track)) rs.addTrack(track);
+      track.onunmute = () => setRemotes((r) => ({ ...r, [peer]: { stream: rs, v: (r[peer]?.v || 0) + 1 } }));
+      setRemotes((r) => ({ ...r, [peer]: { stream: rs, v: (r[peer]?.v || 0) + 1 } }));
+    };
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed') pc.restartIce();
-      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') setNote('Reconnecting… If someone stays blank, their network may block direct video. Ask them to rejoin.');
-      if (pc.connectionState === 'connected') setNote('');
+      const cs = pc.connectionState;
+      setStates((x) => ({ ...x, [peer]: cs }));
+      if (cs === 'failed') {
+        pc.restartIce();
+        setNote(hasRelay
+          ? 'Reconnecting… If someone stays blank, ask them to leave and rejoin.'
+          : 'Someone can’t be reached directly (different networks or strict Wi-Fi). An admin can add a free relay under Configure → Integrations → Video calls to fix this.');
+      }
+      if (cs === 'connected') setNote('');
     };
     return entry;
   }
@@ -140,7 +161,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref })
     if (sharing) {
       screenRef.current?.getTracks().forEach((t) => t.stop()); screenRef.current = null; setSharing(false);
       const cam = localRef.current?.getVideoTracks()[0] || null;
-      pcs.current.forEach(({ pc }) => { const s = pc.getSenders().find((x) => x.track?.kind === 'video' || x.track === null); if (s) s.replaceTrack(cam); });
+      pcs.current.forEach((e) => { e.videoSender?.replaceTrack(cam); });
       setLocal(localRef.current);
       return;
     }
@@ -149,9 +170,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref })
       screenRef.current = scr; setSharing(true);
       const st = scr.getVideoTracks()[0];
       st.onended = () => { if (screenRef.current) toggleShare(); };
-      let missing = false;
-      pcs.current.forEach(({ pc }) => { const s = pc.getSenders().find((x) => x.track?.kind === 'video'); if (s) s.replaceTrack(st); else missing = true; });
-      if (missing) setNote('Screen sharing needs your camera on when you join.');
+      pcs.current.forEach((e) => { e.videoSender?.replaceTrack(st); });
       setLocal(scr);
     } catch { /* cancelled */ }
   }
@@ -183,12 +202,13 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref })
         <>
           <div className={`grid-video n${Math.min(tiles.length + 1, 6)}`}>
             <Tile stream={local} name={`${me.name} (you)${sharing ? ' · sharing screen' : ''}`} muted mirror={!sharing} off={!cam && !sharing} />
-            {tiles.map((p) => <Tile key={p} stream={remotes[p]?.stream} name={roster[p]} />)}
+            {tiles.map((p) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} />)}
           </div>
           {!tiles.length && <p className="muted" style={{ textAlign: 'center' }}>Waiting for others to join… Share this page’s link with invited members.</p>}
           <div className="room-controls">
             <button className={`btn ${mic ? 'ghost' : 'red'}`} onClick={toggleMic} disabled={!local?.getAudioTracks?.().length}>{mic ? '🎙 Mute' : '🔇 Unmute'}</button>
             <button className={`btn ${cam ? 'ghost' : 'red'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length}>{cam ? '📷 Camera off' : '🚫 Camera on'}</button>
+            {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <span className="muted" style={{ alignSelf: 'center', fontSize: '.85rem' }}>Screen sharing works from a computer browser, not phones.</span>}
             <button className="btn ghost" onClick={toggleShare}>{sharing ? '⏹ Stop sharing' : '🖥 Share screen'}</button>
             <button className="btn red" onClick={() => leave(false)}>Leave</button>
             {isHost && <button className="btn red" onClick={endForAll}>End for everyone</button>}

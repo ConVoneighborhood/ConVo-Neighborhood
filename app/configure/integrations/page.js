@@ -27,8 +27,8 @@ export default async function Integrations() {
         rows={(rows || []).map((r) => ({ ...r, _title: `${label[r.status]?.split(' ')[0] || ''} ${r.name}`, _summary: [label[r.status]?.replace(/^\S+ /, ''), r.phase && `Phase ${r.phase}`, r.purpose, r.notes].filter(Boolean).join(' · ') }))} />
       <div className="card" id="video">
         <h2>📹 Video calls: optional TURN relay</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Calls connect browser to browser. Most networks work as is. If someone on a strict office or school network can’t see video, add a TURN relay here (e.g. from Cloudflare Calls, Twilio or Metered). Leave empty if calls work.</p>
-        <SettingsForm settingKey="video" value={video?.value} fields={[['', [{ key: 'turn_url', label: 'TURN URL', help: 'e.g. turn:turn.example.com:3478' }, { key: 'turn_username', label: 'Username' }, { key: 'turn_credential', label: 'Credential' }]]]} />
+        <p className="muted" style={{ marginTop: 0 }}>Calls connect browser to browser. When people are on different networks (mobile data, office Wi-Fi, other countries) they often can’t reach each other directly and see a blank picture. A relay fixes that. Free option: sign up at metered.ca (Open Relay, 20 GB/month free), open your app’s TURN credentials and paste the URLs, username and credential here.</p>
+        <SettingsForm settingKey="video" value={video?.value} fields={[['', [{ key: 'turn_url', label: 'TURN URLs', type: 'textarea', help: 'One per line or comma-separated, e.g. turn:standard.relay.metered.ca:80, turn:standard.relay.metered.ca:443, turns:standard.relay.metered.ca:443?transport=tcp' }, { key: 'turn_username', label: 'Username' }, { key: 'turn_credential', label: 'Credential' }]]]} />
       </div>
     </>
   );

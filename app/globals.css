@@ -267,3 +267,4 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #fbd0b4; border-c
 
 main:has(.auth-page) + .sitefoot { margin-top: 0; }
 html, body { overflow-x: clip; }
+.tile-state { position: absolute; top: 8px; left: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fbf3e1; padding: 4px 10px; border-radius: 10px; font-size: .8rem; }
