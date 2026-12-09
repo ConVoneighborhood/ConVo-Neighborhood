@@ -6,6 +6,20 @@ import { createClient } from '@/lib/supabase/client';
 // In-house video: browser-to-browser (WebRTC) with Supabase Realtime as the private signaling channel.
 // Mesh: every participant connects to every other one, which suits small meetings (about 6 people).
 
+// Screen shares keep full resolution (text stays readable); cameras may trade resolution for smoothness.
+async function tuneSender(sender, screen) {
+  if (!sender?.getParameters) return;
+  try {
+    const p = sender.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = screen ? 3_000_000 : 1_200_000;
+    p.encodings[0].scaleResolutionDownBy = 1;
+    if (screen) p.encodings[0].maxFramerate = 15; else delete p.encodings[0].maxFramerate;
+    p.degradationPreference = screen ? 'maintain-resolution' : 'balanced';
+    await sender.setParameters(p);
+  } catch (e) { console.warn('tune', e); }
+}
+
 function Tile({ stream, name, muted, mirror, off, state, version, screen, big }) {
   const ref = useRef(null);
   const box = useRef(null);
@@ -67,7 +81,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     if (video) entry.videoSender = pc.addTrack(video, stream);
     else entry.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
     const st = screenRef.current?.getVideoTracks()[0];
-    if (st) entry.videoSender.replaceTrack(st);
+    if (st) { entry.videoSender.replaceTrack(st); tuneSender(entry.videoSender, true); }
     pc.onnegotiationneeded = async () => {
       try { entry.makingOffer = true; await pc.setLocalDescription(); send({ to: peer, description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }
       catch (e) { console.warn(e); } finally { entry.makingOffer = false; }
@@ -167,20 +181,23 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     if (screenRef.current) {
       screenRef.current?.getTracks().forEach((t) => t.stop()); screenRef.current = null; setSharing(false);
       const cam = localRef.current?.getVideoTracks()[0] || null;
-      pcs.current.forEach((e) => { e.videoSender?.replaceTrack(cam); });
+      pcs.current.forEach((e) => { e.videoSender?.replaceTrack(cam); tuneSender(e.videoSender, false); });
       setLocal(localRef.current);
       announce(false);
       return;
     }
     try {
-      const scr = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const scr = await navigator.mediaDevices.getDisplayMedia({
+        video: { width: { ideal: 1920, max: 2560 }, height: { ideal: 1080, max: 1440 }, frameRate: { ideal: 15, max: 30 } },
+        audio: false,
+      });
       screenRef.current = scr; setSharing(true);
       const st = scr.getVideoTracks()[0];
-      try { st.contentHint = 'detail'; } catch {}
+      try { st.contentHint = 'text'; } catch { try { st.contentHint = 'detail'; } catch {} }
       st.onended = () => { if (screenRef.current) shareRef.current?.(); };
       pcs.current.forEach((e) => {
         e.videoSender?.replaceTrack(st);
-        try { const p = e.videoSender.getParameters(); if (p.encodings?.[0]) { p.encodings[0].maxBitrate = 2_500_000; e.videoSender.setParameters(p); } } catch {}
+        tuneSender(e.videoSender, true);
       });
       setLocal(scr);
       announce(true);
@@ -198,7 +215,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const tiles = Object.keys(roster);
 
   return (
-    <div className="room">
+    <div className={`room ${Object.keys(sharers).length || sharing ? 'wide' : ''}`}>
       <div className="room-head">
         <div><b>📹 {meeting.title}</b><div className="muted" style={{ fontSize: '.85rem' }}>{joined ? `${count} in the room` : meeting.status === 'ended' ? 'This meeting has ended' : 'Ready when you are'}</div></div>
         {chatHref && <a className="btn ghost sm" href={chatHref} target="_blank" rel="noopener noreferrer">💬 Chat</a>}
@@ -227,16 +244,24 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
             }
             return <div className={`grid-video n${Math.min(tiles.length + 1, 6)}`}>{mine}{tiles.map((p) => tile(p))}</div>;
           })()}
-          {sharing && <p className="muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>🖥 You are sharing your screen. Everyone sees it large. Tip: share one window or tab for the sharpest view.</p>}
-          {!tiles.length && <p className="muted" style={{ textAlign: 'center' }}>Waiting for others to join… Share this page’s link with invited members.</p>}
-          <div className="room-controls">
-            <button className={`btn ${mic ? 'ghost' : 'red'}`} onClick={toggleMic} disabled={!local?.getAudioTracks?.().length}>{mic ? '🎙 Mute' : '🔇 Unmute'}</button>
-            <button className={`btn ${cam ? 'ghost' : 'red'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length}>{cam ? '📷 Camera off' : '🚫 Camera on'}</button>
-            {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <span className="muted" style={{ alignSelf: 'center', fontSize: '.85rem' }}>Screen sharing works from a computer browser, not phones.</span>}
-            <button className="btn ghost" onClick={toggleShare}>{sharing ? '⏹ Stop sharing' : '🖥 Share screen'}</button>
-            <button className="btn red" onClick={() => leave(false)}>Leave</button>
-            {isHost && <button className="btn red" onClick={endForAll}>End for everyone</button>}
+          {sharing && <p className="room-tip">🖥 You are sharing your screen. Everyone sees it large. For the sharpest text, share one window or tab and make your text a little bigger (Ctrl/Cmd +).</p>}
+          {!tiles.length && <p className="room-tip">Waiting for others to join… Share this page’s link with invited members.</p>}
+          <div className="room-controls" role="toolbar" aria-label="Call controls">
+            <button className={`ctl ${mic ? '' : 'off'}`} onClick={toggleMic} disabled={!localRef.current?.getAudioTracks().length} aria-pressed={!mic}>
+              <span className="ctl-ico">{mic ? '🎙' : '🔇'}</span><span>{mic ? 'Mute' : 'Unmute'}</span>
+            </button>
+            <button className={`ctl ${cam ? '' : 'off'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length} aria-pressed={!cam}>
+              <span className="ctl-ico">{cam ? '📷' : '🚫'}</span><span>{cam ? 'Camera off' : 'Camera on'}</span>
+            </button>
+            {(typeof navigator === 'undefined' || navigator.mediaDevices?.getDisplayMedia) && (
+              <button className={`ctl ${sharing ? 'on' : ''}`} onClick={toggleShare} aria-pressed={sharing}>
+                <span className="ctl-ico">{sharing ? '⏹' : '🖥'}</span><span>{sharing ? 'Stop sharing' : 'Share screen'}</span>
+              </button>
+            )}
+            <button className="ctl leave" onClick={() => leave(false)}><span className="ctl-ico">📞</span><span>Leave</span></button>
+            {isHost && <button className="ctl leave" onClick={endForAll}><span className="ctl-ico">⛔</span><span>End for everyone</span></button>}
           </div>
+          {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">Screen sharing works from a computer browser (Chrome, Edge, Safari), not phones.</p>}
         </>
       )}
     </div>
