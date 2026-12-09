@@ -12,7 +12,7 @@ export default async function Books({ searchParams }) {
   if (!user) redirect('/login?next=/books');
   if (!profile || profile.status !== 'approved') redirect('/dashboard');
   const sp = await searchParams;
-  const f = sp?.show || 'active';
+  const f = sp?.show || 'all';
   const brandF = sp?.brand || '';
   const catF = sp?.cat || '';
   const q = (sp?.q || '').toLowerCase();
@@ -35,11 +35,12 @@ export default async function Books({ searchParams }) {
   (prog || []).forEach((p) => { if (active.has(p.step_id)) doneCount[p.book_id] = (doneCount[p.book_id] || 0) + 1; });
   const total = active.size;
   const brands = [...new Set(B.map((b) => b.brand).filter(Boolean))].sort();
-  const groups = { active: (b) => !['completed', 'published'].includes(b.status), done: (b) => ['completed', 'published'].includes(b.status), review: (b) => b.status === 'in_review', all: () => true };
-  const shown = B.filter(groups[f] || groups.active).filter((b) => !brandF || b.brand === brandF).filter((b) => !catF || (b.category || 'Needs a category') === catF).filter((b) => !q || b.title.toLowerCase().includes(q));
+  // The Library holds completed and published books only.
+  const groups = { all: (b) => ['completed', 'published'].includes(b.status), published: (b) => b.status === 'published', completed: (b) => b.status === 'completed' };
+  const shown = B.filter(groups[f] || groups.all).filter((b) => !brandF || b.brand === brandF).filter((b) => !catF || (b.category || 'Needs a category') === catF).filter((b) => !q || b.title.toLowerCase().includes(q));
   const today = new Date().toISOString().slice(0, 10);
   const link = (o) => `/books?${new URLSearchParams({ show: f, ...(brandF ? { brand: brandF } : {}), ...(catF ? { cat: catF } : {}), ...(q ? { q } : {}), ...o })}`;
-  const inShow = B.filter(groups[f] || groups.active);
+  const inShow = B.filter(groups[f] || groups.all);
   const catCount = (c) => inShow.filter((b) => (b.category || 'Needs a category') === c).length;
   const cats = [...CATEGORIES.filter((c) => catCount(c) > 0), ...[...new Set(inShow.map((b) => b.category).filter((c) => c && !CATEGORIES.includes(c)))]];
 
@@ -48,11 +49,11 @@ export default async function Books({ searchParams }) {
       <section className="hero" style={{ background: 'linear-gradient(135deg, #7a4fc2, #2a1a0c)' }}>
         <p className="pill">Ghostwriting & Books department</p>
         <h1>📚 Library</h1>
-        <p style={{ margin: 0, opacity: .92 }}>{B.length} books · {B.filter(groups.active).length} in the works · {B.filter((b) => b.status === 'in_review').length} in review · {B.filter(groups.done).length} completed or published</p>
+        <p style={{ margin: 0, opacity: .92 }}>{B.filter(groups.all).length} completed books · {B.filter(groups.published).length} published · only completed books are added to the Library</p>
       </section>
       {manage && <div className="row-actions" style={{ marginBottom: 12 }}><NewBook writers={writers} clients={clients} />{isMaster(profile) || isDesk(profile) ? <a className="btn ghost" href="/books/import">⇣ Import from OCD</a> : null}</div>}
       <nav className="tabs">
-        {[['active', 'In the works'], ['review', 'In review'], ['done', 'Completed & published'], ['all', 'All']].map(([k, v]) => <a key={k} href={link({ show: k })} className={f === k ? 'on' : ''}>{v}</a>)}
+        {[['all', 'All books'], ['completed', 'Completed'], ['published', 'Published']].map(([k, v]) => <a key={k} href={link({ show: k })} className={f === k ? 'on' : ''}>{v}</a>)}
       </nav>
       <nav className="shelves" aria-label="Shelves">
         <a href={link({ cat: '' })} className={!catF ? 'on' : ''}>All shelves ({inShow.length})</a>
@@ -68,7 +69,7 @@ export default async function Books({ searchParams }) {
       {!shown.length && <div className="card"><p>{B.length ? 'No books on this shelf match.' : 'The library is empty. Add a book, or import from OCD.'}</p></div>}
       <div className="members">
         {shown.map((b) => {
-          const late = b.deadline && b.deadline < today && !groups.done(b);
+          const late = false;
           return (
             <a key={b.id} href={`/books/${b.id}`} className="card project-card" style={{ borderTop: '6px solid #7a4fc2' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>

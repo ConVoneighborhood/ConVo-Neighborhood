@@ -25,7 +25,7 @@ export function BookForm({ book, writers, clients, manage, onDone }) {
   const { act, busy, msg } = useAct();
   const router = useRouter();
   const [f, setF] = useState({
-    title: book?.title || '', brand: book?.brand || '', category: book?.category || '', status: book?.status || 'not_started', priority: book?.priority || 'immediate',
+    title: book?.title || '', brand: book?.brand || '', category: book?.category || '', status: book?.status || 'completed', priority: book?.priority || 'immediate',
     start_date: book?.start_date || '', deadline: book?.deadline || '', ghostwriter_id: book?.ghostwriter_id || '', ghostwriter_name: book?.ghostwriter_name || '',
     client_id: book?.client_id || '', author: book?.author || 'ConVo Neighborhood', overview: book?.overview || '', notes: book?.notes || '',
     doc_url: book?.doc_url || '', cover_url: book?.cover_url || '', published_url: book?.published_url || '', partnership_links: book?.partnership_links || '',
@@ -34,6 +34,7 @@ export function BookForm({ book, writers, clients, manage, onDone }) {
   const [warn, setWarn] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const statuses = Object.entries(BOOK_STATUS).filter(([k]) => manage || k !== 'published' || f.status === 'published');
+  const newBook = !book;
   return (
     <div className="card" style={{ borderColor: '#f6c27a' }}>
       {manage && <><label>Title *</label><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value, brand: f.brand || brandFromTitle(e.target.value) || '' })} /></>}
@@ -191,7 +192,10 @@ export function ImportFromOCD({ sheetId, tab, existing }) {
     } catch (e) { setErr(e.message); }
   }
 
-  const fresh = (rows || []).filter((r) => !have.has(r.title.toLowerCase()));
+  // Only completed books come into the Library; works in progress stay in OCD.
+  const done = (r) => ['completed', 'published'].includes(r.status);
+  const skipped = (rows || []).filter((r) => !done(r) && !have.has(r.title.toLowerCase())).length;
+  const fresh = (rows || []).filter((r) => done(r) && !have.has(r.title.toLowerCase()));
   const fill = (rows || []).filter((r) => have.has(r.title.toLowerCase())).map((r) => {
     const b = have.get(r.title.toLowerCase()); const patch = {};
     for (const k of ['overview', 'doc_url', 'notes', 'start_date', 'deadline', 'ghostwriter_name', 'owned_reference', 'partnership_links', 'brand']) if (!b[k] && r[k]) patch[k] = r[k];
@@ -204,7 +208,7 @@ export function ImportFromOCD({ sheetId, tab, existing }) {
       {err && <p role="alert" style={{ color: 'var(--bad)', fontWeight: 700 }}>{err}</p>}
       {rows && (
         <div className="card">
-          <p style={{ marginTop: 0 }}>Found <b>{rows.length}</b> books in OCD: <b>{fresh.length}</b> new to the portal, <b>{fill.length}</b> already here with blank fields OCD can fill. Existing portal status and edits are never overwritten.</p>
+          <p style={{ marginTop: 0 }}>Found <b>{rows.length}</b> books in OCD: <b>{fresh.length}</b> new to the portal, <b>{fill.length}</b> already here with blank fields OCD can fill. <b>{skipped}</b> not completed yet stay in OCD (only completed books enter the Library). Existing portal edits are never overwritten.</p>
           <div className="pick-list" style={{ maxHeight: 260 }}>
             {fresh.map((r) => <div key={r.title} className="file-row" style={{ padding: '4px 0' }}><span>➕ {r.title}</span><span className="muted">{r.status.replace('_', ' ')}{r.deadline ? ` · ${r.deadline}` : ''}</span></div>)}
           </div>
