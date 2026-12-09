@@ -1,8 +1,7 @@
 // Job Seekers: people who want CVN to help them find work and grow. This is separate from Careers
 // (working AT CVN). Sources (Google Drive): "CVN JOB SEEKER Questions" (master application intake),
 // "Job Seeker Interview Questions" (the interview questionnaire) and "CVN: Pricing For job Seekers in
-// transition" (the development ladder and eligibility). Fees are not shown here on purpose: the
-// pricing doc lists two different amounts for Foundation and Launch, so a Job Consultant explains them.
+// transition" (the development ladder, fees and eligibility).
 
 export const levels = [
   {
@@ -21,19 +20,22 @@ export const levels = [
   },
   {
     name: 'Foundation',
-    fee: '12-month agreement',
+    fee: '$5,500 a year',
+    pay: '$1,100 deposit + $366.67/month, or $1,375/quarter',
     goal: '“I want to develop myself professionally and build a strong foundation so I can eventually launch a business.”',
     gets: ['Everything in Free Job Finder', 'Scheduled consultations and custom contacts', 'Career development, side-hustle development and a business & branding consultant', 'Basic technology planning, marketing strategy and business planning'],
   },
   {
     name: 'Launch',
-    fee: '12-month agreement',
+    fee: '$10,500 a year',
+    pay: '$2,100 deposit + $700/month, or $2,625/quarter',
     goal: '“I’m ready to launch my career, brand, side hustle and/or business.”',
     gets: ['Everything in Foundation, expanded', 'Career advancement, technology planning and marketing strategy', 'Business systems development and quarterly professional photoshoots'],
   },
   {
     name: 'Career Growth',
-    fee: '12-month agreement',
+    fee: '$15,500 a year',
+    pay: '$3,100 deposit + $1,033.33/month, or $3,875/quarter',
     goal: 'For job seekers who want advanced career and business growth.',
     gets: ['Everything in Launch, advanced', 'Business growth and rebranding', 'Monthly professional photoshoots and public speaking opportunities'],
   },

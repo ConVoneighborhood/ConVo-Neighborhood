@@ -75,16 +75,17 @@ const types = ['Full-time', 'Part-time', 'Contract', 'Temporary', 'Seasonal', 'F
             <h3>{l.name}</h3>
             <p class="goal">{l.goal}</p>
             <ul>{l.gets.map((g) => <li>{g}</li>)}</ul>
+            {l.pay && <p class="pay">Pay in full, or {l.pay}</p>}
           </li>
         ))}
       </ul>
       <div class="ready">
         <h3>Ready for a paid level?</h3>
         <p>
-          Eligibility is not a set number of months. To start a paid level you show savings equal to
+          Eligibility is not a set number of months. Each paid level is a 12-month agreement. To start one you show savings equal to
           at least the first year’s service fee, plus steady income from a job or other established income. Your Job
-          Consultant sets your goals and timeline with you, explains the fee and the payment options (pay in full, a 20%
-          deposit plus monthly, or quarterly), and keeps you on the Free Job Finder while you work toward it.
+          Consultant sets your goals and timeline with you, walks you through the payment options (pay in full, a 20%
+          deposit plus monthly, or quarterly, and you can pay off the balance any time), and keeps you on the Free Job Finder while you work toward it.
         </p>
         <p class="strong">You do the work. We help you find the work, research the opportunities, guide you, and build a realistic path to your goals.</p>
       </div>
@@ -439,6 +440,14 @@ const types = ['Full-time', 'Part-time', 'Contract', 'Temporary', 'Seasonal', 'F
   .free .fee {
     color: #fff;
     background: var(--header-orange);
+  }
+
+  .pay {
+    margin: auto 0 0;
+    padding-top: 8px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    border-top: 1px dashed #ecd9c9;
   }
 
   .level h3 {
