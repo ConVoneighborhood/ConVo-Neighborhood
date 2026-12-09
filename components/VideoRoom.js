@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { PresentView, uploadFiles, ACCEPT } from '@/components/Presenter';
 
 // In-house video: browser-to-browser (WebRTC) with Supabase Realtime as the private signaling channel.
 // Mesh: every participant connects to every other one, which suits small meetings (about 6 people).
@@ -49,6 +50,11 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const [states, setStates] = useState({}); // peerId -> connection state
   const [roster, setRoster] = useState({}); // peerId -> name
   const [sharers, setSharers] = useState({}); // peerId -> true when sharing a screen
+  const [remotePres, setRemotePres] = useState(null); // { peer, byName, items, index }
+  const [myPres, setMyPres] = useState(null); // { items, index }
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef(null);
+  const metaRef = useRef({});
   const [mic, setMic] = useState(true);
   const [cam, setCam] = useState(true);
   const [sharing, setSharing] = useState(false);
@@ -150,13 +156,19 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
         const state = ch.presenceState();
         const peers = Object.keys(state).filter((k) => k !== myPeer);
         const names = {}, sh = {};
-        peers.forEach((k) => { const meta = state[k]?.[state[k].length - 1] || {}; names[k] = meta.name || 'Guest'; if (meta.sharing) sh[k] = true; });
-        namesRef.current = names; setRoster(names); setSharers(sh);
+        let pres = null;
+        peers.forEach((k) => {
+          const meta = state[k]?.[state[k].length - 1] || {};
+          names[k] = meta.name || 'Guest';
+          if (meta.sharing) sh[k] = true;
+          if (meta.presenting?.items?.length) pres = { peer: k, byName: meta.name || 'Someone', ...meta.presenting };
+        });
+        namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres);
         peers.forEach((p) => getPeer(p));
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
       .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') { await ch.track({ name: me.name, userId: me.id }); setJoined(true); }
+        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id }; await ch.track(metaRef.current); setJoined(true); }
         if (status === 'CHANNEL_ERROR') setNote('Could not connect to the meeting room. Check your connection and try again.');
       });
   }
@@ -175,7 +187,24 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
 
   function toggleMic() { const t = localRef.current?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; setMic(t.enabled); } }
   function toggleCam() { const t = localRef.current?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; setCam(t.enabled); } }
-  const announce = (on) => chRef.current?.track({ name: me.name, userId: me.id, sharing: on });
+  const updateMeta = (patch) => { metaRef.current = { ...metaRef.current, ...patch }; return chRef.current?.track(metaRef.current); };
+  const announce = (on) => updateMeta({ sharing: on });
+
+  async function presentFiles(fileList) {
+    const files = [...(fileList || [])];
+    if (!files.length) return;
+    setUploading(true); setNote('');
+    try {
+      const items = await uploadFiles(supabase, `meet/${meeting.id}`, files);
+      const next = myPres ? { items: [...myPres.items, ...items], index: myPres.items.length } : { items, index: 0 };
+      setMyPres(next);
+      await updateMeta({ presenting: next });
+    } catch (e) { setNote(e.message); }
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = '';
+  }
+  async function presentIndex(i) { const next = { ...myPres, index: i }; setMyPres(next); await updateMeta({ presenting: next }); }
+  async function stopPresenting() { setMyPres(null); await updateMeta({ presenting: null }); }
   const shareRef = useRef(null);
   async function toggleShare() {
     if (screenRef.current) {
@@ -231,6 +260,18 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       ) : (
         <>
           {(() => {
+            const pres = myPres ? { ...myPres, byName: me.name } : remotePres;
+            if (pres) {
+              return (
+                <>
+                  <PresentView supabase={supabase} pres={pres} mine={!!myPres} onIndex={presentIndex} onStop={stopPresenting} onAdd={() => fileRef.current?.click()} />
+                  <div className="filmstrip">
+                    <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} />
+                    {tiles.map((p) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} screen={!!sharers[p]} />)}
+                  </div>
+                </>
+              );
+            }
             const spot = tiles.find((p) => sharers[p]);
             const mine = <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} />;
             const tile = (p, big) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} screen={!!sharers[p]} big={big} />;
@@ -258,10 +299,15 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
                 <span className="ctl-ico">{sharing ? '⏹' : '🖥'}</span><span>{sharing ? 'Stop sharing' : 'Share screen'}</span>
               </button>
             )}
+            <button className={`ctl ${myPres ? 'on' : ''}`} onClick={() => (myPres ? stopPresenting() : fileRef.current?.click())} disabled={uploading || (!!remotePres && !myPres)}
+              title={remotePres && !myPres ? `${remotePres.byName} is presenting` : 'Show a photo, screenshot or document to everyone'}>
+              <span className="ctl-ico">{uploading ? '⏳' : myPres ? '⏹' : '📎'}</span><span>{uploading ? 'Uploading…' : myPres ? 'Stop presenting' : 'Present'}</span>
+            </button>
+            <input ref={fileRef} type="file" accept={ACCEPT} multiple hidden onChange={(e) => presentFiles(e.target.files)} />
             <button className="ctl leave" onClick={() => leave(false)}><span className="ctl-ico">📞</span><span>Leave</span></button>
             {isHost && <button className="ctl leave" onClick={endForAll}><span className="ctl-ico">⛔</span><span>End for everyone</span></button>}
           </div>
-          {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">📱 Phones can’t share their screen from a web page (Apple and Google don’t allow it). To show something from a phone, paste a link (for example a Google Drive file) in the chat, or join from a computer to share your screen.</p>}
+          {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">📱 On a phone, use 📎 <b>Present</b> to show a photo, screenshot or document to everyone. (Phones can’t share their live screen from a web page.)</p>}
         </>
       )}
     </div>

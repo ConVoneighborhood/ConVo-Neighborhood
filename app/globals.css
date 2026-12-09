@@ -307,3 +307,15 @@ html, body { overflow-x: clip; }
   .room { padding: 8px; }
   .room-tip { font-size: .85rem; }
 }
+/* Presenting a file in a call */
+.present { margin-bottom: 8px; }
+.present-stage { position: relative; background: #000; border-radius: 14px; overflow: hidden; height: min(72vh, calc((100vw - 32px) * 3 / 4)); display: grid; place-items: center; touch-action: pinch-zoom; }
+.present-stage img, .present-stage video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.present-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.present-stage:fullscreen { height: 100vh; border-radius: 0; }
+.present-wait { color: #efe4cc; }
+.present-doc { text-align: center; color: #fbf3e1; padding: 20px; }
+.present-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.present-bar .btn.ghost { color: #fbf3e1; border-color: #fbf3e1; }
+.chat-img { display: block; max-width: min(260px, 100%); max-height: 260px; border-radius: 10px; margin-top: 2px; }
+.file-chip { display: inline-block; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.7); text-decoration: none; }

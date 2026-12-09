@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { label } from '@/lib/roles';
+import { uploadFiles, ACCEPT } from '@/components/Presenter';
 
 const time = (d) => {
   const x = new Date(d), now = new Date();
@@ -17,6 +18,9 @@ export default function Messenger({ me, initialInbox, contacts, initialConv }) {
   const [msgs, setMsgs] = useState([]);
   const [people, setPeople] = useState([]);
   const [text, setText] = useState('');
+  const [fileUrls, setFileUrls] = useState({});
+  const [sendingFiles, setSendingFiles] = useState(false);
+  const attachRef = useRef(null);
   const [mode, setMode] = useState(null); // 'new' | 'group' | 'add'
   const [pick, setPick] = useState([]);
   const [q, setQ] = useState('');
@@ -77,6 +81,33 @@ export default function Messenger({ me, initialInbox, contacts, initialConv }) {
     })();
     return () => { if (ch) supabase.removeChannel(ch); };
   }, [supabase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Signed links for files in this chat (private bucket, 1 hour).
+  useEffect(() => {
+    const need = msgs.filter((m) => m.file_path && !m.deleted_at && !fileUrls[m.file_path]).map((m) => m.file_path);
+    if (!need.length) return;
+    supabase.storage.from('cvn-files').createSignedUrls(need, 3600).then(({ data }) => {
+      if (data) setFileUrls((u) => ({ ...u, ...Object.fromEntries(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl])) }));
+    });
+  }, [msgs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function sendFiles(list) {
+    const files = [...(list || [])];
+    if (!files.length || !conv) return;
+    setSendingFiles(true); setErr('');
+    try {
+      const items = await uploadFiles(supabase, `chat/${conv}`, files);
+      for (const it of items) {
+        const icon = it.type.startsWith('image/') ? '🖼' : it.type.startsWith('video/') ? '🎬' : '📎';
+        const { data, error } = await supabase.from('messages').insert({ conversation_id: conv, body: `${icon} ${it.name}`, file_path: it.path, file_name: it.name, file_type: it.type, file_size: it.size }).select().single();
+        if (error) throw error;
+        setMsgs((list) => (list.some((x) => x.id === data.id) ? list : [...list, data]));
+      }
+      refreshInbox();
+    } catch (e) { setErr(e.message); }
+    setSendingFiles(false);
+    if (attachRef.current) attachRef.current.value = '';
+  }
 
   async function send() {
     const body = text.trim();
@@ -201,7 +232,11 @@ export default function Messenger({ me, initialInbox, contacts, initialConv }) {
                 return (
                   <div key={m.id} className={`bubble ${mine ? 'mine' : ''}`}>
                     {showName && <div className="muted" style={{ fontSize: '.75rem' }}>{names[m.sender_id] || 'Member'}</div>}
-                    <div style={{ whiteSpace: 'pre-wrap', fontStyle: m.deleted_at ? 'italic' : 'normal', opacity: m.deleted_at ? .6 : 1 }}>{m.body}</div>
+                    {m.file_path && !m.deleted_at ? (
+                      (m.file_type || '').startsWith('image/') && fileUrls[m.file_path]
+                        ? <a href={fileUrls[m.file_path]} target="_blank" rel="noopener noreferrer"><img src={fileUrls[m.file_path]} alt={m.file_name} className="chat-img" /></a>
+                        : <a className="file-chip" href={fileUrls[m.file_path] || '#'} target="_blank" rel="noopener noreferrer">{m.body}{m.file_size ? <span className="muted"> · {Math.max(1, Math.round(m.file_size / 1024))} KB</span> : null}</a>
+                    ) : <div style={{ whiteSpace: 'pre-wrap', fontStyle: m.deleted_at ? 'italic' : 'normal', opacity: m.deleted_at ? .6 : 1 }}>{m.body}</div>}
                     <div className="muted" style={{ fontSize: '.7rem', textAlign: 'right' }}>
                       {time(m.created_at)}{m.edited_at && !m.deleted_at ? ' · edited' : ''}
                       {mine && !m.deleted_at && <button className="linkish" onClick={() => del(m)} aria-label="Delete message"> · delete</button>}
@@ -213,6 +248,8 @@ export default function Messenger({ me, initialInbox, contacts, initialConv }) {
             </div>
             {err && <p role="alert" style={{ color: 'var(--bad)', margin: '4px 0' }}>{err}</p>}
             <div className="composer">
+              <button className="btn ghost" onClick={() => attachRef.current?.click()} disabled={sendingFiles} aria-label="Send a photo or file" title="Send a photo or file">{sendingFiles ? '⏳' : '📎'}</button>
+              <input ref={attachRef} type="file" accept={ACCEPT} multiple hidden onChange={(e) => sendFiles(e.target.files)} />
               <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message… (Enter to send, Shift+Enter for a new line)"
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} aria-label="Message" />
               <button className="btn" onClick={send} disabled={!text.trim()}>Send</button>
