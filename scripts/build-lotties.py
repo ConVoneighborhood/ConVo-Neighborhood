@@ -270,14 +270,15 @@ def panel(w, h, r=18, p=(0, 0), color="panel"):
 # ---------------------------------------------------------------- home icons (3D artwork)
 def home_invest():
     c = Comp("invest", 300, 300)
-    # Seeds fall from the fingertips (lower-left of the hand) on staggered timers.
-    c.image("hand", "seed-hand.png", (210, 210), p=(20, -20),
-            r=loop([0, -5]), s=an((0, [100, 100]), (IDLE, [100, 100]), (END, [100, 100])))
-    for i, (x, d) in enumerate([(-62, 0), (-50, 40), (-70, 80)]):
-        y = an((0, [x, 40]), (d, [x, 40]), (d + 34, [x + 6, 132]), (d + 35, [x, 40]), (IDLE, [x, 40]),
-               (IDLE + 1, [x, 40]), (END, [x + 8, 132]))
+    # The 3D hand (design/lottie-src/seed-hand.png, cut from seed-hand-original.png with its loose
+    # seeds removed). Its own seeds (seed.png) fall from the fingertips on staggered timers.
+    c.image("hand", "seed-hand.png", (230, 230), p=(28, -22),
+            r=loop([0, -4]), s=an((0, [100, 100]), (IDLE, [100, 100]), (END, [100, 100])))
+    for i, (x, d) in enumerate([(-76, 0), (-64, 40), (-84, 80)]):
+        y = an((0, [x, 70]), (d, [x, 70]), (d + 34, [x + 6, 134]), (d + 35, [x, 70]), (IDLE, [x, 70]),
+               (IDLE + 1, [x, 70]), (END, [x + 8, 134]))
         o = an((0, 0), (d, 0), (d + 4, 100), (d + 28, 100), (d + 34, 0), (IDLE, 0), (IDLE + 2, 100), (END, 0))
-        c.shapes("seed%d" % i, group(ell(11, 15), fill(C["seed"]), stroke("#8A5A1E", 1.5)), p=y, o=o)
+        c.image("seed%d" % i, "seed.png", (30, 22), p=y, o=o, r=an((0, -20), (d + 34, 25), (END, 25)))
     # A sprout grows where the seeds land.
     sprout = an((0, [0, 0]), (60, [0, 0]), (90, [100, 100]), (112, [100, 100]), (IDLE, [0, 0]),
                 (IDLE + 10, [120, 120]), (END, [100, 100]))
@@ -285,9 +286,9 @@ def home_invest():
              group(path([(0, 0), (0, -26)], closed=False), stroke(C["green"], 4)),
              group(ell(18, 10, p=(-9, -26)), fill(C["green"]), r=-25, p=(0, 0)),
              group(ell(18, 10, p=(9, -30)), fill("#62C877"), r=25, p=(0, 0)),
-             p=(-58, 136), s=sprout)
-    sparkle(c, "sp1", 96, -96, 10, C["gold"], 10)
-    sparkle(c, "sp2", -100, -70, 7, "#FFFFFF", 55)
+             p=(-72, 140), s=sprout)
+    sparkle(c, "sp1", 110, -110, 10, C["gold"], 10)
+    sparkle(c, "sp2", -105, -80, 7, "#FFFFFF", 55)
     c.save()
 
 
