@@ -6,7 +6,6 @@ import { site, homeIcons } from '../site.js';
 ---
 
 <section class="band on-dark" aria-label="Where would you like to go?">
-  <p class="wrap tap-hint">Tap an icon once to see its name. Tap it again to open it.</p>
   <ul class="wrap icons">
     {homeIcons.map((icon) => {
       const href = icon.href === 'abob' ? site.abobUrl : icon.href;
@@ -141,7 +140,6 @@ import { site, homeIcons } from '../site.js';
     transform: translate(-50%, 0);
   }
 
-  .tap-hint,
   .tap-again {
     display: none;
   }
@@ -157,15 +155,6 @@ import { site, homeIcons } from '../site.js';
 
   /* Touch screens: show how the icons work, and the "Tap again" line once an icon is tapped. */
   @media (hover: none) {
-    .tap-hint {
-      display: block;
-      margin: 0 auto 4px;
-      font-size: 0.78rem;
-      text-align: center;
-      color: #f6ece4;
-      opacity: 0.85;
-    }
-
     .armed .tap-again {
       display: block;
     }
