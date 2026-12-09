@@ -53,7 +53,7 @@ export default async function HeroHQ({ supabase, userId, viewer }) {
         <p style={{ margin: 0, opacity: .92 }}>
           Chapter {r.current_chapter}: <b>{cur?.title}</b> · {r.hero_level} · {r.phase === 'working' ? 'Approved to work ✓' : r.phase === 'paused' ? 'Paused' : `Training until ${d(r.training_ends)}`}
         </p>
-        <p style={{ margin: '6px 0 0', opacity: .92 }}>Mentor: {r.mentor || 'being assigned'}{r.upline ? ` · Upline: ${r.upline}` : ''}</p>
+        <p style={{ margin: '6px 0 0', opacity: .92 }}>Supervisor: {r.mentor || 'being assigned'}{r.upline ? ` · Upline: ${r.upline}` : ''}</p>
         <div className="badges" aria-label="Badges">
           {(chapters || []).map((c) => <span key={c.num} className={`badge-coin ${prog[c.num]?.status === 'passed' ? 'on' : ''}`} title={`${c.badge}: Chapter ${c.num} ${c.title}`}>{BADGE_ICON[c.badge]}</span>)}
         </div>
@@ -102,9 +102,9 @@ export default async function HeroHQ({ supabase, userId, viewer }) {
                   </div>
                   {!locked && <p style={{ margin: '6px 0 0', fontSize: '.9rem' }}><b>Proof of mastery:</b> {c.proof}</p>}
                   {p?.proof_url && <p style={{ margin: '4px 0 0', fontSize: '.9rem' }}><a href={p.proof_url} target="_blank" rel="noopener noreferrer">Submitted proof ↗</a>{p.proof_note ? ` · ${p.proof_note}` : ''}</p>}
-                  {p?.feedback && <p style={{ margin: '4px 0 0', fontSize: '.9rem' }}><b>Mentor:</b> {p.feedback}</p>}
+                  {p?.feedback && <p style={{ margin: '4px 0 0', fontSize: '.9rem' }}><b>Supervisor:</b> {p.feedback}</p>}
                   {isSelf && !locked && p?.status !== 'passed' && p?.status !== 'submitted' && <ProofForm chapter={c.num} existing={p} />}
-                  {isSelf && !locked && p?.status !== 'passed' && <p style={{ margin: '6px 0 0' }}><a className="btn ghost sm" href={claudeLink(c)} target="_blank" rel="noopener noreferrer">✨ Study with the Claude mentor</a></p>}
+                  {isSelf && !locked && p?.status !== 'passed' && <p style={{ margin: '6px 0 0' }}><a className="btn ghost sm" href={claudeLink(c)} target="_blank" rel="noopener noreferrer">✨ Study with the Claude coach</a></p>}
                   {manage && !isSelf && p?.status === 'submitted' && <ReviewProof userId={userId} chapter={c.num} />}
                 </div>
               );
@@ -130,14 +130,14 @@ export default async function HeroHQ({ supabase, userId, viewer }) {
                 {c.recommended_action && c.balance_status !== 'Balanced' && <div style={{ fontSize: '.9rem' }}>→ {c.recommended_action}</div>}
                 {c.wins && <div style={{ fontSize: '.9rem' }}>🏆 {c.wins}</div>}
                 {c.blockers && <div style={{ fontSize: '.9rem' }}>🧱 {c.blockers}</div>}
-                {c.mentor_note && <div style={{ fontSize: '.9rem' }}><b>Mentor:</b> {c.mentor_note}</div>}
+                {c.mentor_note && <div style={{ fontSize: '.9rem' }}><b>Supervisor:</b> {c.mentor_note}</div>}
                 {manage && !isSelf && <MentorNote id={c.id} note={c.mentor_note} />}
               </div>
             ))}
           </div>
 
           <div className="card">
-            <h2>Claude mentor</h2>
+            <h2>Claude coach</h2>
             <p className="muted" style={{ marginTop: 0 }}>Use Claude to learn faster: explanations, practice and quizzes for your chapter. Be ready to explain any code you submit.</p>
             {cur && <a className="btn" href={claudeLink(cur)} target="_blank" rel="noopener noreferrer">✨ Open a session for Chapter {cur.num}</a>}
           </div>

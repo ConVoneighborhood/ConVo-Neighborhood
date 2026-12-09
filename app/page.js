@@ -13,7 +13,7 @@ export default function Home() {
       <div className="grid">
         <div className="card"><h3>Neighbors</h3><p className="muted">Clients, customers, prospects and job seekers.</p></div>
         <div className="card"><h3>Residents</h3><p className="muted">CVN contractors: onboarding, training and your workstation.</p></div>
-        <div className="card"><h3>Kinfolks</h3><p className="muted">Partners, mentors and brand ambassadors.</p></div>
+        <div className="card"><h3>Kinfolks</h3><p className="muted">Partners and brand ambassadors.</p></div>
       </div>
     </>
   );

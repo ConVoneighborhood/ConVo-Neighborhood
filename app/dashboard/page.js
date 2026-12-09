@@ -66,7 +66,7 @@ export default async function Dashboard() {
     const { data: ms } = await supabase.from('mentorships').select('mentor_id, focus').eq('mentee_id', user.id).eq('active', true);
     if ((ms || []).length) {
       const { data: names } = await supabase.rpc('kin_mentor_names');
-      mentor = (ms || []).map((m) => ({ ...m, name: (names || []).find((n) => n.id === m.mentor_id)?.name || 'Your mentor' }));
+      mentor = (ms || []).map((m) => ({ ...m, name: (names || []).find((n) => n.id === m.mentor_id)?.name || 'Your Kinfolk partner' }));
     }
   }
   if (ok && isDesk(profile)) {
@@ -144,7 +144,7 @@ export default async function Dashboard() {
           )}
           {seAlerts && (
             <div className="card"><h3>SE Training Hub</h3>
-              <p className="stat">{seAlerts.alerts}</p><p className="muted">mentor alerts · {seAlerts.total} SEs</p>
+              <p className="stat">{seAlerts.alerts}</p><p className="muted">supervisor alerts · {seAlerts.total} SEs</p>
               <p><a className="btn" href={seAlerts.alerts ? '/hq/roster?show=alerts' : '/hq/roster'}>SE roster</a></p></div>
           )}
           {alliance && !alliance.desk && (
@@ -169,7 +169,7 @@ export default async function Dashboard() {
               <p><a className="btn" href="/kinfolk">Alliance hall</a></p></div>
           )}
           {mentor && mentor.map((m) => (
-            <div key={m.mentor_id} className="card"><h3>Your mentor</h3><p><b>{m.name}</b></p>{m.focus && <p className="muted">Focus: {m.focus}</p>}</div>
+            <div key={m.mentor_id} className="card"><h3>Paired with</h3><p><b>{m.name}</b></p>{m.focus && <p className="muted">Focus: {m.focus}</p>}</div>
           ))}
           {career && (
             <a href="/career" className="card project-card" style={{ borderTop: '6px solid #3aa0d8' }}>
@@ -226,7 +226,7 @@ export default async function Dashboard() {
             </div>
           )}
           {isStaff(profile) && (
-            <div className="card"><h3>Mentor tools</h3><p className="muted">Grade written answers, sign off stages and write supervisor reviews.</p><p><a className="btn" href="/mentor">Open</a></p></div>
+            <div className="card"><h3>Review tools</h3><p className="muted">Grade written answers, sign off stages and write supervisor reviews.</p><p><a className="btn" href="/reviews">Open</a></p></div>
           )}
           {!isDesk(profile) && !['resident', 'neighbor', 'job_seeker', 'kinfolk'].includes(profile.account_type) && !career && (
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>

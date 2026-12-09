@@ -116,7 +116,7 @@ export function CheckinForm({ current }) {
       <div className="fields">
         <div><label>Coursework hours</label><input type="number" min="0" step="0.5" value={f.cw} onChange={set('cw')} /></div>
         <div><label>Assignment hours</label><input type="number" min="0" step="0.5" value={f.as} onChange={set('as')} /></div>
-        <div><label>Claude mentor sessions</label><input type="number" min="0" value={f.claude} onChange={set('claude')} /></div>
+        <div><label>Claude coach sessions</label><input type="number" min="0" value={f.claude} onChange={set('claude')} /></div>
       </div>
       <label>Confidence this week</label>
       <div className="row-actions" role="radiogroup" aria-label="Confidence">{[1, 2, 3, 4, 5].map((n) => <button key={n} className={`btn sm ${Number(f.conf) === n ? '' : 'ghost'}`} aria-pressed={Number(f.conf) === n} onClick={() => setF({ ...f, conf: n })}>{n}</button>)}</div>
@@ -136,7 +136,7 @@ export function MentorNote({ id, note }) {
   const [v, setV] = useState(note || '');
   return (
     <div className="row-actions" style={{ marginTop: 6 }}>
-      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Reply as mentor…" style={{ flex: 1, minWidth: 180 }} aria-label="Mentor reply" />
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Reply as supervisor…" style={{ flex: 1, minWidth: 180 }} aria-label="Supervisor reply" />
       <button className="btn sm" disabled={busy || !v.trim()} onClick={() => act((s) => s.rpc('se_mentor_note', { p_checkin: id, p_note: v }), 'Sent.')}>Send</button>
       <Note msg={msg} />
     </div>
@@ -150,7 +150,7 @@ export function ProofForm({ chapter, existing }) {
   return (
     <div style={{ marginTop: 8 }}>
       <label>Proof link (pull request, repo, live site…)</label><input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-      <label>Note for your mentor</label><input value={note} onChange={(e) => setNote(e.target.value)} />
+      <label>Note for your supervisor</label><input value={note} onChange={(e) => setNote(e.target.value)} />
       <p><button className="btn sm" disabled={busy || !/^https:\/\//i.test(url.trim())} onClick={() => act((s) => s.rpc('se_submit_proof', { p_chapter: chapter, p_url: url, p_note: note }), 'Submitted. Your mentor was notified.')}>Submit proof</button></p>
       <Note msg={msg} />
     </div>
@@ -233,7 +233,7 @@ export function RosterControls({ r, mentors, uplines, desk, canApprove }) {
       <h3>SE controls</h3>
       <div className="fields">
         <div><label>Role track</label><select value={f.track} onChange={set('track')}><option value="">—</option>{['Full-Stack', 'Front-End', 'Back-End', 'DevOps', 'Data', 'Mobile', 'QA'].map((x) => <option key={x}>{x}</option>)}</select></div>
-        <div><label>Mentor</label>{desk ? <select value={f.mentor} onChange={set('mentor')}><option value="">None</option>{mentors.map((m) => <option key={m.id} value={m.id}>{m.professional_name}</option>)}</select> : <div className="pill">{r.mentor || 'None'}</div>}</div>
+        <div><label>Supervisor</label>{desk ? <select value={f.mentor} onChange={set('mentor')}><option value="">None</option>{mentors.map((m) => <option key={m.id} value={m.id}>{m.professional_name}</option>)}</select> : <div className="pill">{r.mentor || 'None'}</div>}</div>
         <div><label>Upline</label>{canApprove ? <select value={f.upline} onChange={set('upline')}><option value="">None</option>{uplines.map((m) => <option key={m.id} value={m.id}>{m.professional_name}</option>)}</select> : <div className="pill">{r.upline || 'None'}</div>}</div>
       </div>
       <div className="fields">

@@ -166,7 +166,7 @@ export function MeetingForm({ partners, mentees, me }) {
       </div>
       <div className="fields">
         {partners.length > 0 && <div><label>Partner</label><select value={f.partner_id} onChange={set('partner_id')}><option value="">—</option>{partners.map((x) => <option key={x.id} value={x.id}>{x.id === me ? 'Me' : x.name}</option>)}</select></div>}
-        {mentees.length > 0 && <div><label>Mentee</label><select value={f.mentee_id} onChange={set('mentee_id')}><option value="">—</option>{mentees.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>}
+        {mentees.length > 0 && <div><label>SE or job seeker</label><select value={f.mentee_id} onChange={set('mentee_id')}><option value="">—</option>{mentees.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>}
         <div><label>Other contact</label><input value={f.contact_name} onChange={set('contact_name')} placeholder="Name, if not a member" /></div>
       </div>
       <label>Topic or project *</label><input value={f.topic} onChange={set('topic')} />
@@ -232,12 +232,12 @@ export function PairMentor({ mentors, mentees }) {
   return (
     <div>
       <div className="fields">
-        <div><label>Mentor</label><select value={f.mentor} onChange={(e) => setF({ ...f, mentor: e.target.value })}><option value="">Choose…</option>{mentors.map((x) => <option key={x.id} value={x.id}>{x.professional_name}</option>)}</select></div>
-        <div><label>Mentee</label><select value={f.mentee} onChange={(e) => setF({ ...f, mentee: e.target.value })}><option value="">Choose…</option>{mentees.map((x) => <option key={x.id} value={x.id}>{x.professional_name} · {x.member_id}</option>)}</select></div>
+        <div><label>Kinfolk or supervisor</label><select value={f.mentor} onChange={(e) => setF({ ...f, mentor: e.target.value })}><option value="">Choose…</option>{mentors.map((x) => <option key={x.id} value={x.id}>{x.professional_name}</option>)}</select></div>
+        <div><label>SE or job seeker</label><select value={f.mentee} onChange={(e) => setF({ ...f, mentee: e.target.value })}><option value="">Choose…</option>{mentees.map((x) => <option key={x.id} value={x.id}>{x.professional_name} · {x.member_id}</option>)}</select></div>
       </div>
       <label>Focus</label><input value={f.focus} onChange={(e) => setF({ ...f, focus: e.target.value })} placeholder="e.g. Full-stack track, interview prep" />
       <p><button className="btn sm" disabled={busy} onClick={async () => {
-        if (!f.mentor || !f.mentee) return setWarn('Choose a mentor and a mentee.');
+        if (!f.mentor || !f.mentee) return setWarn('Choose both people to pair.');
         setWarn('');
         if (await act((s) => s.rpc('kin_set_mentorship', { p_mentor: f.mentor, p_mentee: f.mentee, p_focus: f.focus, p_active: true }), 'Paired. Both were notified.')) setF({ mentor: '', mentee: '', focus: '' });
       }}>Pair them</button></p>
@@ -248,7 +248,7 @@ export function PairMentor({ mentors, mentees }) {
 
 export function EndMentorship({ mentor, mentee, name }) {
   const { act, busy } = useAct();
-  return <button className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm(`End the mentorship with ${name}?`)) act((s) => s.rpc('kin_set_mentorship', { p_mentor: mentor, p_mentee: mentee, p_focus: null, p_active: false })); }}>End</button>;
+  return <button className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm(`End the pairing with ${name}?`)) act((s) => s.rpc('kin_set_mentorship', { p_mentor: mentor, p_mentee: mentee, p_focus: null, p_active: false })); }}>End</button>;
 }
 
 export function ProjectPartners({ projectId, partners, candidates }) {

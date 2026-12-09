@@ -26,7 +26,7 @@ export default async function Station() {
     ['/projects', 'Projects', 'Client work and deadlines'],
     ['/messages', 'Messages', 'Chat, groups and video calls'],
     ['/meetings', 'Meetings', 'Scheduled video meetings'],
-    ['/mentor', 'Mentor tools', 'Grading and sign-offs'],
+    ['/reviews', 'Review tools', 'Grading and sign-offs'],
     ['/books', 'Books', 'Ghostwriting department'],
     ...(isDesk(profile) ? [['/admin', 'Command Deck', 'Members and approvals']] : []),
     ...(isMaster(profile) ? [['/configure/boards', 'Set up boards', 'Add or change the boards']] : []),

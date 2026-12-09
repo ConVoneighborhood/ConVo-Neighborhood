@@ -26,7 +26,7 @@ export default async function Roster({ searchParams }) {
         <p style={{ margin: 0, opacity: .92 }}>{rows.length} SEs · {rows.filter((r) => r.phase === 'training').length} in training · {rows.filter((r) => r.approved_to_work).length} approved to work · {alerts.length} mentor alerts · {rows.filter((r) => !r.mentor_id).length} without a mentor</p>
       </section>
       <nav className="tabs">
-        {[['all', 'Everyone'], ['alerts', `Mentor alerts (${alerts.length})`], ['mine', 'My SEs'], ['nomentor', 'No mentor'], ['training', 'Training'], ['working', 'Working']].map(([k, v]) => <a key={k} href={`/hq/roster?show=${k}`} className={f === k ? 'on' : ''}>{v}</a>)}
+        {[['all', 'Everyone'], ['alerts', `Supervisor alerts (${alerts.length})`], ['mine', 'My SEs'], ['nomentor', 'No supervisor'], ['training', 'Training'], ['working', 'Working']].map(([k, v]) => <a key={k} href={`/hq/roster?show=${k}`} className={f === k ? 'on' : ''}>{v}</a>)}
       </nav>
       {!shown.length && <div className="card"><p>{rows.length ? 'No SEs match.' : 'No Residents yet. Every approved Resident gets an SE number and a Hero HQ automatically.'}</p></div>}
       <div className="members">
@@ -41,7 +41,7 @@ export default async function Roster({ searchParams }) {
             <p className="muted" style={{ margin: '6px 0 0', fontSize: '.9rem' }}>
               Coursework {r.coursework_pct ?? 0}% · on-time {r.on_time_rate ?? '—'}{r.on_time_rate != null ? '%' : ''} · {r.open_tasks} open{r.overdue ? `, ${r.overdue} overdue` : ''} · onboarding {r.onboarding_done}/{r.onboarding_total}
             </p>
-            <p className="muted" style={{ margin: '4px 0 0', fontSize: '.9rem' }}>Mentor: {r.mentor || 'none'} · Upline: {r.upline || 'none'} · training ends {d(r.training_ends)}</p>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: '.9rem' }}>Supervisor: {r.mentor || 'none'} · Upline: {r.upline || 'none'} · training ends {d(r.training_ends)}</p>
             {r.balance_status && <p style={{ margin: '6px 0 0' }}><span className={`pill ${BALANCE_PILL[r.balance_status] || ''}`}>{r.balance_status}</span> <span className="muted" style={{ fontSize: '.85rem' }}>week of {d(r.last_checkin)}{r.escalation ? ` · ${r.escalation}` : ''}</span></p>}
           </a>
         ))}

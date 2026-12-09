@@ -57,7 +57,7 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
-                {isStaff(profile) && <a href="/mentor">Mentor</a>}
+                {isStaff(profile) && <a href="/reviews">Reviews</a>}
                 {isDesk(profile) && <a href="/admin">{profile.account_type === 'admin_assistant' ? 'Control Desk' : 'Command Deck'}</a>}
                 {isMaster(profile) && <a href="/configure" style={{ color: '#f6d36b', fontWeight: 700 }}>⚙ Configure</a>}
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>

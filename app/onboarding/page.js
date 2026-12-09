@@ -21,7 +21,7 @@ export default async function Onboarding() {
     const a = last[t.id];
     if (!a) return <span className="pill">Not started</span>;
     if (a.status === 'in_progress') return <span className="pill wait">In progress</span>;
-    if (a.status === 'submitted') return <span className="pill wait">Waiting for your mentor</span>;
+    if (a.status === 'submitted') return <span className="pill wait">Waiting for your supervisor</span>;
     if (a.passed) return <span className="pill ok">Passed{a.percent != null ? ` · ${Math.round(a.percent)}%` : ''}</span>;
     return <span className="pill bad">Not passed{a.percent != null ? ` · ${Math.round(a.percent)}%` : ''}</span>;
   }
@@ -31,11 +31,11 @@ export default async function Onboarding() {
       <h1>{admin ? 'Contractor Onboarding · admin view' : 'Your Onboarding Path'}</h1>
       {admin && (
         <div className="card" style={{ borderColor: '#f6c27a' }}>
-          <p style={{ margin: 0 }}><b>Admin access:</b> every stage is open to you, so you can open and take any of the 36 contractor tests. The 3 supervisor forms (both feedback reviews and the Job Seeker Consultation Intake) are under <a href="/mentor">Mentor</a>. Residents still unlock stages in order.</p>
-          <p className="row-actions" style={{ marginTop: 10 }}><a className="btn sm" href="/mentor">Mentor tools & reviews</a><a className="btn ghost sm" href="/hq/roster">SE roster</a><a className="btn ghost sm" href="/admin">Command Deck</a></p>
+          <p style={{ margin: 0 }}><b>Admin access:</b> every stage is open to you, so you can open and take any of the 36 contractor tests. The 3 supervisor forms (both feedback reviews and the Job Seeker Consultation Intake) are under <a href="/reviews">Review tools</a>. Residents still unlock stages in order.</p>
+          <p className="row-actions" style={{ marginTop: 10 }}><a className="btn sm" href="/reviews">Review tools</a><a className="btn ghost sm" href="/hq/roster">SE roster</a><a className="btn ghost sm" href="/admin">Command Deck</a></p>
         </div>
       )}
-      <p className="muted">Your Position. Your Pace. Your Potential. Finish every test in a stage, then your mentor signs it off to open the next one. Pass mark: 80%.</p>
+      <p className="muted">Your Position. Your Pace. Your Potential. Finish every test in a stage, then your supervisor signs it off to open the next one. Pass mark: 80%.</p>
       {(stages || []).map((s) => {
         const p = prog[s.id] || {};
         const unlocked = p.unlocked !== false;
@@ -59,7 +59,7 @@ export default async function Onboarding() {
                 ))}
               </tbody></table>
             )}
-            {unlocked && p.tests_total > 0 && p.tests_done === p.tests_total && !p.complete && <p className="muted">All tests done. Waiting for your mentor's stage sign-off.</p>}
+            {unlocked && p.tests_total > 0 && p.tests_done === p.tests_total && !p.complete && <p className="muted">All tests done. Waiting for your supervisor's stage sign-off.</p>}
           </section>
         );
       })}

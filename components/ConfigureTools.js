@@ -204,7 +204,7 @@ export function SettingsForm({ settingKey, value, fields, after }) {
 
 export function ApplyOnboardingRules() {
   const { act, busy, msg } = useAct();
-  return <span><button className="btn ghost" disabled={busy} onClick={() => { if (window.confirm('Apply the pass mark, retake wait and attempts-before-mentor to every onboarding test?')) act((s) => s.rpc('cfg_apply_onboarding_rules'), (r) => `Applied to ${r.data} tests.`); }}>Apply onboarding rules to all tests</button><Note msg={msg} /></span>;
+  return <span><button className="btn ghost" disabled={busy} onClick={() => { if (window.confirm('Apply the pass mark, retake wait and attempts-before-supervisor to every onboarding test?')) act((s) => s.rpc('cfg_apply_onboarding_rules'), (r) => `Applied to ${r.data} tests.`); }}>Apply onboarding rules to all tests</button><Note msg={msg} /></span>;
 }
 
 // ---- List editor (services, departments, integrations) ------------------------------------

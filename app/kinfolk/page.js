@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { isDesk } from '@/lib/roles';
-import { PARTNER_TYPES, RAPPORT, POST_KINDS, REFERRAL_STATUS, refPill, rapportPill } from '@/lib/kinfolk';
+import { partnerType, RAPPORT, POST_KINDS, REFERRAL_STATUS, refPill, rapportPill } from '@/lib/kinfolk';
 import { STAGES } from '@/lib/career';
 import { PartnerProfileForm, PostForm, PostActions, ReferForm, ReferralManage, MeetingForm, TranscriptLink, PartnerManage, PairMentor, EndMentorship } from '@/components/KinTools';
 import Linkify from '@/components/Linkify';
@@ -51,12 +51,12 @@ export default async function Alliance({ searchParams }) {
   return (
     <>
       <section className="hero" style={{ background: 'linear-gradient(135deg, #3f8f4a, #13301a)' }}>
-        <p className="pill">Alliance hall{kin && me ? ` · ${PARTNER_TYPES[me.partner_type]}` : ' · firm view'}</p>
+        <p className="pill">Alliance hall{kin && me ? ` · ${partnerType(me.partner_type)}` : ' · firm view'}</p>
         <h1>{kin ? `Welcome, ${profile.professional_name}` : 'Kinfolk alliance'}</h1>
         <p style={{ margin: 0, opacity: .92 }}>
           {kin
             ? `${R.length} referrals · ${R.filter((r) => r.status === 'won').length} became Neighbors · ${myMentees.length} mentees · ${shared.length} shared projects`
-            : `${(directory || []).length} partners · ${R.filter((r) => r.status === 'new').length} new referrals · ${(mentees || []).length} mentorships · ${missing} transcripts missing`}
+            : `${(directory || []).length} partners · ${R.filter((r) => r.status === 'new').length} new referrals · ${(mentees || []).length} pairings · ${missing} transcripts missing`}
         </p>
       </section>
 
@@ -118,8 +118,8 @@ export default async function Alliance({ searchParams }) {
       )}
 
       <div className="card" id="mentees">
-        <h2>{desk ? 'Mentorships' : 'My mentees'}</h2>
-        {!(desk ? mentees || [] : myMentees).length && <p className="muted">{desk ? 'No mentors paired yet.' : 'When the firm pairs you with an SE or job seeker, you will follow their progress here and get alerts when they pass or miss a test.'}</p>}
+        <h2>{desk ? 'Pairings' : 'My pairings'}</h2>
+        {!(desk ? mentees || [] : myMentees).length && <p className="muted">{desk ? 'No one paired yet.' : 'When the firm pairs you with an SE or job seeker, you will follow their progress here and get alerts when they pass or miss a test.'}</p>}
         <div className="members">
           {(desk ? mentees || [] : myMentees).map((m) => (
             <div key={m.mentorship_id} className="card" style={{ margin: 0, borderTop: `6px solid ${m.failed_recent > 0 ? 'var(--bad)' : '#3f8f4a'}` }}>
@@ -127,7 +127,7 @@ export default async function Alliance({ searchParams }) {
                 <div><b><a href={m.account_type === 'resident' ? `/hq/${m.mentee_id}` : `/career/${m.mentee_id}`}>{m.name}</a></b><div className="muted">{m.member_id} · {m.account_type === 'resident' ? 'SE / Resident' : 'Job seeker'}</div></div>
                 {desk && <EndMentorship mentor={m.mentor_id} mentee={m.mentee_id} name={m.name} />}
               </div>
-              {desk && <p className="muted" style={{ margin: '4px 0 0' }}>Mentor: {m.mentor}</p>}
+              {desk && <p className="muted" style={{ margin: '4px 0 0' }}>Paired with: {m.mentor}</p>}
               {m.focus && <p style={{ margin: '6px 0 0' }}>Focus: {m.focus}</p>}
               {m.account_type === 'resident' && <>
                 <div className="bar" style={{ margin: '10px 0 4px' }}><span style={{ width: `${m.tests_total ? (100 * m.tests_done) / m.tests_total : 0}%` }} /></div>
@@ -141,7 +141,7 @@ export default async function Alliance({ searchParams }) {
         </div>
         {desk && (
           <div style={{ marginTop: 14 }}>
-            <h3>Pair a mentor</h3>
+            <h3>Make a pairing</h3>
             <PairMentor mentors={people.filter((p) => ['kinfolk', 'mentor', 'supervisor', 'c_suite', 'owner', 'part_owner', 'admin'].includes(p.account_type))}
               mentees={people.filter((p) => ['resident', 'job_seeker'].includes(p.account_type))} />
           </div>
@@ -181,7 +181,7 @@ export default async function Alliance({ searchParams }) {
             {(directory || []).map((p) => (
               <div key={p.user_id} className="card" style={{ margin: 0, borderTop: '6px solid #3f8f4a' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <div><b>{p.name}</b><div className="muted">{p.member_id} · {PARTNER_TYPES[p.partner_type]}{p.organization ? ` · ${p.organization}` : ''}</div></div>
+                  <div><b>{p.name}</b><div className="muted">{p.member_id} · {partnerType(p.partner_type)}{p.organization ? ` · ${p.organization}` : ''}</div></div>
                   <span className={`pill ${rapportPill(p.rapport_stage)}`} style={{ alignSelf: 'flex-start' }}>{RAPPORT[p.rapport_stage]}</span>
                 </div>
                 {p.offer && <p style={{ margin: '6px 0 0', fontSize: '.9rem' }}>{p.offer}</p>}

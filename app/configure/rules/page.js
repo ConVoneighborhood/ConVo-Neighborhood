@@ -6,14 +6,14 @@ const FIELDS = [
   ['SE Training Hub (weekly check-ins)', [
     { key: 'min_weekly_coursework_hours', label: 'Minimum weekly coursework hours', type: 'number', help: 'Below this, the SE is told to boost coursework' },
     { key: 'min_coursework_share', label: 'Minimum coursework share', type: 'number', suffix: '%', help: 'Coursework hours divided by all logged hours' },
-    { key: 'missed_deadlines_mentor', label: 'Missed deadlines before the mentor steps in', type: 'number' },
+    { key: 'missed_deadlines_mentor', label: 'Missed deadlines before the supervisor steps in', type: 'number' },
     { key: 'off_track_weeks_upline', label: 'Off-track weeks before the upline is alerted', type: 'number' },
     { key: 'training_months', label: 'Training phase length', type: 'number', suffix: 'months', help: 'Sets “training ends” for new Residents' },
   ]],
   ['Contractor onboarding', [
     { key: 'pass_mark', label: 'Pass mark', type: 'number', suffix: '%' },
     { key: 'retake_wait_hours', label: 'Wait before a retake', type: 'number', suffix: 'hours' },
-    { key: 'attempts_before_mentor', label: 'Attempts before a mentor meeting is required', type: 'number' },
+    { key: 'attempts_before_mentor', label: 'Attempts before a supervisor meeting is required', type: 'number' },
   ]],
   ['Kinfolk rapport', [{ key: 'touchpoint_days', label: 'Days between rapport touchpoints', type: 'number', help: 'Logging a meeting sets the partner’s next touchpoint' }]],
 ];

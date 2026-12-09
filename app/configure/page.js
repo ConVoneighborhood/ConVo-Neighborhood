@@ -15,7 +15,7 @@ const SECTIONS = [
   ['/hq/roster', '🦸', 'SE Roster', 'Residents, chapters, tasks, alerts'],
   ['/kinfolk', '🤝', 'Alliance Hall', 'Partners, referrals, meetings'],
   ['/onboarding', '📚', 'Onboarding', 'All 36 tests, every stage open'],
-  ['/mentor', '✍️', 'Mentor tools', 'Grading, sign-offs, supervisor forms'],
+  ['/reviews', '✍️', 'Review tools', 'Grading, sign-offs, supervisor forms'],
   ['/books', '📚', 'Books', 'Ghostwriting department, compliance checklist, OCD import'],
   ['/station', '🖥', 'Board Station', 'The team’s digital work station'],
   ['/messages', '💬', 'Messages', 'Chat, groups and video calls'],

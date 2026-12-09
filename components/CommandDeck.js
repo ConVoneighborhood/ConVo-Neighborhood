@@ -119,7 +119,7 @@ export default function CommandDeck({ people, me, alerts, departments = [] }) {
                     ) : <div className="pill">{label(p.account_type)}</div>}
                   </div>
                   <div>
-                    <label>Mentor / supervisor</label>
+                    <label>Supervisor</label>
                     {canRoles ? (
                       <select value={p.supervisor_id || ''} onChange={(e) => update(p.id, { supervisor_id: e.target.value || null })}>
                         <option value="">None</option>

@@ -73,9 +73,9 @@ export default function TestPlayer({ test, items, latest, review }) {
       <>
         {header}
         <div className="card">
-          {latest.status === 'submitted' && <h2>Submitted. Waiting for your mentor to grade your written answers.</h2>}
+          {latest.status === 'submitted' && <h2>Submitted. Waiting for your supervisor to grade your written answers.</h2>}
           {latest.status === 'graded' && (latest.passed ? <h2 className="success">Passed{latest.percent != null ? ` with ${Math.round(latest.percent)}%` : ''}. Nice work!</h2> : <h2 className="error">Not passed yet ({Math.round(latest.percent || 0)}%).</h2>)}
-          <p className="muted">Attempt {latest.attempt_no}. Auto-graded points: {latest.auto_points}. Mentor points: {latest.manual_points}. Total possible: {latest.max_points}.</p>
+          <p className="muted">Attempt {latest.attempt_no}. Auto-graded points: {latest.auto_points}. Supervisor points: {latest.manual_points}. Total possible: {latest.max_points}.</p>
           {latest.status === 'graded' && !latest.passed && <button className="btn" onClick={() => setRetaking(true)}>Try again</button>}
         </div>
         {items.filter((it) => byItem[it.id] && it.points > 0).map((it) => {
@@ -85,8 +85,8 @@ export default function TestPlayer({ test, items, latest, review }) {
               <p><b>{it.prompt}</b></p>
               {r.is_correct === true && <span className="pill ok">Correct</span>}
               {r.is_correct === false && <><span className="pill bad">Not correct</span>{it.feedback && <p className="muted">{it.feedback}</p>}</>}
-              {r.is_correct === null && (r.points_awarded == null ? <span className="pill wait">Waiting for mentor</span> : <span className="pill">{r.points_awarded}/{it.points} points</span>)}
-              {r.grader_comment && <p><i>Mentor:</i> {r.grader_comment}</p>}
+              {r.is_correct === null && (r.points_awarded == null ? <span className="pill wait">Waiting for supervisor</span> : <span className="pill">{r.points_awarded}/{it.points} points</span>)}
+              {r.grader_comment && <p><i>Supervisor:</i> {r.grader_comment}</p>}
             </div>
           );
         })}

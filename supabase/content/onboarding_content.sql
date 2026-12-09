@@ -60,7 +60,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('accee283-2a46-5645-a564-31dbaf525d66', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 7, 'multiple_choice', 'What is a Neighbor?', null, true, 2, '["A contractor", "A client, customer, supporter or prospect in the global community", "A board member", "A mentor"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c1f2d07e-1cf0-5ecf-871b-45a5ffa241bc', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 8, 'multiple_choice', 'What is a Kinfolk?', null, true, 2, '["A partner, mentor or brand ambassador who builds with CVN", "A client", "A competitor", "A new hire"]'::jsonb, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c1f2d07e-1cf0-5ecf-871b-45a5ffa241bc', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 8, 'multiple_choice', 'What is a Kinfolk?', null, true, 2, '["A partner or brand ambassador who builds with CVN", "A client", "A competitor", "A new hire"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('44415a99-3cdc-5f80-8520-6bef9da2d6df', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 9, 'multiple_choice', 'What kind of firm is CVN?', null, true, 2, '["A restaurant", "A branding and consulting firm growing into a software engineering company", "A bank", "A law firm"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -70,7 +70,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('57ca1827-31f4-5fee-be17-ec8feede6780', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 12, 'short_text', 'In which city and state is CVN headquartered?', null, true, 2, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('762e816a-d9ba-57cf-a097-8de993af3da4', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 13, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('762e816a-d9ba-57cf-a097-8de993af3da4', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 13, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('6b388eb0-4644-5496-860a-a40d59c02450', '15a74447-b3c6-5bc4-b15e-0b966e33d636', 14, 'paragraph', 'In your own words, what do we do at the firm?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -83,7 +83,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Do You Really Know Yourself?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('7efc4552-129a-50c3-a3b1-01f8a5235aff', 'do-you-really-know-yourself', '5749347f-8f2b-5017-a37b-8a3a6b6eb208', 'reflection', 'Do You Really Know Yourself?', 'Duration: 20 minutes or less. This is a self-reflection, not a graded test.
-Being closed-minded can stop you from growing. Just because you were taught something doesn''t mean it''s the whole truth, so stay willing to unlearn and relearn. Use this reflection to tell your mentor who you are as a professional, how you work and where you want to go, so CVN can support your path.
+Being closed-minded can stop you from growing. Just because you were taught something doesn''t mean it''s the whole truth, so stay willing to unlearn and relearn. Use this reflection to tell your supervisor who you are as a professional, how you work and where you want to go, so CVN can support your path.
 Your Position. Your Pace. Your Potential.
 Please don''t share health, medical, religious or other private personal details here.', 30, false, null, 3, '1KRvNallSSGavLrhViDvSTIrvZJ49MLfqtjSmvCjzieg')
   on conflict (id) do update set slug = excluded.slug, stage_id = excluded.stage_id, kind = excluded.kind, title = excluded.title, description = excluded.description, duration_minutes = excluded.duration_minutes, graded = excluded.graded, pass_percent = excluded.pass_percent, position = excluded.position, google_form_id = excluded.google_form_id, updated_at = now();
@@ -225,7 +225,7 @@ insert into public.onboarding_stages (id, slug, title, description, position) va
 
 -- Understanding Google Docs
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('99c1187c-286c-57f8-b32e-562c5bcfb269', 'understanding-google-docs', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Understanding Google Docs', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 CVN runs on Google. Business plans, handbooks, SOPs, proposals and books are all written in Google Docs. You must be able to create, format, share and collaborate in Docs professionally.
@@ -271,7 +271,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Understanding Google Sheets
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('a4aa01e7-c379-501f-ab5a-1d2acd895e9b', 'understanding-google-sheets', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Understanding Google Sheets', 'Duration of Test: 45 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Google Sheets runs CVN''s trackers, schedules, client database and dashboards, including the OCD. Watch both videos in this form before you answer.
@@ -319,7 +319,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- (OCD) Operations Compliance Dashboard
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('0f30c47e-c9b5-521f-bb7f-9c34e36e1aa8', 'ocd-operations-compliance-dashboard', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', '(OCD) Operations Compliance Dashboard', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 The OCD (Operations Compliance Dashboard) is CVN''s master Google Sheet. It holds the Company Schedule, the Handbook Map, the Coursera Tracker, the Weekly Professional Course Training Schedule, the Business Directory and the Our Books Compliance list. Open it and explore every tab before you test.
@@ -353,7 +353,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('eed67555-d1a3-514c-8489-7041621ab895', '0f30c47e-c9b5-521f-bb7f-9c34e36e1aa8', 11, 'multiple_choice', 'You should update your OCD trackers as you complete work so leadership can see your progress.', null, true, 2, '["True", "False"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d86f70a3-c373-5bda-a320-f9d033431d18', '0f30c47e-c9b5-521f-bb7f-9c34e36e1aa8', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d86f70a3-c373-5bda-a320-f9d033431d18', '0f30c47e-c9b5-521f-bb7f-9c34e36e1aa8', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('6fcb284a-b3b0-5037-a2dc-cd93431ec9e6', '0f30c47e-c9b5-521f-bb7f-9c34e36e1aa8', 13, 'paragraph', 'In your own words, why does CVN keep operations in one compliance dashboard?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -364,7 +364,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Studying Your Work!
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('a735f5cc-cf59-5f90-b884-df728e317abe', 'studying-your-work', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Studying Your Work!', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 At CVN, every Resident reviews their own work before anyone else sees it. Studying your work means proofreading, checking facts, checking it against the client''s request and improving it. AI-generated work must always be reviewed.
@@ -397,7 +397,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('36955ae8-c21c-54c5-a633-e8ec6d8e3f70', 'a735f5cc-cf59-5f90-b884-df728e317abe', 10, 'checkboxes', 'Which belong on a CVN self-review checklist? (Select all that apply)', null, true, 2, '["Spelling and grammar", "Facts and figures verified", "Links work", "Formatting matches CVN brand", "File named correctly"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('8d81d171-94a4-5f55-860d-72829b1bce56', 'a735f5cc-cf59-5f90-b884-df728e317abe', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('8d81d171-94a4-5f55-860d-72829b1bce56', 'a735f5cc-cf59-5f90-b884-df728e317abe', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('f52c48ef-1791-50ce-9a02-66ab5ae1f416', 'a735f5cc-cf59-5f90-b884-df728e317abe', 12, 'paragraph', 'Describe your personal step-by-step process for reviewing your work before you submit it.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -408,7 +408,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Scholarly Sources Versus Popular Sources
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('39ad3897-0f83-58c9-b1f1-0af3d65243b6', 'scholarly-sources-versus-popular-sources', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Scholarly Sources Versus Popular Sources', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 CVN research must be accurate. When you use AI tools or search online, you need to know which sources are credible. Scholarly sources are written by experts and reviewed by experts; popular sources are written for the general public.
@@ -444,7 +444,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('5a2d1d96-10ba-56fa-930a-dc1883df3855', '39ad3897-0f83-58c9-b1f1-0af3d65243b6', 11, 'checkboxes', 'When evaluating a source, what should you check? (Select all that apply)', null, true, 2, '["Author and credentials", "Date of publication", "Evidence and citations", "Purpose or bias"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('e36c51c0-50b4-5b56-88c4-e827bb8d6378', '39ad3897-0f83-58c9-b1f1-0af3d65243b6', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('e36c51c0-50b4-5b56-88c4-e827bb8d6378', '39ad3897-0f83-58c9-b1f1-0af3d65243b6', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('2ebe0a7f-170d-5a81-b847-0bdd1e0196dc', '39ad3897-0f83-58c9-b1f1-0af3d65243b6', 13, 'paragraph', 'Find one scholarly source and one popular source on the same business topic. Paste both links and explain the difference.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -503,7 +503,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Using Claude As A CVN Professional
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('4ca4b10c-ffe5-568c-a619-b806e63cb155', 'using-claude-as-a-cvn-professional', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Using Claude As A CVN Professional', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Claude is one of CVN''s approved AI tools. You can use it to draft, edit, research, summarize, analyze files and build documents, spreadsheets and code. You remain responsible for everything you submit.
@@ -535,7 +535,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('2ce58bb3-7a73-50e2-acec-f861b4ad89b7', '4ca4b10c-ffe5-568c-a619-b806e63cb155', 9, 'checkboxes', 'What can Claude help a CVN Resident do? (Select all that apply)', null, true, 2, '["Draft and edit documents", "Summarize research", "Brainstorm ideas", "Help write and explain code"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('88bebc56-bd16-56ab-b100-2c14a83564fc', '4ca4b10c-ffe5-568c-a619-b806e63cb155', 10, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('88bebc56-bd16-56ab-b100-2c14a83564fc', '4ca4b10c-ffe5-568c-a619-b806e63cb155', 10, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('cd8f9da1-fe5c-552c-9971-e85d39e220bf', '4ca4b10c-ffe5-568c-a619-b806e63cb155', 11, 'paragraph', 'Write a prompt you would give Claude to help with a real task in your role. Then explain how you would review the result.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -579,7 +579,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Milanote: Our Branding Portal
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('950c2ae0-6f14-5912-97fe-4ccb4edc31ea', 'milanote-our-branding-portal', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Milanote: Our Branding Portal', 'Duration of Test: 20 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Milanote is the visual board CVN uses as its branding portal for mood boards, vision boards, brand concepts and project planning. CVN plans to bring vision boards into its own website portal, but until then Milanote is where branding work is organized.
@@ -610,7 +610,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('8c702618-7782-5cf3-877b-3df760f33544', '950c2ae0-6f14-5912-97fe-4ccb4edc31ea', 9, 'multiple_choice', 'Client branding boards are confidential and should only be shared through approved CVN channels.', null, true, 2, '["True", "False"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4dd19124-39a6-5474-b1dd-873d677b5165', '950c2ae0-6f14-5912-97fe-4ccb4edc31ea', 10, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4dd19124-39a6-5474-b1dd-873d677b5165', '950c2ae0-6f14-5912-97fe-4ccb4edc31ea', 10, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c69b7a5f-08ed-520c-a016-1902807ff896', '950c2ae0-6f14-5912-97fe-4ccb4edc31ea', 11, 'paragraph', 'Describe how you would set up a Milanote board for a new client''s brand.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -621,7 +621,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Learn LivePlan
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('ba6f4185-7d4d-5224-aa73-52bef23fb591', 'learn-liveplan', 'afaa1cf3-2058-5cab-9b17-d0857b5b0fa9', 'test', 'Learn LivePlan', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 LivePlan is online business-planning software that helps you write business plans, build financial forecasts and track performance. CVN uses business planning tools to deliver business plans and financial forecasts for clients.
@@ -655,7 +655,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('fd5e8968-b235-506b-9590-34b7d41f5e3b', 'ba6f4185-7d4d-5224-aa73-52bef23fb591', 10, 'checkboxes', 'Which can be included in a business plan? (Select all that apply)', null, true, 2, '["Market analysis", "Products and services", "Financial plan", "Management team"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4cc5cb5c-1533-5c26-992d-1c871b4ae4fc', 'ba6f4185-7d4d-5224-aa73-52bef23fb591', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4cc5cb5c-1533-5c26-992d-1c871b4ae4fc', 'ba6f4185-7d4d-5224-aa73-52bef23fb591', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('17d23fa6-5ad7-56b7-810a-2c9eae24f8a5', 'ba6f4185-7d4d-5224-aa73-52bef23fb591', 12, 'paragraph', 'Explain in your own words how a tool like LivePlan helps CVN serve clients faster.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -669,7 +669,7 @@ insert into public.onboarding_stages (id, slug, title, description, position) va
 
 -- Professional Respect
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('ac9d12ea-f082-5c51-b564-890bcbc50018', 'professional-respect', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Professional Respect', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 At CVN, respect is part of ''ConVo is Conversation''. Be respectful of people''s time, communicate clearly, resolve conflicts directly and protect confidential information. Read the Communication Expectations and Non-Discrimination Policy in the Handbook first.
@@ -704,7 +704,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d615e49e-1cd3-56d7-998f-fdb146af57f7', 'ac9d12ea-f082-5c51-b564-890bcbc50018', 11, 'checkboxes', 'Which are respectful professional behaviors? (Select all that apply)', null, true, 2, '["Listening without interrupting", "Giving credit to others'' work", "Accepting feedback calmly", "Talking over people in meetings"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('a17622dd-4a0a-539c-9984-25905790cc1f', 'ac9d12ea-f082-5c51-b564-890bcbc50018', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('a17622dd-4a0a-539c-9984-25905790cc1f', 'ac9d12ea-f082-5c51-b564-890bcbc50018', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('ed326c8b-15ee-5616-95dc-734775102871', 'ac9d12ea-f082-5c51-b564-890bcbc50018', 13, 'paragraph', 'Describe a time someone showed you professional respect. How did it affect your work?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -715,7 +715,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Emotional Intelligence
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('f63db00a-a829-5dd6-9579-b14c8e6e06c4', 'emotional-intelligence', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Emotional Intelligence', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Emotional intelligence (EI) is the ability to understand and manage your own emotions and to recognize and respond to the emotions of others. At CVN it shapes how you communicate, resolve conflict and lead. This assessment is about workplace skills; you will never be asked about your health, therapy, trauma or religious beliefs.
@@ -769,7 +769,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Professional Presentation
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('fda720e7-a208-572a-811b-29e8974f2134', 'professional-presentation', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Professional Presentation', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 CVN Residents present to clients, partners and their own teams. A professional presentation is clear, prepared, on time and tailored to the audience. This also covers how you present yourself on video calls and in person.
@@ -804,7 +804,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d5c85cf8-e411-5a89-93a7-29d0f04ee3ce', 'fda720e7-a208-572a-811b-29e8974f2134', 11, 'checkboxes', 'Which are signs of a professional presenter? (Select all that apply)', null, true, 2, '["Starts and ends on time", "Makes eye contact / looks at the camera", "Reads every slide word for word", "Dresses appropriately for the audience"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b0e5cd5c-00c4-59c3-95dd-d357b5c67e79', 'fda720e7-a208-572a-811b-29e8974f2134', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b0e5cd5c-00c4-59c3-95dd-d357b5c67e79', 'fda720e7-a208-572a-811b-29e8974f2134', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('6883ba55-1934-593f-a562-29b1bbe86b03', 'fda720e7-a208-572a-811b-29e8974f2134', 13, 'paragraph', 'Describe how you would prepare for a 10-minute presentation to a new CVN client.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -815,7 +815,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Universal Engagement
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('166b820b-09bb-57a1-a152-126c81c4db46', 'universal-engagement', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Universal Engagement', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Universal engagement is the ability to communicate with anyone, anywhere: across cultures, ages, industries and countries. It starts with a strong, versatile vocabulary and the awareness to choose the right words for each audience.
@@ -860,10 +860,10 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Understanding Different Types of Audiences
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('d1fba82d-966f-56d6-ab12-cfcfb2d89e93', 'understanding-different-types-of-audiences', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Understanding Different Types of Audiences', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
-Every message has an audience. CVN speaks to Neighbors (clients, customers and prospects), Kinfolks (partners, mentors and brand ambassadors) and Residents (contractors). Knowing your audience shapes your tone, words, channel and content.
+Every message has an audience. CVN speaks to Neighbors (clients, customers and prospects), Kinfolks (partners and brand ambassadors) and Residents (contractors). Knowing your audience shapes your tone, words, channel and content.
 
 Study these resources first:
 - Target audience: https://en.wikipedia.org/wiki/Target_audience
@@ -895,7 +895,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('17c013c9-b429-58b2-9e32-a3d5147028ac', 'd1fba82d-966f-56d6-ab12-cfcfb2d89e93', 11, 'checkboxes', 'What should you research before creating content for an audience? (Select all that apply)', null, true, 2, '["Their needs and problems", "Where they spend time (platforms)", "The language and tone they respond to", "Nothing; just post"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('bd18d545-6b3b-5ca0-b51b-119e40e170e5', 'd1fba82d-966f-56d6-ab12-cfcfb2d89e93', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('bd18d545-6b3b-5ca0-b51b-119e40e170e5', 'd1fba82d-966f-56d6-ab12-cfcfb2d89e93', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b1f21e9f-86f2-54c7-8e92-8860e7f9f659', 'd1fba82d-966f-56d6-ab12-cfcfb2d89e93', 13, 'paragraph', 'Pick one CVN service. Describe its ideal audience (who they are, what they need, where to reach them).', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -906,7 +906,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Knowing Your Clients, Partners, Brand Ambassadors and Prospects
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 'knowing-your-clients-partners-brand-ambassadors-and-prospect', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Knowing Your Clients, Partners, Brand Ambassadors and Prospects', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 CVN builds rapport with everyone it serves. You must know the difference between clients, prospects, partners and brand ambassadors, how CVN names each group, and how to track every relationship.
@@ -935,13 +935,13 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d2ba30c2-c8e7-51a2-add1-accc7dafd1b6', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 8, 'multiple_choice', 'In CVN terminology, contractors are called…', null, true, 2, '["Residents", "Kinfolks", "Neighbors", "Floaters"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b995090e-5db3-5ee5-9347-494d6bc4c02c', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 9, 'multiple_choice', 'In CVN terminology, partners, mentors and brand ambassadors are called…', null, true, 2, '["Residents", "Kinfolks", "Neighbors", "Players"]'::jsonb, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b995090e-5db3-5ee5-9347-494d6bc4c02c', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 9, 'multiple_choice', 'In CVN terminology, partners and brand ambassadors are called…', null, true, 2, '["Residents", "Kinfolks", "Neighbors", "Players"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('ab8c0e3f-d6c7-5d7e-bf27-63bef0e04811', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 10, 'multiple_choice', 'Where should rapport and conversation history with clients be tracked?', null, true, 2, '["CVN''s customer database in Google Sheets", "Your memory", "Personal text messages only", "Nowhere"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b1bacae6-2061-5bb3-aaab-fb9bc226fe2d', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 11, 'multiple_choice', 'A Neighbor can later become a client, partner, brand ambassador or even a Resident.', null, true, 2, '["True", "False"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4b56ba10-cbad-5837-92ec-6c4d90484223', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4b56ba10-cbad-5837-92ec-6c4d90484223', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('933070ef-165a-520b-ab36-829ebe5c6483', '1d6bfa3b-12df-5d1e-8fe3-4a7e3efba81c', 13, 'paragraph', 'Why is rapport important with each of these groups: clients, prospects, partners and brand ambassadors?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -952,7 +952,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Networking Knowledge Test
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('2246000d-2f0b-5ae5-b5b7-05d8bc2d5f21', 'networking-knowledge-test', 'b092ce7b-d97c-5dce-a5a5-7e9a760397e7', 'test', 'Networking Knowledge Test', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Networking is how CVN grows. Our Networking Department runs NetEvents, client appreciation events, strategic partnership mixers and the annual Neighborhood Cookout. Every Resident is expected to build relationships that turn Neighbors into clients, Kinfolks and future Residents.
@@ -989,7 +989,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('6184c022-29e1-5dfb-ba2c-8ad3565f9698', '2246000d-2f0b-5ae5-b5b7-05d8bc2d5f21', 12, 'checkboxes', 'Which of these are good networking follow-ups? (Select all that apply)', null, true, 2, '["A thank-you message that mentions something you discussed", "Sharing a useful resource related to their goals", "Inviting them to a relevant CVN event", "Sending 5 messages in one day"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('e1ced1c0-5303-5e3a-a2ce-e1650f8b000a', '2246000d-2f0b-5ae5-b5b7-05d8bc2d5f21', 13, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('e1ced1c0-5303-5e3a-a2ce-e1650f8b000a', '2246000d-2f0b-5ae5-b5b7-05d8bc2d5f21', 13, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('19316ac9-aaeb-5e50-84f7-a02f0f142bd9', '2246000d-2f0b-5ae5-b5b7-05d8bc2d5f21', 14, 'paragraph', 'Write your 30-second elevator pitch introducing yourself as a CVN Resident.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1058,7 +1058,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('cf4c517e-4df1-51d2-9fb9-35668f01c88e', 'a4e0695b-cdc1-511b-bd28-035381a443f0', 19, 'multiple_choice', 'Business terms and laws can differ from country to country.', null, true, 2, '["True", "False"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('f78e4644-b116-5b82-9771-370ea7a4fe89', 'a4e0695b-cdc1-511b-bd28-035381a443f0', 20, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('f78e4644-b116-5b82-9771-370ea7a4fe89', 'a4e0695b-cdc1-511b-bd28-035381a443f0', 20, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('11bec10f-7a69-584f-ac71-f0ff21cdcc0a', 'a4e0695b-cdc1-511b-bd28-035381a443f0', 21, 'paragraph', 'Describe a business you would like to start: what it sells, who it serves and how it would make money.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1148,7 +1148,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c0b65905-f281-52be-b090-e6ebe4311ab4', 'af86fbac-c9f6-544d-b507-1b13e402679d', 11, 'checkboxes', 'Which services does CVN consult on? (Select all that apply)', null, true, 2, '["Branding", "Business plans", "Business development packaging", "Financial forecasts"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('bdcd0cb3-2a2c-5787-b142-6a7835d6e70a', 'af86fbac-c9f6-544d-b507-1b13e402679d', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('bdcd0cb3-2a2c-5787-b142-6a7835d6e70a', 'af86fbac-c9f6-544d-b507-1b13e402679d', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('9e749117-36ed-57db-9fb6-61cc88d56ed8', 'af86fbac-c9f6-544d-b507-1b13e402679d', 13, 'paragraph', 'In your own words, what is the difference between consulting and giving advice?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1159,7 +1159,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Is Marketing?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('6d0869d1-7564-5d6d-b740-287c74cc5c0b', 'what-is-marketing', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Is Marketing?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Marketing is how a business attracts and keeps customers. CVN markets its own departments and its clients'' brands, so every Resident must understand the basics.
@@ -1195,7 +1195,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('07d8a03b-51f9-5a7e-be9e-54c36cda0ab4', '6d0869d1-7564-5d6d-b740-287c74cc5c0b', 11, 'checkboxes', 'Which are marketing metrics? (Select all that apply)', null, true, 2, '["Click-through rate", "Conversion rate", "Cost per lead", "Office temperature"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('f0316df6-2458-5727-99c7-b3d2d813a669', '6d0869d1-7564-5d6d-b740-287c74cc5c0b', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('f0316df6-2458-5727-99c7-b3d2d813a669', '6d0869d1-7564-5d6d-b740-287c74cc5c0b', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('8c559319-a48e-5de2-8abb-c32e609b9566', '6d0869d1-7564-5d6d-b740-287c74cc5c0b', 13, 'paragraph', 'Choose one CVN department or service. Describe how you would market it using the 4 Ps.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1206,7 +1206,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Is a Salesperson?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('7457e359-964c-52c7-bd1c-03deae56b860', 'what-is-a-salesperson', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Is a Salesperson?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 A salesperson helps customers find solutions and turns interest into revenue. At CVN, everyone who talks to Neighbors plays a role in sales, especially consultants and the Virtual Call Center.
@@ -1241,7 +1241,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('7355bc36-8443-5e7a-a66f-00e6d6b48737', '7457e359-964c-52c7-bd1c-03deae56b860', 11, 'checkboxes', 'Which are qualities of a strong salesperson? (Select all that apply)', null, true, 2, '["Active listening", "Honesty", "Persistence", "Pressuring people"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('26d6af9e-dcc4-50c4-9616-5be1a50ea49e', '7457e359-964c-52c7-bd1c-03deae56b860', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('26d6af9e-dcc4-50c4-9616-5be1a50ea49e', '7457e359-964c-52c7-bd1c-03deae56b860', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('504ab170-e074-5db1-ac8f-4fd54adb9d5a', '7457e359-964c-52c7-bd1c-03deae56b860', 13, 'paragraph', 'Write a short script for introducing a CVN service to a new lead on a phone call.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1252,7 +1252,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Is a Buyer?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('8df06d17-8d0a-5f9e-bd9f-e506d969f11f', 'what-is-a-buyer', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Is a Buyer?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 A buyer is a person or organization that purchases goods or services. Buyers can be consumers, business purchasing agents or buyers of entire businesses. CVN''s Trading Department and Business Department work with buyers often.
@@ -1286,7 +1286,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('220363eb-ece4-54ce-a745-6c5d29f39224', '8df06d17-8d0a-5f9e-bd9f-e506d969f11f', 10, 'checkboxes', 'Which can be buyers? (Select all that apply)', null, true, 2, '["Individual consumers", "Businesses", "Government agencies", "Companies acquiring another business"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('1b3a2a89-321a-5043-99eb-d358215191be', '8df06d17-8d0a-5f9e-bd9f-e506d969f11f', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('1b3a2a89-321a-5043-99eb-d358215191be', '8df06d17-8d0a-5f9e-bd9f-e506d969f11f', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('e49bdfdc-ec59-5ad2-88c2-5d63bc352a81', '8df06d17-8d0a-5f9e-bd9f-e506d969f11f', 12, 'paragraph', 'Create a short buyer persona for a CVN client (name, role, goals, problems, where they find information).', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1297,7 +1297,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Is an Investor?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('42feeffd-f69e-53e2-a6dd-e4e3970ca250', 'what-is-an-investor', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Is an Investor?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 An investor commits money to a business or asset expecting a financial return. CVN''s Stacks of Wealth develops investor opportunities, and Residents help clients prepare for investors.
@@ -1333,7 +1333,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('a270ffda-49ad-5108-8aa8-29cd50ef4e53', '42feeffd-f69e-53e2-a6dd-e4e3970ca250', 11, 'checkboxes', 'What do investors evaluate before investing? (Select all that apply)', null, true, 2, '["The team", "Market size", "Financial projections", "Competitive advantage"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('2efda9ba-c358-5f7c-9d94-9d6bc869c2d0', '42feeffd-f69e-53e2-a6dd-e4e3970ca250', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('2efda9ba-c358-5f7c-9d94-9d6bc869c2d0', '42feeffd-f69e-53e2-a6dd-e4e3970ca250', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('a302913c-7a07-5c6a-91fa-2e816bf14861', '42feeffd-f69e-53e2-a6dd-e4e3970ca250', 13, 'paragraph', 'Explain the difference between an investor and a lender.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1344,7 +1344,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Does Raising Capital Look Like?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('f80cc717-63f5-553c-b050-4efb344a66d5', 'what-does-raising-capital-look-like', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Does Raising Capital Look Like?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Raising capital means getting money to start or grow a business. CVN helps clients prepare investment-ready business plans and pitches, so you must know the main funding options.
@@ -1380,7 +1380,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d40830bb-7544-5eed-8ae8-d33237146dbf', 'f80cc717-63f5-553c-b050-4efb344a66d5', 11, 'checkboxes', 'What do investors usually want to see? (Select all that apply)', null, true, 2, '["A clear business plan", "Financial projections", "A strong team", "A market opportunity"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b90f0716-69f5-5fc2-b1fb-d001ea47aa4a', 'f80cc717-63f5-553c-b050-4efb344a66d5', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b90f0716-69f5-5fc2-b1fb-d001ea47aa4a', 'f80cc717-63f5-553c-b050-4efb344a66d5', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d8e81028-6396-54b5-b955-b2a084ccfa9e', 'f80cc717-63f5-553c-b050-4efb344a66d5', 13, 'paragraph', 'Compare debt financing and equity financing. Which would you recommend for a new small business, and why?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1391,7 +1391,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Does Scaling a Business Look Like?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('26885a1a-1ace-57f1-a8c0-ed58542ad23e', 'what-does-scaling-a-business-look-like', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Does Scaling a Business Look Like?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Scaling means growing revenue faster than costs by building systems that can handle more customers. CVN''s Business Department builds scaling models for clients.
@@ -1424,7 +1424,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c5d2c0f1-adc6-5a75-917d-a9be15c918af', '26885a1a-1ace-57f1-a8c0-ed58542ad23e', 10, 'checkboxes', 'Which are ways to scale a business? (Select all that apply)', null, true, 2, '["Automating tasks", "Franchising or licensing", "Selling digital products", "Entering new markets"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('20e65ce9-a330-5821-957c-a559d9fda4c4', '26885a1a-1ace-57f1-a8c0-ed58542ad23e', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('20e65ce9-a330-5821-957c-a559d9fda4c4', '26885a1a-1ace-57f1-a8c0-ed58542ad23e', 11, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c3e04da0-a094-5520-9674-6e50c61bbbb8', '26885a1a-1ace-57f1-a8c0-ed58542ad23e', 12, 'paragraph', 'Pick a small business you know. Describe 3 steps it could take to scale.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1435,7 +1435,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- Franchising a Business
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('1e27e617-9418-5b55-94f3-ee8be2b1ba99', 'franchising-a-business', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'Franchising a Business', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Franchising lets a business grow by licensing its brand and system to independent owners. CVN''s Stacks of Wealth plans franchise programs, so Residents should understand how franchising works.
@@ -1469,7 +1469,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('f4eba4fd-b227-5cdf-a541-fbfb60598dfd', '1e27e617-9418-5b55-94f3-ee8be2b1ba99', 11, 'checkboxes', 'Which are well-known franchise businesses? (Select all that apply)', null, true, 2, '["McDonald''s", "Subway", "The Home Depot", "7-Eleven"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b16a0652-7724-580d-ba0e-ffd34154f7a5', '1e27e617-9418-5b55-94f3-ee8be2b1ba99', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('b16a0652-7724-580d-ba0e-ffd34154f7a5', '1e27e617-9418-5b55-94f3-ee8be2b1ba99', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('4a3c8368-d3d0-5caf-9537-f9f9dfa05aa3', '1e27e617-9418-5b55-94f3-ee8be2b1ba99', 13, 'paragraph', 'What are the pros and cons of franchising for a business owner who wants to expand?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1480,7 +1480,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- What Is a Blog?
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('94cc71e6-2eef-5065-b970-a87b289244d9', 'what-is-a-blog', 'e08f8342-dc08-55a5-a114-c5cfacb80612', 'test', 'What Is a Blog?', 'Duration of Test: 30 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Blogs help CVN and its clients share expertise, rank on search engines and build trust. Residents in branding, publishing and marketing roles write and edit blog posts.
@@ -1515,7 +1515,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('692ea30b-5c78-53f1-9563-08babe7c800f', '94cc71e6-2eef-5065-b970-a87b289244d9', 11, 'checkboxes', 'Which belong in a good blog post? (Select all that apply)', null, true, 2, '["A clear headline", "Subheadings that break up the text", "A call to action", "Original content and cited sources"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('24070eba-51aa-5167-bbdd-16a129acd23d', '94cc71e6-2eef-5065-b970-a87b289244d9', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('24070eba-51aa-5167-bbdd-16a129acd23d', '94cc71e6-2eef-5065-b970-a87b289244d9', 12, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('637e0ab6-8a30-5e13-990e-fdbde2aaa458', '94cc71e6-2eef-5065-b970-a87b289244d9', 13, 'paragraph', 'Write a blog post outline (headline, 3 subheadings, call to action) about one CVN service.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1529,7 +1529,7 @@ insert into public.onboarding_stages (id, slug, title, description, position) va
 
 -- Learning Branding
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('44ecb27a-4d7c-52b1-8f6b-0edbde188081', 'learning-branding', 'b1a0e501-986b-594c-8451-c96c2c4d9c5a', 'test', 'Learning Branding', 'Duration of Test: 45 minutes or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Branding is one of CVN''s core services. Watch both training videos in this form and read The Branding Blueprint before you answer. You will learn what a brand is, how brands are built and when a brand needs rebranding.
@@ -1569,7 +1569,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('5c976545-8ab0-58d8-bf85-15be569160a0', '44ecb27a-4d7c-52b1-8f6b-0edbde188081', 13, 'checkboxes', 'Which are part of a brand? (Select all that apply)', null, true, 2, '["Logo", "Brand voice and messaging", "Customer experience", "Color palette"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c01dcbe9-d6ee-5598-9b50-a7e512366418', '44ecb27a-4d7c-52b1-8f6b-0edbde188081', 14, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('c01dcbe9-d6ee-5598-9b50-a7e512366418', '44ecb27a-4d7c-52b1-8f6b-0edbde188081', 14, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('91c227a5-cf38-51d5-b918-f1178fb9b9ca', '44ecb27a-4d7c-52b1-8f6b-0edbde188081', 15, 'paragraph', 'In your own words, what is the difference between building a brand and rebuilding (rebranding) one?', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
@@ -1580,7 +1580,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
 
 -- The Brand Course
 insert into public.onboarding_tests (id, slug, stage_id, kind, title, description, duration_minutes, graded, pass_percent, position, google_form_id) values ('5c152b2e-0de4-5d97-8ed9-40d85c6bcaee', 'the-brand-course', 'b1a0e501-986b-594c-8451-c96c2c4d9c5a', 'test', 'The Brand Course', 'Duration of Test: 1 hour or less
-Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor or mentor.
+Pass mark: 80%. Multiple-choice answers are graded automatically; written answers are graded by your supervisor.
 
 Before You Begin
 Study for 3 to 6 days before you take this test. The Brand Course goes deeper than Learning Branding: brand types, positioning, brand strategy and how CVN packages brands for clients.
@@ -1620,7 +1620,7 @@ insert into public.onboarding_items (id, test_id, position, kind, prompt, help, 
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('d4f5c8ac-b77f-5a38-bc43-1c2d84598a81', '5c152b2e-0de4-5d97-8ed9-40d85c6bcaee', 13, 'checkboxes', 'Which belong in a brand package CVN delivers to a client? (Select all that apply)', null, true, 2, '["Logo files", "Color palette and fonts", "Brand voice and messaging", "Packaging and templates"]'::jsonb, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
-insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('bb8f0885-2efb-5501-9b94-69494544cd4b', '5c152b2e-0de4-5d97-8ed9-40d85c6bcaee', 14, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor or mentor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
+insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('bb8f0885-2efb-5501-9b94-69494544cd4b', '5c152b2e-0de4-5d97-8ed9-40d85c6bcaee', 14, 'section', 'In Your Own Words', 'Written answers are graded by your supervisor. Aim for 3–5 complete sentences each.', false, 0, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;
 insert into public.onboarding_items (id, test_id, position, kind, prompt, help, required, points, options, media, feedback) values ('9b8fe7fa-f64c-5c0c-805b-4f2d8b6c4ef4', '5c152b2e-0de4-5d97-8ed9-40d85c6bcaee', 15, 'paragraph', 'Choose a local small business. Describe its current brand and 3 things you would improve.', null, true, 5, null, null, null)
   on conflict (id) do update set kind = excluded.kind, prompt = excluded.prompt, help = excluded.help, required = excluded.required, points = excluded.points, options = excluded.options, media = excluded.media, feedback = excluded.feedback;

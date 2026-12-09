@@ -20,7 +20,7 @@ insert into public.se_chapters (num, title, skill, hero_level, tools, proof, bad
  (5, 'Power Grid', 'Databases and logins', 'Hero', 'Supabase, Stripe, Claude Code', 'A working login that saves user data', 'Grid'),
  (6, 'Shield Protocol', 'DevOps: testing, monitoring, backups, security', 'Hero', 'GitHub Actions, Vercel', 'An automated test and deploy pipeline', 'Shield'),
  (7, 'Team-Up Issue', 'Peer projects and package development', 'Elite', 'Shared repo, Google Meet transcripts', 'A feature shipped with a peer, transcript filed', 'Alliance'),
- (8, 'The Mentor Returns', 'Mentoring the next SE', 'Executive SE', 'All chapters', 'Guides a new SE through Chapter 3', 'Legacy')
+ (8, 'The Leader Returns', 'Guiding the next SE', 'Executive SE', 'All chapters', 'Guides a new SE through Chapter 3', 'Legacy')
 on conflict (num) do update set title = excluded.title, skill = excluded.skill, hero_level = excluded.hero_level,
   tools = excluded.tools, proof = excluded.proof, badge = excluded.badge;
 alter table public.se_chapters enable row level security;
