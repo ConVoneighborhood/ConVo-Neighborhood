@@ -7,44 +7,66 @@
 export const floater = {
   title: 'Floater',
   summary:
-    'Every new contractor starts as a Floater and works in every department to learn everything about the firm, while training in software engineering and in website development for WordPress and Hostinger.',
+    'Every new contractor starts as a Floater. For your first 4 months you will be undergoing software engineering training plus training in your chosen lead role, while working in every department to learn how the firm runs.',
+};
+
+// Said once on the Positions page, for every role.
+export const everyRole = {
+  title: 'Every role works for the firm and for the people we serve',
+  text:
+    'Whatever your role, you do the work for ConVo Neighborhood and for the businesses, partners, clients and prospects we work with: what they need for their websites, flyers, social media and their branding as a whole. Roles are what they are, and each one is developed by the individual professional through their own personal and business network.',
+  noCap:
+    'We develop every role within the firm, along with influencers and public figures, with no cap: you can make as much money as you want and go as far as you want to go, because we fully support you.',
 };
 
 export const openings = [
   { id: 'business-branding-consultant', title: 'Business & Branding Consultant', area: 'Business & Branding', open: false,
-    summary: 'Business development, branding, business models, positioning and client strategy.' },
-  { id: 'website-development-consultant', title: 'Website Development Consultant', area: 'Technology', open: false,
-    summary: 'Website creation, maintenance, UX, content implementation and web systems.' },
+    summary: 'Business development, branding, business models, positioning and client strategy.',
+    does: 'Builds business models, positioning and brand strategy for the firm and for the businesses, partners, clients and prospects we work with, so every brand shows up clearly on its website, flyers, social media and everywhere else.' },
   { id: 'software-engineering-consultant', title: 'Software Engineering & Technology Consultant', area: 'Technology', open: false,
-    summary: 'Software, applications, technical systems, integrations and technology strategy.' },
+    summary: 'Software, applications, website development, technical systems, integrations and technology strategy. Website development is software engineering, so it lives here.',
+    does: 'Builds and maintains websites, software, apps and integrations for the firm and for the businesses, partners, clients and prospects we work with, from the user experience and content to the systems behind them.' },
   { id: 'photography-consultant', title: 'Photography Consultant', area: 'Creative & Media', open: true,
-    summary: 'Photography, visual production, photo direction and image development.' },
+    summary: 'Photography, visual production, photo direction and image development.',
+    does: 'Develops content for the firm and for the businesses, partners, clients and prospects we work with: the photos they need for their websites, flyers, social media, their branding as a whole and everything else.' },
   { id: 'marketing-media-consultant', title: 'Marketing & Media Consultant', area: 'Creative & Media', open: true,
-    summary: 'Marketing strategy, social media, campaigns, media planning and promotion.' },
+    summary: 'Marketing strategy, social media, campaigns, media planning and promotion.',
+    does: 'Plans and runs marketing, social media, campaigns and promotion for the firm and for the businesses, partners, clients and prospects we work with.' },
   { id: 'client-partner-relations-consultant', title: 'Client & Partner Relations Consultant', area: 'Relationships', open: false,
-    summary: 'Client and partner relationships, communication, building rapport, onboarding and coordination.' },
+    summary: 'Client and partner relationships, communication, building rapport, onboarding and coordination.',
+    does: 'Builds and keeps the relationships of the firm and of the businesses, partners, clients and prospects we work with: rapport, onboarding, communication and coordination.' },
   { id: 'ethics-confidentiality-consultant', title: 'Ethics & Confidentiality Consultant', area: 'Standards', open: true,
-    summary: 'Professional standards, confidentiality, ethical practices, contract writing, research and internal compliance.' },
+    summary: 'Professional standards, confidentiality, ethical practices, contract writing, research and internal compliance.',
+    does: 'Writes contracts, researches and keeps professional standards and confidentiality for the firm and for the businesses, partners, clients and prospects we work with.' },
   { id: 'liaison-consultant', title: 'Liaison Consultant', area: 'Relationships', open: true,
-    summary: 'The communication bridge between CVN, clients, partners, contractors and outside professionals.' },
+    summary: 'The communication bridge between CVN, clients, partners, contractors and outside professionals.',
+    does: 'Keeps the conversation moving between the firm, contractors and outside professionals and the businesses, partners, clients and prospects we work with.' },
   { id: 'financial-literacy-consultant', title: 'Financial Literacy Consultant', area: 'Finance', open: false,
     summary:
-      'Financial education, budgeting, business finance, financial planning, consumer behavior, UX strategy and financial blueprinting. Certified professionals trained in software engineering and UX design who build user-friendly structures, strengthen sales strategies and create new ways for clients to engage with and buy services worldwide.' },
+      'Financial education, budgeting, business finance, financial planning, consumer behavior, UX strategy and financial blueprinting. Certified professionals trained in software engineering and UX design who build user-friendly structures, strengthen sales strategies and create new ways for clients to engage with and buy services worldwide.',
+    does: 'Teaches financial literacy, builds budgets, plans and financial blueprints, and designs user-friendly ways to buy, for the firm and for the businesses, partners, clients and prospects we work with.' },
   { id: 'multicultural-graphic-design-consultant', title: 'Multicultural Graphic Design Consultant', area: 'Creative & Media', open: true,
-    summary: 'Graphic design with awareness of different cultures, markets, languages and visual traditions.' },
+    summary: 'Graphic design with awareness of different cultures, markets, languages and visual traditions.',
+    does: 'Designs logos, flyers, social graphics and website visuals across cultures and languages for the firm and for the businesses, partners, clients and prospects we work with.' },
   { id: 'multicultural-copywriting-consultant', title: 'Multicultural Copywriting Consultant', area: 'Creative & Media', open: false,
-    summary: 'Written content adapted for different cultures, audiences, languages and markets.' },
+    summary: 'Written content adapted for different cultures, audiences, languages and markets.',
+    does: 'Writes website copy, flyers, social posts and brand messaging across cultures and languages for the firm and for the businesses, partners, clients and prospects we work with.' },
   { id: 'globalverse-virtual-events-consultant', title: 'GlobalVerse Virtual Events Consultant', area: 'Events', open: true,
-    summary: 'Virtual events, international programming, online experiences, event coordination and global participation.' },
+    summary: 'Virtual events, international programming, online experiences, event coordination and global participation.',
+    does: 'Plans and hosts virtual events and international programming for the firm and for the businesses, partners, clients and prospects we work with.' },
   { id: 'multimedia-consultant', title: 'Multimedia Consultant', area: 'Creative & Media', open: true,
-    summary: 'Video, audio, photography, digital content, production and multimedia experiences.' },
+    summary: 'Video, audio, photography, digital content, production and multimedia experiences.',
+    does: 'Produces video, audio, photo and digital content for the firm and for the businesses, partners, clients and prospects we work with: for their websites, social media and branding as a whole.' },
   { id: 'printmaster', title: 'Printmaster', area: 'Print & Publishing', open: true,
     summary:
-      'Print production, publishing coordination, print partnerships, print-ready file preparation, production quality control, physical marketing materials and building the printing department.' },
+      'Print production, publishing coordination, print partnerships, print-ready file preparation, production quality control, physical marketing materials and building the printing department.',
+    does: 'Prepares and produces flyers, cards, signs and every printed piece for the firm and for the businesses, partners, clients and prospects we work with, while building the printing department.' },
   { id: 'educational-development-consultant', title: 'Educational Development Consultant', area: 'Education', open: true,
-    summary: 'Training and education across many disciplines, professional development, workshops and instructional programs.' },
+    summary: 'Training and education across many disciplines, professional development, workshops and instructional programs.',
+    does: 'Builds training, workshops and instructional programs for the firm and its contractors, and for the businesses, partners, clients and prospects we work with.' },
   { id: 'publisher', title: 'Publisher', area: 'Print & Publishing', open: false,
-    summary: 'Publishing, editing, content production, publication management and distribution of books, documents and digital materials.' },
+    summary: 'Publishing, editing, content production, publication management and distribution of books, documents and digital materials.',
+    does: 'Edits, produces and distributes books, documents and digital materials for the firm and for the businesses, partners, clients and prospects we work with.' },
 ];
 
 // Not a position you apply for: a status every CVN professional reaches through training.
@@ -53,13 +75,15 @@ export const terminologist = {
   quote: 'Every professional eventually becomes a Technology Terminologist.',
   summary:
     'A CVN professional who has completed training in Website Development, Software Engineering and Technology. They can understand, speak, collaborate and perform in the technology environment while keeping their primary professional role.',
+  why:
+    'It is stamped on every one of us because it lets you hold the conversation in our meetings with clients, help them understand, and help run and host the workshops and events we will hold for communities around the world.',
 };
 
 // The CVN Role Ladder, from the "CVN Career Ladder" tab of the (OCD) Operations Compliance Dashboard.
 // Contractors always keep their primary career field role alongside these firm roles.
 export const ladder = [
-  { title: 'Floater / Web Developer / Software Engineer Trainee', step: '4-month structured onboarding & certification', focus: 'Strategic professional training during the 4-month structured onboarding and certification phase', trade: 'Not eligible for trading' },
-  { title: 'Website Developer / Software Engineer / Terminologist', step: 'Your position +', focus: 'Choose a role', trade: 'Not eligible for trading' },
+  { title: 'Floater / Software Engineer Trainee', step: '4-month structured onboarding & certification', focus: 'Strategic professional training during the 4-month structured onboarding and certification phase', trade: 'Not eligible for trading' },
+  { title: 'Software Engineer / Terminologist', step: 'Your position +', focus: 'Choose a role', trade: 'Not eligible for trading' },
   { title: 'Consultant', step: 'Your position +', focus: 'Understand the firm and learn to consult', trade: 'Not eligible for trading' },
   { title: 'Analyst Coordinator', step: 'Your position +', focus: 'Analyze and coordinate', trade: 'Not eligible for trading' },
   { title: 'Senior Coordinator', step: 'Your position +', focus: 'Coordinate and mentor', trade: 'Not eligible for trading' },
@@ -67,7 +91,7 @@ export const ladder = [
   { title: 'Manager of Operations', step: 'Your position +', focus: 'Manage systems and performance', trade: 'Not eligible for trading' },
   { title: 'Head of Department', step: 'Your position +', focus: 'Build the department', trade: 'Not eligible for trading' },
   { title: 'Director', step: 'Your position +', focus: 'Lead multiple functions', trade: 'Not eligible for trading' },
-  { title: 'Executive Director', step: 'Your position +', focus: 'Lead major organizational operations', trade: 'Introduced to trading' },
+  { title: 'Executive Director', step: 'Your position +', focus: 'Lead major organizational operations', trade: 'Trading begins: study phase' },
   { title: 'Jr. VP', step: 'Your position +', focus: 'Executive development', trade: 'Training to trade' },
   { title: 'Senior VP', step: 'Your position +', focus: 'Strategic leadership', trade: 'Becomes a trading understudy' },
   { title: 'Vice President', step: 'Your position +', focus: 'Organizational leadership', trade: 'Starts trading' },

@@ -1,0 +1,727 @@
+---
+// Job Seekers: a separate application for people who want CVN to develop, guide or assist them in
+// finding work. Not the same as Careers (working at CVN).
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Slogan from '../components/Slogan.astro';
+import { site } from '../site.js';
+import { levels, interview } from '../jobseekers.js';
+
+const steps = [
+  ['Apply', 'Send the application below. It takes about ten minutes.'],
+  ['Meet your Job Consultant', 'An interview about you, your work and your goals. The questions are below so you can prepare.'],
+  ['Build your master profile', 'One application-ready profile, so you never fill out the same details twice.'],
+  ['Set your rules', 'Which jobs we may apply for, which we never apply for, and whether we ask you first.'],
+  ['We research and apply', 'We search, apply within your rules, track every application and follow up.'],
+  ['Hired, and still growing', 'Once you are working, we keep helping you move up, if you want us to.'],
+];
+
+const lookingFor = ['Any job', 'A specific job', 'A career', 'Career advancement', 'Career change', 'Temporary work', 'Long-term work', 'Side work', 'Contract work', 'Internship'];
+const types = ['Full-time', 'Part-time', 'Contract', 'Temporary', 'Seasonal', 'Freelance', 'Any'];
+---
+
+<Layout
+  banner={false}
+  title="Job Seekers"
+  description="Looking for work? ConVo Neighborhood's Job Consultants search, apply and grow with you. The Free Job Finder is always free."
+>
+  <PageHeader
+    label="Job Seekers"
+    title="Let’s find your next job, together."
+    lede="For anyone who wants to be developed, guided or simply assisted in finding work, no matter where you are starting from. Your Job Consultant searches and applies on your behalf, and grows with you."
+  >
+    <div class="header-actions">
+      <a class="btn btn-primary" href="#apply">Start my application</a>
+      <a class="btn btn-cream" href="#interview">See the interview questions</a>
+    </div>
+  </PageHeader>
+
+  <section class="section which" aria-label="Which application is for you">
+    <div class="wrap which-grid">
+      <div class="which-card here">
+        <p class="tag">You are in the right place</p>
+        <h2>I want help finding a job</h2>
+        <p>Any job, a better job or a whole new career, anywhere. We search, apply and follow up for you, and help you grow once you are hired.</p>
+      </div>
+      <div class="which-card">
+        <p class="tag">Different application</p>
+        <h2>I want to work at ConVo Neighborhood</h2>
+        <p>Joining our team as a contractor is a separate application.</p>
+        <a href="/careers/positions/">See our positions →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        {steps.map(([t, d]) => <li><strong>{t}</strong><span>{d}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="levels-title">
+    <div class="wrap">
+      <h2 id="levels-title">Start free. Grow when you are ready.</h2>
+      <p class="intro">
+        The Free Job Finder is always available, whatever your job or money situation. The paid development levels
+        are 12-month agreements you can move into once you are ready, and it is always your choice.
+      </p>
+      <ul class="levels">
+        {levels.map((l, i) => (
+          <li class:list={['level', { free: i === 0 }]}>
+            <span class="fee">{l.fee}</span>
+            <h3>{l.name}</h3>
+            <p class="goal">{l.goal}</p>
+            <ul>{l.gets.map((g) => <li>{g}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+      <div class="ready">
+        <h3>Ready for a paid level?</h3>
+        <p>
+          Eligibility is not a set number of months. To start a paid level you show savings equal to
+          at least the first year’s service fee, plus steady income from a job or other established income. Your Job
+          Consultant sets your goals and timeline with you, explains the fee and the payment options (pay in full, a 20%
+          deposit plus monthly, or quarterly), and keeps you on the Free Job Finder while you work toward it.
+        </p>
+        <p class="strong">You do the work. We help you find the work, research the opportunities, guide you, and build a realistic path to your goals.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark promise" aria-labelledby="promise-title">
+    <div class="wrap">
+      <h2 id="promise-title">Our promise when we apply for you</h2>
+      <ul class="promise-grid">
+        <li><strong>Only within your rules.</strong> We apply only to jobs that meet the criteria you approve.</li>
+        <li><strong>Never as you.</strong> We do not pretend to be you. Assessments, interviews and signed forms are yours to complete.</li>
+        <li><strong>Never accept an offer for you.</strong> We tell you right away and help you review it.</li>
+        <li><strong>Only what is needed.</strong> We never ask for your Social Security number, bank details or passwords on this application.</li>
+        <li><strong>Honest.</strong> We work hard for you, but no one can guarantee a job.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="interview" aria-labelledby="interview-title">
+    <div class="wrap">
+      <h2 id="interview-title">Prepare for your interview</h2>
+      <p class="intro">These are the questions your Job Consultant will go through with you. Read them ahead of time; there are no wrong answers.</p>
+      <div class="qs">
+        {interview.map((s, i) => (
+          <details open={i === 0}>
+            <summary><span class="num">{i + 1}</span>{s.title}</summary>
+            <ol>{s.qs.map((q) => <li>{q}</li>)}</ol>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper slogan-band" aria-label="Our slogan">
+    <Slogan />
+  </section>
+
+  <section class="section on-paper" id="apply" aria-labelledby="apply-title">
+    <div class="wrap narrow">
+      <h2 id="apply-title">Job Seeker application</h2>
+      <p>Your Job Consultant uses this to start your master profile. We fill in the rest with you at your interview.</p>
+      <form id="seek-form" class="card" novalidate>
+        <fieldset>
+          <legend><span class="num">1</span>About you</legend>
+          <div class="row">
+            <div class="field"><label for="s-name">Full legal name</label><input id="s-name" name="name" autocomplete="name" required /></div>
+            <div class="field"><label for="s-pref">Preferred name (optional)</label><input id="s-pref" name="pref" autocomplete="nickname" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" autocomplete="email" required /></div>
+            <div class="field"><label for="s-phone">Phone</label><input id="s-phone" name="phone" type="tel" autocomplete="tel" required /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="s-city">City and state</label><input id="s-city" name="city" autocomplete="address-level2" /></div>
+            <div class="field">
+              <label for="s-contact">Best way to reach you</label>
+              <select id="s-contact" name="contact"><option>Phone</option><option>Text</option><option>Email</option></select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">2</span>The help you want</legend>
+          <div class="choices" role="radiogroup">
+            <label><input type="radio" name="level" value="Free Job Finder: help me find a job" checked /> Help me find a job (Free Job Finder)</label>
+            <label><input type="radio" name="level" value="Develop me professionally (Foundation)" /> Develop me professionally (Foundation)</label>
+            <label><input type="radio" name="level" value="Help me launch my career, brand or business (Launch)" /> Help me launch my career, brand or business (Launch)</label>
+            <label><input type="radio" name="level" value="Help me keep growing (Career Growth)" /> Help me keep growing (Career Growth)</label>
+            <label><input type="radio" name="level" value="Not sure yet" /> I am not sure yet</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">3</span>The job you want</legend>
+          <div class="field"><label for="s-titles">Job titles you want</label><input id="s-titles" name="titles" required /></div>
+          <div class="row">
+            <div class="field"><label for="s-not">Jobs you do <em>not</em> want (optional)</label><input id="s-not" name="not" /></div>
+            <div class="field"><label for="s-ind">Industries you like (optional)</label><input id="s-ind" name="ind" /></div>
+          </div>
+          <p class="group-label">I am looking for</p>
+          <div class="checks">{lookingFor.map((v) => <label><input type="checkbox" name="looking" value={v} /> {v}</label>)}</div>
+          <p class="group-label">I will accept</p>
+          <div class="checks">{types.map((v) => <label><input type="checkbox" name="types" value={v} /> {v}</label>)}</div>
+          <div class="row">
+            <div class="field">
+              <label for="s-where">Where</label>
+              <select id="s-where" name="where"><option>Any</option><option>Fully remote</option><option>Hybrid</option><option>On-site</option></select>
+            </div>
+            <div class="field">
+              <label for="s-move">Willing to relocate?</label>
+              <select id="s-move" name="move"><option>No</option><option>Yes</option><option>Maybe</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="s-pay">Lowest pay you will accept</label><input id="s-pay" name="pay" placeholder="e.g. $18/hour or $45,000/year" /></div>
+            <div class="field"><label for="s-start">Earliest start date</label><input id="s-start" name="start" type="date" /></div>
+          </div>
+          <div class="field"><label for="s-sched">When you can work</label><input id="s-sched" name="sched" placeholder="Days, hours, weekends, shifts you cannot work" /></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">4</span>Your background</legend>
+          <div class="row">
+            <div class="field"><label for="s-edu">Highest education</label><input id="s-edu" name="edu" placeholder="High school, GED, college, trade school…" /></div>
+            <div class="field"><label for="s-lang">Languages</label><input id="s-lang" name="lang" /></div>
+          </div>
+          <div class="field"><label for="s-skills">Skills, software and certifications</label><textarea id="s-skills" name="skills" rows="3"></textarea></div>
+          <div class="field"><label for="s-jobs">Your last few jobs (company, title, dates)</label><textarea id="s-jobs" name="jobs" rows="3"></textarea></div>
+          <div class="row">
+            <div class="field">
+              <label for="s-resume">Do you have a current résumé?</label>
+              <select id="s-resume" name="resume"><option>Yes</option><option>It needs updating</option><option>No, please help me build one</option></select>
+            </div>
+            <div class="field"><label for="s-link">Résumé or LinkedIn link (optional)</label><input id="s-link" name="link" type="url" inputmode="url" /></div>
+          </div>
+          <div class="field"><label for="s-hard">What has been hardest about your job search?</label><textarea id="s-hard" name="hard" rows="2"></textarea></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">5</span>How we apply for you</legend>
+          <div class="choices" role="radiogroup">
+            <label><input type="radio" name="rule" value="Approval required: send me each job first" checked /> <span><strong>Ask me first.</strong> Send me each job before you apply.</span></label>
+            <label><input type="radio" name="rule" value="Hybrid: apply when it clearly fits, ask me on exceptions" /> <span><strong>Hybrid.</strong> Apply when a job clearly fits my rules; ask me about anything else.</span></label>
+            <label><input type="radio" name="rule" value="Full authorization: apply to every job that fits my rules" /> <span><strong>Full go-ahead.</strong> Apply to every job that fits my rules.</span></label>
+          </div>
+          <div class="field"><label for="s-never">Never apply if… (optional)</label><input id="s-never" name="never" placeholder="e.g. overnight shifts, more than 30 minutes away" /></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">6</span>Confirm</legend>
+          <div class="checks single">
+            <label><input type="checkbox" name="ok1" required /> I authorize CVN to search for jobs, research employers and submit applications for me within the rules above.</label>
+            <label><input type="checkbox" name="ok2" required /> The information I give is accurate, and I will tell CVN when it changes.</label>
+            <label><input type="checkbox" name="ok3" required /> I understand that CVN does not guarantee employment, and that some steps only I can complete.</label>
+          </div>
+          <div class="field"><label for="s-more">Anything else we should know? (optional)</label><textarea id="s-more" name="more" rows="3"></textarea></div>
+        </fieldset>
+
+        <button class="btn btn-primary" type="submit">Send my application</button>
+        <p class="notice" id="seek-status" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</Layout>
+
+<script define:vars={{ email: site.email }}>
+  const form = document.getElementById('seek-form');
+  const status = document.getElementById('seek-status');
+  const val = (n) => (form.elements[n].value || '').trim();
+  const all = (n) => [...form.querySelectorAll(`[name="${n}"]:checked`)].map((i) => i.value).join(', ');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const required = ['name', 'email', 'phone', 'titles', 'ok1', 'ok2', 'ok3'];
+    required.forEach((n) => {
+      const el = form.elements[n];
+      const ok = el.type === 'checkbox' ? el.checked : n === 'email' ? /^\S+@\S+\.\S+$/.test(el.value.trim()) : el.value.trim();
+      el.toggleAttribute('aria-invalid', !ok);
+    });
+    const bad = form.querySelector('[aria-invalid]');
+    if (bad) {
+      status.textContent = 'Please add your name, a valid email, your phone, the job titles you want, and tick the three boxes in step 6.';
+      status.hidden = false;
+      bad.focus();
+      return;
+    }
+    const lines = [
+      `Name: ${val('name')}${val('pref') ? ` (goes by ${val('pref')})` : ''}`,
+      `Email: ${val('email')}`,
+      `Phone: ${val('phone')}  Best contact: ${val('contact')}`,
+      `City: ${val('city') || '-'}`,
+      `Help wanted: ${all('level')}`,
+      `Job titles: ${val('titles')}`,
+      `Not interested in: ${val('not') || '-'}`,
+      `Industries: ${val('ind') || '-'}`,
+      `Looking for: ${all('looking') || '-'}`,
+      `Will accept: ${all('types') || '-'}`,
+      `Where: ${val('where')}  Relocate: ${val('move')}`,
+      `Lowest pay: ${val('pay') || '-'}  Start: ${val('start') || '-'}`,
+      `Schedule: ${val('sched') || '-'}`,
+      `Education: ${val('edu') || '-'}  Languages: ${val('lang') || '-'}`,
+      `Skills: ${val('skills') || '-'}`,
+      `Recent jobs: ${val('jobs') || '-'}`,
+      `Résumé: ${val('resume')}  Link: ${val('link') || '-'}`,
+      `Hardest part: ${val('hard') || '-'}`,
+      `Apply rule: ${all('rule')}`,
+      `Never apply if: ${val('never') || '-'}`,
+      'Authorization and certification: all three confirmed',
+      `More: ${val('more') || '-'}`,
+    ];
+    status.textContent = 'Your email app is opening with your application ready to send. Your Job Consultant will contact you to set up your interview.';
+    status.hidden = false;
+    location.href = `mailto:${email}?subject=${encodeURIComponent(`Job Seeker application: ${val('name')}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  });
+</script>
+
+<style>
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  h2 {
+    margin-top: 0;
+  }
+
+  .intro {
+    color: var(--ink-soft);
+  }
+
+  .which {
+    padding-block: clamp(24px, 4vw, 40px);
+  }
+
+  .which-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+  }
+
+  .which-card {
+    padding: clamp(18px, 3vw, 26px);
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: 18px;
+    box-shadow: var(--pop);
+  }
+
+  .which-card.here {
+    border: 3px solid var(--header-orange);
+  }
+
+  .which-card h2 {
+    margin: 0 0 6px;
+    font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+  }
+
+  .which-card p {
+    margin: 0 0 8px;
+  }
+
+  .which-card a {
+    font-weight: 700;
+    color: var(--sunset-deep);
+  }
+
+  .tag {
+    display: inline-block;
+    margin-bottom: 8px !important;
+    padding: 2px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brown);
+    background: var(--paper);
+    border-radius: 999px;
+  }
+
+  .here .tag {
+    color: #fff;
+    background: var(--header-orange);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    counter-reset: s;
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 18px 18px 18px 62px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--pop);
+    counter-increment: s;
+  }
+
+  .steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: #fff;
+    background: var(--header-orange);
+    border-radius: 50%;
+  }
+
+  .steps strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+
+  .steps span {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+  }
+
+  .level {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-top: 5px solid var(--brown-soft, #8a5a3c);
+    border-radius: 18px;
+    box-shadow: var(--pop);
+  }
+
+  .level.free {
+    border-top-color: var(--header-orange);
+  }
+
+  .fee {
+    justify-self: start;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--espresso);
+    background: var(--light-gold);
+    border-radius: 999px;
+  }
+
+  .free .fee {
+    color: #fff;
+    background: var(--header-orange);
+  }
+
+  .level h3 {
+    margin: 0;
+  }
+
+  .goal {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .level ul {
+    margin: 0;
+    padding-left: 1.1em;
+    font-size: 0.9rem;
+  }
+
+  .ready {
+    margin-top: 22px;
+    padding: clamp(18px, 3vw, 26px);
+    background: var(--paper);
+    border-left: 6px solid var(--light-gold);
+    border-radius: 18px;
+  }
+
+  .ready h3 {
+    margin: 0 0 6px;
+  }
+
+  .ready p {
+    max-width: 62rem;
+  }
+
+  .strong {
+    margin-bottom: 0;
+    font-weight: 700;
+  }
+
+  .promise h2 {
+    color: #fff;
+  }
+
+  .promise-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+  }
+
+  .promise-grid li {
+    padding: 18px;
+    color: #f6ece4;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+  }
+
+  .promise-grid strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--light-gold);
+    font-family: var(--font-display);
+  }
+
+  .qs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+    margin-top: 18px;
+  }
+
+  .qs details {
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: 14px;
+    box-shadow: var(--pop);
+  }
+
+  .qs summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .qs ol {
+    margin: 0;
+    padding: 0 18px 16px 42px;
+    font-size: 0.93rem;
+  }
+
+  .qs li + li {
+    margin-top: 4px;
+  }
+
+  .num {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--header-orange);
+    border-radius: 50%;
+  }
+
+  .slogan-band {
+    padding-block: clamp(20px, 4vw, 40px) 0;
+  }
+
+  .narrow {
+    max-width: 780px;
+  }
+
+  .card {
+    margin-top: 20px;
+    padding: clamp(18px, 4vw, 34px);
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: var(--radius-card);
+    box-shadow: var(--pop);
+  }
+
+  fieldset {
+    margin: 0 0 22px;
+    padding: 0 0 6px;
+    border: 0;
+    border-bottom: 1px solid #f0e2d6;
+  }
+
+  legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .field label,
+  .group-label {
+    font-weight: 700;
+  }
+
+  .group-label {
+    margin: 0 0 8px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--espresso);
+    background: #fff;
+    border: 2px solid #e6d3c4;
+    border-radius: 12px;
+  }
+
+  .field :is(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--header-orange);
+  }
+
+  [aria-invalid] {
+    border-color: #c0392b !important;
+    outline: 2px solid #c0392b;
+  }
+
+  .choices,
+  .checks {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .checks {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  .checks.single {
+    grid-template-columns: 1fr;
+  }
+
+  .choices label,
+  .checks label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .choices input,
+  .checks input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--header-orange);
+  }
+
+  .card .btn {
+    border-color: var(--header-orange);
+  }
+
+  .notice {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    background: var(--paper);
+    border-radius: 12px;
+    max-width: none;
+  }
+
+  @media (max-width: 900px) {
+    .levels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .which-grid,
+    .qs,
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .levels {
+      grid-template-columns: 1fr;
+    }
+
+    .steps {
+      gap: 10px;
+    }
+
+    .steps li {
+      padding: 48px 10px 12px;
+    }
+
+    .steps li::before {
+      left: 10px;
+      top: 10px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .steps span {
+      font-size: 0.8rem;
+    }
+
+    .checks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

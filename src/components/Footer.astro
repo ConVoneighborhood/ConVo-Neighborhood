@@ -2,14 +2,14 @@
 import { site, nav, logo } from '../site.js';
 const year = new Date().getFullYear();
 // Careers lives only here in the footer: it is not in the menu.
-const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', label: 'Careers' }];
+const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', label: 'Careers' }, { href: '/job-seekers/', label: 'Job Seekers' }];
 ---
 
 <footer class="site-footer on-dark">
   <div class="wrap top">
     <a class="brand" href="/">
       <img src={logo.src} alt={logo.alt} width="256" height="256" class="coin" loading="lazy" />
-      <span class="motto">We just wanna start the conversation… the rest is history.</span>
+      <span class="motto">“{site.slogan}”</span>
     </a>
     <ul class="contact" aria-label="Talk to us">
       <li><a href={site.phoneHref}>{site.phoneDisplay}</a></li>

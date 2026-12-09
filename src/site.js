@@ -6,6 +6,8 @@ export const site = {
   phoneDisplay: '+1 (669) 386-7921',
   phoneHref: 'tel:+16693867921',
   city: 'Austin, Texas',
+  // Our slogan. Shown as a branded quote (src/components/Slogan.astro) and in the footer.
+  slogan: 'We just want to start the conversation… the rest is history!',
   services: ['Branding', 'Consulting', 'Business Development'],
   // A Box of Businesses (ABOB), our public brand. Listed in the business plan; confirm before launch.
   abobUrl: 'https://aboxofbusinesses.com',

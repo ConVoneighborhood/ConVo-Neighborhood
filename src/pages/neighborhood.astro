@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader.astro';
 import CallToAction from '../components/CallToAction.astro';
 import Lottie from '../components/Lottie.astro';
 import { terms } from '../content.js';
+import { site } from '../site.js';
 ---
 
 <Layout banner={false}
@@ -13,7 +14,7 @@ import { terms } from '../content.js';
   <PageHeader
     label="The Neighborhood"
     title="ConVo is a conversation."
-    lede="We just wanna start the conversation… the rest is history."
+    lede={`“${site.slogan}”`}
   />
 
   <section class="section" aria-labelledby="mission-title">

@@ -4,7 +4,8 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { site } from '../../site.js';
-import { openings, floater, terminologist } from '../../careers.js';
+import Slogan from '../../components/Slogan.astro';
+import { openings, floater, terminologist, everyRole } from '../../careers.js';
 
 // Positions the "CVN Primary Position List" marks OPEN POSITION come first.
 const open = openings.filter((o) => o.open);
@@ -49,6 +50,14 @@ const groups = [
         <p class="start-note">Whatever position you apply for, you begin as a Floater and keep your primary position as you climb the <a href="/careers/#ladder-title">CVN ladder</a>.</p>
       </div>
 
+      <div class="every">
+        <h2>{everyRole.title}</h2>
+        <p>{everyRole.text}</p>
+        <p class="nocap"><strong>No cap.</strong> {everyRole.noCap}</p>
+      </div>
+
+      <p class="seeker-note">Looking for help finding a job somewhere else, rather than a role at CVN? Use our <a href="/job-seekers/">Job Seeker application</a> instead.</p>
+
       <nav class="jump" aria-label="Jump to a position">
         {groups.map((g) => (
           <div class="jump-group">
@@ -71,6 +80,10 @@ const groups = [
                 </div>
                 <h3>{o.title}</h3>
                 <p class="job-summary">{o.summary}</p>
+                <details class="does">
+                  <summary>What you’ll do</summary>
+                  <p>{o.does}</p>
+                </details>
                 <a class="btn btn-primary" href="#apply" data-apply={o.id}>Apply<span class="visually-hidden"> for {o.title}</span></a>
               </li>
             ))}
@@ -83,8 +96,13 @@ const groups = [
         <h2>{terminologist.title}</h2>
         <p class="quote">“{terminologist.quote}”</p>
         <p>{terminologist.summary}</p>
+        <p>{terminologist.why}</p>
       </aside>
     </div>
+  </section>
+
+  <section class="section slogan-band" aria-label="Our slogan">
+    <Slogan />
   </section>
 
   <section class="section" id="apply" aria-labelledby="apply-title">
@@ -357,7 +375,7 @@ const groups = [
 
   .job {
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
     gap: 10px;
     padding: 22px;
     background: #fff;
@@ -411,6 +429,55 @@ const groups = [
   .job .btn {
     justify-self: start;
     border-color: var(--header-orange);
+  }
+
+  .every {
+    margin: 0 0 18px;
+    padding: clamp(18px, 3vw, 28px);
+    color: #fff;
+    background: var(--espresso);
+    border-radius: 18px;
+    box-shadow: var(--pop);
+  }
+
+  .every h2 {
+    margin: 0 0 8px;
+    color: #fff;
+  }
+
+  .every p {
+    max-width: 62rem;
+  }
+
+  .nocap {
+    margin-bottom: 0;
+    padding: 12px 16px;
+    color: var(--espresso);
+    background: var(--light-gold);
+    border-radius: 12px;
+  }
+
+  .seeker-note {
+    margin: 0 0 18px;
+    max-width: none;
+    color: var(--ink-soft);
+  }
+
+  .does summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--sunset-deep);
+  }
+
+  .does p {
+    margin: 6px 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .slogan-band {
+    padding-block: clamp(20px, 4vw, 40px) 0;
   }
 
   /* Apply */
@@ -514,6 +581,14 @@ const groups = [
 
     .job-summary {
       font-size: 0.76rem;
+    }
+
+    .does summary {
+      font-size: 0.74rem;
+    }
+
+    .does p {
+      font-size: 0.74rem;
     }
 
     .tag {
