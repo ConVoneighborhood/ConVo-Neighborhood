@@ -261,7 +261,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
             <button className="ctl leave" onClick={() => leave(false)}><span className="ctl-ico">📞</span><span>Leave</span></button>
             {isHost && <button className="ctl leave" onClick={endForAll}><span className="ctl-ico">⛔</span><span>End for everyone</span></button>}
           </div>
-          {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">Screen sharing works from a computer browser (Chrome, Edge, Safari), not phones.</p>}
+          {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">📱 Phones can’t share their screen from a web page (Apple and Google don’t allow it). To show something from your phone, send a photo, link or file in the chat, or join from a computer to share your screen.</p>}
         </>
       )}
     </div>
