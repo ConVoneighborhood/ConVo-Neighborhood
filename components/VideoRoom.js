@@ -6,18 +6,21 @@ import { createClient } from '@/lib/supabase/client';
 // In-house video: browser-to-browser (WebRTC) with Supabase Realtime as the private signaling channel.
 // Mesh: every participant connects to every other one, which suits small meetings (about 6 people).
 
-function Tile({ stream, name, muted, mirror, off, state, version }) {
+function Tile({ stream, name, muted, mirror, off, state, version, screen, big }) {
   const ref = useRef(null);
+  const box = useRef(null);
+  const full = () => { const el = box.current; if (!el) return; if (document.fullscreenElement) document.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
   useEffect(() => {
     const v = ref.current;
     if (v && stream) { if (v.srcObject !== stream) v.srcObject = stream; v.play?.().catch(() => {}); }
   }, [stream, version]);
   const label = state === 'failed' ? '⚠ Can’t connect: see note above' : state && state !== 'connected' ? 'Connecting…' : '';
   return (
-    <div className="tile">
-      {stream && !off ? <video ref={ref} autoPlay playsInline muted={muted} style={mirror ? { transform: 'scaleX(-1)' } : undefined} /> : <div className="tile-off">{(name || '?').slice(0, 1).toUpperCase()}</div>}
+    <div ref={box} className={`tile ${screen ? 'screen' : ''} ${big ? 'big' : ''}`} onDoubleClick={full}>
+      {stream && !off ? <video ref={ref} autoPlay playsInline muted={muted} style={{ transform: mirror ? 'scaleX(-1)' : undefined, objectFit: screen ? 'contain' : 'cover' }} /> : <div className="tile-off">{(name || '?').slice(0, 1).toUpperCase()}</div>}
       {label && <span className="tile-state">{label}</span>}
-      <span className="tile-name">{name}</span>
+      <span className="tile-name">{name}{screen ? ' · 🖥 sharing screen' : ''}</span>
+      {stream && !off && <button className="tile-full" onClick={full} aria-label={`Full screen: ${name}`} title="Full screen">⛶</button>}
     </div>
   );
 }
@@ -31,6 +34,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const [remotes, setRemotes] = useState({}); // peerId -> { stream, v }
   const [states, setStates] = useState({}); // peerId -> connection state
   const [roster, setRoster] = useState({}); // peerId -> name
+  const [sharers, setSharers] = useState({}); // peerId -> true when sharing a screen
   const [mic, setMic] = useState(true);
   const [cam, setCam] = useState(true);
   const [sharing, setSharing] = useState(false);
@@ -131,9 +135,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       .on('presence', { event: 'sync' }, () => {
         const state = ch.presenceState();
         const peers = Object.keys(state).filter((k) => k !== myPeer);
-        const names = {};
-        peers.forEach((k) => { names[k] = state[k]?.[0]?.name || 'Guest'; });
-        namesRef.current = names; setRoster(names);
+        const names = {}, sh = {};
+        peers.forEach((k) => { const meta = state[k]?.[state[k].length - 1] || {}; names[k] = meta.name || 'Guest'; if (meta.sharing) sh[k] = true; });
+        namesRef.current = names; setRoster(names); setSharers(sh);
         peers.forEach((p) => getPeer(p));
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
@@ -157,23 +161,32 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
 
   function toggleMic() { const t = localRef.current?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; setMic(t.enabled); } }
   function toggleCam() { const t = localRef.current?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; setCam(t.enabled); } }
+  const announce = (on) => chRef.current?.track({ name: me.name, userId: me.id, sharing: on });
+  const shareRef = useRef(null);
   async function toggleShare() {
-    if (sharing) {
+    if (screenRef.current) {
       screenRef.current?.getTracks().forEach((t) => t.stop()); screenRef.current = null; setSharing(false);
       const cam = localRef.current?.getVideoTracks()[0] || null;
       pcs.current.forEach((e) => { e.videoSender?.replaceTrack(cam); });
       setLocal(localRef.current);
+      announce(false);
       return;
     }
     try {
       const scr = await navigator.mediaDevices.getDisplayMedia({ video: true });
       screenRef.current = scr; setSharing(true);
       const st = scr.getVideoTracks()[0];
-      st.onended = () => { if (screenRef.current) toggleShare(); };
-      pcs.current.forEach((e) => { e.videoSender?.replaceTrack(st); });
+      try { st.contentHint = 'detail'; } catch {}
+      st.onended = () => { if (screenRef.current) shareRef.current?.(); };
+      pcs.current.forEach((e) => {
+        e.videoSender?.replaceTrack(st);
+        try { const p = e.videoSender.getParameters(); if (p.encodings?.[0]) { p.encodings[0].maxBitrate = 2_500_000; e.videoSender.setParameters(p); } } catch {}
+      });
       setLocal(scr);
+      announce(true);
     } catch { /* cancelled */ }
   }
+  shareRef.current = toggleShare;
   async function endForAll() {
     if (!window.confirm('End the meeting for everyone?')) return;
     chRef.current?.send({ type: 'broadcast', event: 'end', payload: {} });
@@ -200,10 +213,21 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
         </div>
       ) : (
         <>
-          <div className={`grid-video n${Math.min(tiles.length + 1, 6)}`}>
-            <Tile stream={local} name={`${me.name} (you)${sharing ? ' · sharing screen' : ''}`} muted mirror={!sharing} off={!cam && !sharing} />
-            {tiles.map((p) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} />)}
-          </div>
+          {(() => {
+            const spot = tiles.find((p) => sharers[p]);
+            const mine = <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} />;
+            const tile = (p, big) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} screen={!!sharers[p]} big={big} />;
+            if (spot) {
+              return (
+                <>
+                  <div className="spotlight">{tile(spot, true)}</div>
+                  <div className="filmstrip">{mine}{tiles.filter((p) => p !== spot).map((p) => tile(p))}</div>
+                </>
+              );
+            }
+            return <div className={`grid-video n${Math.min(tiles.length + 1, 6)}`}>{mine}{tiles.map((p) => tile(p))}</div>;
+          })()}
+          {sharing && <p className="muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>🖥 You are sharing your screen. Everyone sees it large. Tip: share one window or tab for the sharpest view.</p>}
           {!tiles.length && <p className="muted" style={{ textAlign: 'center' }}>Waiting for others to join… Share this page’s link with invited members.</p>}
           <div className="room-controls">
             <button className={`btn ${mic ? 'ghost' : 'red'}`} onClick={toggleMic} disabled={!local?.getAudioTracks?.().length}>{mic ? '🎙 Mute' : '🔇 Unmute'}</button>
