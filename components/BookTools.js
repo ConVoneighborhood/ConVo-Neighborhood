@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { BOOK_STATUS, BOOK_PRIORITY, BRANDS, brandFromTitle } from '@/lib/books';
+import { BOOK_STATUS, BOOK_PRIORITY, BRANDS, CATEGORIES, brandFromTitle } from '@/lib/books';
 
 function useAct() {
   const supabase = useMemo(() => createClient(), []);
@@ -25,7 +25,7 @@ export function BookForm({ book, writers, clients, manage, onDone }) {
   const { act, busy, msg } = useAct();
   const router = useRouter();
   const [f, setF] = useState({
-    title: book?.title || '', brand: book?.brand || '', status: book?.status || 'not_started', priority: book?.priority || 'immediate',
+    title: book?.title || '', brand: book?.brand || '', category: book?.category || '', status: book?.status || 'not_started', priority: book?.priority || 'immediate',
     start_date: book?.start_date || '', deadline: book?.deadline || '', ghostwriter_id: book?.ghostwriter_id || '', ghostwriter_name: book?.ghostwriter_name || '',
     client_id: book?.client_id || '', author: book?.author || 'ConVo Neighborhood', overview: book?.overview || '', notes: book?.notes || '',
     doc_url: book?.doc_url || '', cover_url: book?.cover_url || '', published_url: book?.published_url || '', partnership_links: book?.partnership_links || '',
@@ -38,6 +38,7 @@ export function BookForm({ book, writers, clients, manage, onDone }) {
     <div className="card" style={{ borderColor: '#f6c27a' }}>
       {manage && <><label>Title *</label><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value, brand: f.brand || brandFromTitle(e.target.value) || '' })} /></>}
       <div className="fields">
+        {manage && <div><label>Category (shelf)</label><input list="cats" value={f.category} onChange={set('category')} placeholder="e.g. Self-Help & Personal Development" /><datalist id="cats">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist></div>}
         {manage && <div><label>Brand / series</label><input list="brands" value={f.brand} onChange={set('brand')} /><datalist id="brands">{BRANDS.map((b) => <option key={b} value={b} />)}</datalist></div>}
         <div><label>Status</label><select value={f.status} onChange={set('status')}>{statuses.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
         {manage && <div><label>Priority</label><select value={f.priority} onChange={set('priority')}>{Object.entries(BOOK_PRIORITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>}
@@ -79,7 +80,7 @@ export function BookForm({ book, writers, clients, manage, onDone }) {
           setWarn('');
           const row = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' ? (v.trim() || null) : v]));
           row.price = f.price === '' ? null : Number(f.price);
-          if (!manage) for (const k of ['title', 'brand', 'priority', 'start_date', 'deadline', 'ghostwriter_id', 'ghostwriter_name', 'client_id', 'author', 'overview', 'published_url', 'price', 'owned_reference', 'partnership_links']) delete row[k];
+          if (!manage) for (const k of ['title', 'brand', 'category', 'priority', 'start_date', 'deadline', 'ghostwriter_id', 'ghostwriter_name', 'client_id', 'author', 'overview', 'published_url', 'price', 'owned_reference', 'partnership_links']) delete row[k];
           const res = book
             ? await act((s) => s.from('books').update(row).eq('id', book.id), 'Saved.')
             : await act((s) => s.from('books').insert(row).select('id').single(), 'Book added.');

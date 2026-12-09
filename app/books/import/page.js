@@ -16,7 +16,7 @@ export default async function ImportBooks() {
   const v = set?.value || {};
   return (
     <>
-      <p><a href="/books">← Books</a></p>
+      <p><a href="/books">← Library</a></p>
       <section className="hero" style={{ background: 'linear-gradient(135deg, #7a4fc2, #2a1a0c)' }}>
         <p className="pill">Ghostwriting & Books</p>
         <h1>⇣ Import from OCD</h1>

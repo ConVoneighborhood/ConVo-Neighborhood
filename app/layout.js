@@ -53,7 +53,7 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && (profile.account_type === 'kinfolk' || isDesk(profile) || isStaff(profile)) && <a href="/kinfolk">Alliance Hall</a>}
                 {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
                 {profile.status === 'approved' && <a href="/business">Business</a>}
-                {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Books</a>}
+                {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}

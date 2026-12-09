@@ -16,7 +16,7 @@ const SECTIONS = [
   ['/kinfolk', '🤝', 'Alliance Hall', 'Partners, referrals, meetings'],
   ['/onboarding', '📚', 'Onboarding', 'All 36 tests, every stage open'],
   ['/reviews', '✍️', 'Review tools', 'Grading, sign-offs, supervisor forms'],
-  ['/books', '📚', 'Books', 'Ghostwriting department, compliance checklist, OCD import'],
+  ['/books', '📚', 'Library', 'Every book by shelf, ghostwriting, compliance checklist, OCD import'],
   ['/station', '🖥', 'Board Station', 'The team’s digital work station'],
   ['/messages', '💬', 'Messages', 'Chat, groups and video calls'],
   ['/meetings', '🗓', 'Meetings', 'Scheduled video meetings'],

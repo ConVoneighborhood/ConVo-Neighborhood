@@ -319,3 +319,6 @@ html, body { overflow-x: clip; }
 .present-bar .btn.ghost { color: #fbf3e1; border-color: #fbf3e1; }
 .chat-img { display: block; max-width: min(260px, 100%); max-height: 260px; border-radius: 10px; margin-top: 2px; }
 .file-chip { display: inline-block; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.7); text-decoration: none; }
+.shelves { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+.shelves a { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; text-decoration: none; color: inherit; font-size: .9rem; }
+.shelves a.on { background: #7a4fc2; border-color: #7a4fc2; color: #fff; }

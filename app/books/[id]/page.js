@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
-import { BOOK_STATUS, BOOK_PRIORITY, bookPill } from '@/lib/books';
+import { BOOK_STATUS, BOOK_PRIORITY, bookPill, CATEGORY_ICON } from '@/lib/books';
 import { EditBook, BookCheck, DeleteBook } from '@/components/BookTools';
 import Linkify from '@/components/Linkify';
 
@@ -32,9 +32,9 @@ export default async function Book({ params }) {
 
   return (
     <>
-      <p><a href="/books">← Books</a></p>
+      <p><a href="/books">← Library</a></p>
       <section className="hero" style={{ background: 'linear-gradient(135deg, #7a4fc2, #2a1a0c)' }}>
-        <p className="pill">{b.brand || 'Book'} · {BOOK_PRIORITY[b.priority]}</p>
+        <p className="pill">{CATEGORY_ICON[b.category || 'Needs a category'] || '📘'} {b.category || 'Needs a category'}{b.brand ? ` · ${b.brand}` : ''} · {BOOK_PRIORITY[b.priority]}</p>
         <h1 style={{ fontSize: 'clamp(1.4rem, 4vw, 2.2rem)' }}>{b.title}</h1>
         <p style={{ margin: 0, opacity: .92 }}>
           <span className={`pill ${bookPill(b.status)}`}>{BOOK_STATUS[b.status]}</span> · by {b.author || 'ConVo Neighborhood'} · ghostwriter: {b.ghostwriter_id ? names[b.ghostwriter_id] || 'assigned' : b.ghostwriter_name || 'not assigned'}

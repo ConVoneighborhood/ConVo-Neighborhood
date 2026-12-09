@@ -27,7 +27,7 @@ export default async function Station() {
     ['/messages', 'Messages', 'Chat, groups and video calls'],
     ['/meetings', 'Meetings', 'Scheduled video meetings'],
     ['/reviews', 'Review tools', 'Grading and sign-offs'],
-    ['/books', 'Books', 'Ghostwriting department'],
+    ['/books', 'Library', 'Every CVN book, by shelf'],
     ...(isDesk(profile) ? [['/admin', 'Command Deck', 'Members and approvals']] : []),
     ...(isMaster(profile) ? [['/configure/boards', 'Set up boards', 'Add or change the boards']] : []),
   ];
