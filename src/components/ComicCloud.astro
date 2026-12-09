@@ -1,0 +1,97 @@
+---
+// A comic-book thought cloud ("quote cloud") with a white outer lining and ink outline.
+// Used for "Coming soon!" and other little comic callouts across the site.
+// tail: which side the trail of little bubbles drops from ('left' | 'right' | 'none').
+const { text, tail = 'left', class: className = '' } = Astro.props;
+const cloud =
+  'M30,80 a20,20 0 0 1 -8,-36 a22,22 0 0 1 30,-26 a26,26 0 0 1 46,-8 a26,26 0 0 1 46,4 a22,22 0 0 1 34,22 a20,20 0 0 1 -6,40 a22,22 0 0 1 -34,10 a26,26 0 0 1 -44,2 a34,34 0 0 1 -64,-8 z';
+---
+
+<span class:list={['comic-cloud', `tail-${tail}`, className]}>
+  <svg class="cloud-shape" viewBox="-12 -16 224 128" preserveAspectRatio="none" aria-hidden="true">
+    <path class="lining" d={cloud} />
+    <path class="body" d={cloud} />
+  </svg>
+  <span class="cloud-text">{text}</span>
+  {tail !== 'none' && (
+    <>
+      <span class="puff puff-1" aria-hidden="true" />
+      <span class="puff puff-2" aria-hidden="true" />
+    </>
+  )}
+</span>
+
+<style>
+  .comic-cloud {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    padding: 0.9em 1.5em 1em;
+    line-height: 1;
+    white-space: nowrap;
+    filter: drop-shadow(4px 5px 0 var(--comic-ink));
+  }
+
+  .cloud-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .cloud-shape path {
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+
+  /* The white lining around the outside of the cloud */
+  .lining {
+    fill: #fff;
+    stroke: #fff;
+    stroke-width: 9;
+  }
+
+  .body {
+    fill: var(--cloud-fill, var(--header-orange));
+    stroke: var(--comic-ink);
+    stroke-width: 2.5;
+  }
+
+  .cloud-text {
+    position: relative;
+    font-family: var(--font-comic);
+    font-size: var(--cloud-size, 1.15em);
+    letter-spacing: 0.06em;
+    color: #fff;
+    -webkit-text-stroke: 0.04em var(--comic-ink);
+    paint-order: stroke fill;
+    text-shadow: 2px 2px 0 var(--comic-ink);
+  }
+
+  /* The trail of little thought bubbles under the cloud */
+  .puff {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--cloud-fill, var(--header-orange));
+    border: 2px solid var(--comic-ink);
+    box-shadow: 0 0 0 3px #fff;
+  }
+
+  .puff-1 {
+    width: 0.7em;
+    height: 0.7em;
+    bottom: -0.55em;
+  }
+
+  .puff-2 {
+    width: 0.42em;
+    height: 0.42em;
+    bottom: -1.15em;
+  }
+
+  .tail-left .puff-1 { left: 24%; }
+  .tail-left .puff-2 { left: 18%; }
+  .tail-right .puff-1 { right: 24%; }
+  .tail-right .puff-2 { right: 18%; }
+</style>

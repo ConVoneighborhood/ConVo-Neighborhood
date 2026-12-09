@@ -24,6 +24,8 @@
   --font-label: 'Open Sans', 'Segoe UI', Arial, sans-serif;
   --font-body: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Merriweather', Georgia, serif;
+  --font-comic: 'Bangers', 'Comic Neue', 'Trebuchet MS', sans-serif;
+  --comic-ink: #1d130c;
 
   --outline: 4px solid #fff;
   --pop: 0 10px 28px rgba(47, 34, 25, 0.16);
