@@ -1,6 +1,6 @@
 'use client';
-// The city strip under the portal header: a neon night city with real Rolls-Royces driving in
-// two-way traffic. The still photo shows until the animation loads (and for reduced motion).
+// The city strip under the portal header: the neon night-city picture, full width, with real
+// Rolls-Royces driving along its road. The still photo shows until the animation loads (and for reduced motion).
 import { useEffect, useRef } from 'react';
 
 export default function HoodStrip() {
@@ -11,7 +11,7 @@ export default function HoodStrip() {
     import('lottie-web/build/player/lottie_light').then(({ default: lottie }) => {
       if (stop || !box.current) return;
       anim = lottie.loadAnimation({ container: box.current, renderer: 'svg', loop: true, autoplay: true,
-        path: '/lottie/neighborhood-portal-hood.json', rendererSettings: { preserveAspectRatio: 'xMidYMid slice' } });
+        path: '/lottie/neighborhood-portal-hood.json', rendererSettings: { preserveAspectRatio: 'xMidYMax slice' } });
     });
     return () => { stop = true; anim?.destroy(); };
   }, []);
