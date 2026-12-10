@@ -190,6 +190,14 @@
     {
       "source": "/station/:path*",
       "destination": "https://convo-neighborhood-portal.vercel.app/station/:path*"
+    },
+    {
+      "source": "/lottie/neighborhood-portal-hood.json",
+      "destination": "https://convo-neighborhood-portal.vercel.app/lottie/neighborhood-portal-hood.json"
+    },
+    {
+      "source": "/images/neighborhood-strip.webp",
+      "destination": "https://convo-neighborhood-portal.vercel.app/images/neighborhood-strip.webp"
     }
   ]
 }
