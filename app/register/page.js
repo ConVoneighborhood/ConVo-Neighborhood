@@ -1,4 +1,5 @@
 'use client';
+import { oauthRedirect } from '@/lib/oauth';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { about } from '@/lib/roles';
@@ -51,7 +52,7 @@ export default function Register() {
   }
   async function google() {
     // Google sign-ups start as Neighbors; the Owner can change the account type in Admin.
-    await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } });
+    await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: oauthRedirect('/auth/callback') } });
   }
   const intro = { lottie: 'digital-key', title: 'Create digital key', lede: 'Your digital key opens your door to the Neighborhood. Pick the account that fits you, or apply to become a future Resident.' };
   if (done) return (

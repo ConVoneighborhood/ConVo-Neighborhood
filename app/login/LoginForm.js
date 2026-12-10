@@ -1,4 +1,5 @@
 'use client';
+import { oauthRedirect } from '@/lib/oauth';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ACCOUNT_TYPES, about, typeMatches, wrongTypeMessage } from '@/lib/roles';
@@ -37,7 +38,7 @@ export default function LoginForm({ next, message, type: startType, provider }) 
   async function google() {
     if (needType()) return;
     const q = new URLSearchParams({ next, type });
-    const { error } = await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback?${q}` } });
+    const { error } = await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: oauthRedirect(`/auth/callback?${q}`) } });
     if (error) setError(error.message);
   }
   // Coming from the website's "Continue with Google" with the account type already chosen.
