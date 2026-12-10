@@ -175,9 +175,7 @@ a { color: var(--rust); }
 .topnav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .topbar .btn { background: #fff; color: var(--rust); border: 0; }
 .topbar .btn.ghost { background: transparent; border: 2px solid #fff; color: #fff !important; }
-.hood-strip { padding-top: 14px; background: #fff; }
-/* The city picture at its own shape across the full width; on short screens the sky is trimmed, never the road. */
-.hood-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 617 / 360; max-height: 75vh; background: #1a0b40 url('/images/neighborhood-strip.webp') center bottom / cover no-repeat; }
+
 .hood-anim { position: absolute; inset: 0; }
 .hood-anim svg { display: block; width: 100% !important; height: 100% !important; }
 
@@ -323,3 +321,28 @@ html, body { overflow-x: clip; }
 .shelves { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
 .shelves a { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; text-decoration: none; color: inherit; font-size: .9rem; }
 .shelves a.on { background: #7a4fc2; border-color: #7a4fc2; color: #fff; }
+
+/* The city scene fills the whole portal behind everything; the workstation scrolls over it on a panel. */
+html { background: #1a0b40; }
+body { background: transparent; }
+:root { --hdr: 60px; --peek: 64px; }
+.hood-strip { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #3c1f8f; }
+.hood-frame { position: absolute; inset: 0 0 var(--peek) 0; overflow: hidden; background: #1a0b40 url('/images/neighborhood-strip.webp') center bottom / cover no-repeat; }
+main.wrap {
+  /* The first screen shows the whole city and its traffic; the workstation peeks in at the bottom and rolls up over it. */
+  margin-top: calc(100svh - var(--hdr) - var(--peek));
+  margin-bottom: 40px;
+  background: rgba(255, 252, 247, 0.96);
+  border-radius: 26px;
+  box-shadow: 0 18px 60px rgba(10, 3, 32, 0.55), 0 0 0 3px rgba(255, 123, 234, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+@media (max-width: 700px) {
+  :root { --hdr: 106px; }
+  main.wrap { margin-inline: 10px; border-radius: 20px; padding-inline: 14px; }
+}
+/* Sign-in and sign-up float over the city instead of an orange wall. */
+main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.auth-page { background: transparent; }
+.auth-intro { text-shadow: 0 2px 10px rgba(10, 3, 32, 0.85); }
