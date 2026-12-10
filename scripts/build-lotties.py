@@ -856,8 +856,8 @@ def linear(prop):
 
 
 # ---------------------------------------------------------------- portal strip: night city traffic
-# Real Rolls-Royce photos (cut out of their backgrounds, see design/lottie-src/city-traffic/) drive along
-# the road of the owner's neon night-city picture, in perspective.
+# Illustrated luxury cars, modelled on the owner's Rolls-Royce photos (design/lottie-src/city-traffic/photos),
+# drive along the road of the owner's neon night-city picture, in perspective.
 TRAFFIC = os.path.join(SRC, "city-traffic")
 
 def night_grade(im, far=False):
@@ -882,129 +882,195 @@ def add_asset(c, im, q=86):
 
 
 def hood_portal():
-    """The portal's city strip: the owner's neon city picture, untouched and full width, with real
-    Rolls-Royces driving along its road in perspective. Oncoming cars grow out of the vanishing point on
-    the left; cars heading into the city shrink away on the right."""
+    """The portal's city backdrop: the owner's neon night-city picture, untouched, with illustrated luxury
+    cars (modelled on the owner's Rolls-Royce photos) driving in formation along its road. Oncoming cars
+    show their faces and headlights in the left lanes; cars heading into the city show tail lights on the
+    right. Wheels sit on the road and their treads roll."""
+    from PIL import ImageFilter
     W, H, op = 1234, 720, 900
     c = Comp("neighborhood-portal-hood", W, H, op=op)
     hx, hy = W / 2, H / 2
-    VX, VY = 615, 580  # vanishing point of the road (in comp pixels, picture shown at 2x)
+    VX, VY = 615, 580  # vanishing point of the road
 
-    # The picture itself, enlarged smoothly but otherwise unchanged.
-    from PIL import ImageFilter
     pic = Image.open(os.path.join(TRAFFIC, "city-night.jpg")).convert("RGB")
     pic = pic.resize((1851, 1080), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
     aid = add_asset(c, pic, q=86)
     c._push({"ty": 2, "nm": "city", "refId": aid, "ks": ks(a=(pic.width / 2, pic.height / 2), s=W / pic.width * 100)})
 
-    LAMPS = {  # headlights (oncoming) or tail lights (going away), as fractions of the cut-out
-        "red-cullinan-front": [(0.09, 0.40), (0.91, 0.40)],
-        "grey-cullinan": [(0.05, 0.40), (0.42, 0.40)],
-        "black-cullinan": [(0.06, 0.36), (0.30, 0.35)],
-        "phantom": [(0.06, 0.34), (0.16, 0.36)],
-        "camargue": [(0.03, 0.36), (0.10, 0.38)],
-        "green-vintage": [(0.70, 0.22), (0.82, 0.24)],
-        "silver-coupe": [(0.80, 0.33), (0.95, 0.34)],
-        "spectre": [(0.66, 0.50), (0.94, 0.62)],
-        "antique-yellow": [(0.70, 0.32), (0.86, 0.36)],
-        "sweptail-rear": [(0.07, 0.52), (0.93, 0.52)],
-        "sweptail-top": [(0.47, 0.78), (0.90, 0.60)],
+    def layer(ind, nm, shapes=None, ref=None, w=0, h=0, k=None, masks=None, ip=0, opl=op):
+        L = {"ddd": 0, "ind": ind, "nm": nm, "sr": 1, "ao": 0, "ip": ip, "op": opl, "st": 0, "bm": 0,
+             "ks": k or ks()}
+        if shapes is not None:
+            L.update({"ty": 4, "shapes": list(reversed(shapes))})
+        else:
+            L.update({"ty": 0, "refId": ref, "w": w, "h": h})
+        if masks:
+            L["hasMask"] = True
+            L["masksProperties"] = masks
+        return L
+
+    def rect_mask(x0, y0, x1, y1):
+        return {"inv": False, "mode": "a", "o": st(100), "x": st(0), "nm": "m",
+                "pt": st({"i": [[0, 0]] * 4, "o": [[0, 0]] * 4, "v": [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], "c": True})}
+
+    # Tyre tread: dark lines rolling down the face of the tyre, every 5 frames (shared by every wheel).
+    TW, TH, STEP, PER = 34, 48, 9, 5
+    lines = [group(rect(TW - 6, 3, 1.5, p=(TW / 2, -STEP + i * STEP)), fill("#55506E", 85)) for i in range(TH // STEP + 3)]
+    keys = []
+    for t in range(0, op, PER):
+        keys += [{"t": t, "s": [0, 0, 0], "o": {"x": [0], "y": [0]}, "i": {"x": [1], "y": [1]}},
+                 {"t": t + PER - 0.01, "s": [0, STEP, 0], "h": 1}]
+    keys.append({"t": op, "s": [0, 0, 0]})
+    c.assets.append({"id": "tread", "layers": [
+        layer(1, "lines", [group(*lines, p={"a": 1, "k": keys})]),
+        layer(2, "tyre", [group(rect(TW, TH, 9, p=(TW / 2, TH / 2)), fill("#121019"))]),
+    ]})
+
+    # Car designs, drawn at the size of a car whose wheels touch the bottom of the picture (k = 1).
+    CW, CH, GY = 320, 260, 200  # precomp box; ground line at GY, car centred on x = CW / 2
+    KIND = {"suv": (224, 162, 1.0), "sedan": (228, 132, 0.85), "coupe": (226, 122, 0.8)}
+
+    def shade(hexc, f):
+        r, g, b, _ = rgba(hexc)
+        return "#%02X%02X%02X" % tuple(max(0, min(255, round(v * 255 * f))) for v in (r, g, b))
+
+    def design(did, view, kind, body, top=None):
+        w, h, _ = KIND[kind]
+        top = top or body
+        dark, light = shade(body, 0.62), shade(top, 1.18)
+        X = CW / 2
+        G = GY
+
+        def P(x, y):  # car coordinates (x from centre, y up from the ground) to precomp pixels
+            return (X + x, G - y)
+
+        sh = []
+        sh.append(group(ell(w * 1.18, 26, p=P(0, -2)), fill("#07021A", 60)))
+        if view == "front":
+            sh.append(group(ell(w * 1.25, 44, p=P(0, -24)), fill("#FFF6D8", 9)))
+            sh.append(group(ell(w * 0.8, 26, p=P(0, -14)), fill("#FFF6D8", 12)))
+        bh = 26  # bumper bottom height: tyres show below it
+        # Lower body / bumper and main body.
+        sh.append(group(rect(w, 58, 14, p=P(0, bh + 27)), fill(dark)))
+        sh.append(group(rect(w * 0.985, h * 0.40, 18, p=P(0, bh + 40 + h * 0.13)), fill(body)))
+        belt = bh + 40 + h * 0.33  # top of the body (bonnet / boot line)
+        # Neon reflections from the city along the body.
+        sh.append(group(rect(w * 0.42, 3, 1.5, p=P(-w * 0.26, belt - 4)), fill("#7FE8FF", 55)))
+        sh.append(group(rect(w * 0.42, 3, 1.5, p=P(w * 0.26, belt - 4)), fill("#FF7BEA", 55)))
+        # Bonnet / boot lid and the glasshouse.
+        sh.append(group(path([P(-w * 0.47, belt), P(w * 0.47, belt), P(w * 0.41, belt + 12), P(-w * 0.41, belt + 12)]), fill(light if top != body else shade(body, 1.12))))
+        roof = h
+        sh.append(group(path([P(-w * 0.41, belt + 12), P(w * 0.41, belt + 12), P(w * 0.33, roof - 8), P(-w * 0.33, roof - 8)]), fill("#1A1240")))
+        sh.append(group(path([P(-w * 0.30, belt + 14), P(-w * 0.12, belt + 14), P(w * 0.02, roof - 10), P(-w * 0.12, roof - 10)]), fill("#9FE7FF", 22)))
+        sh.append(group(rect(w * 0.70, 10, 5, p=P(0, roof - 4)), fill(top)))
+        sh.append(group(rect(w * 0.72, 2, 1, p=P(0, roof)), fill("#B9F3FF", 60)))
+        # Mirrors.
+        for sx in (-1, 1):
+            sh.append(group(ell(18, 11, p=P(sx * (w * 0.5 + 1), belt + 16)), fill(dark)))
+        if view == "front":
+            gw = w * 0.24 if kind == "suv" else w * 0.2
+            gh = 54 if kind == "suv" else 40
+            gy = bh + 34 + gh / 2
+            sh.append(group(rect(gw + 8, gh + 8, 5, p=P(0, gy)), fill("#E9ECF2")))
+            sh.append(group(rect(gw, gh, 3, p=P(0, gy)), fill("#3A3F4E")))
+            for i in range(9):
+                sh.append(group(rect(2.4, gh - 4, 1, p=P(-gw / 2 + gw * (i + 0.5) / 9, gy)), fill("#DCE1EA")))
+            sh.append(group(path([P(-3, gy + gh / 2 + 4), P(3, gy + gh / 2 + 4), P(0, gy + gh / 2 + 17)]), fill("#E9ECF2")))
+            for sx in (-1, 1):
+                lx = sx * w * 0.33
+                sh.append(group(ell(70, 34, p=P(lx, gy + gh * 0.18)), fill("#FFF3C4", 18)))
+                sh.append(group(rect(w * 0.2, 11, 5, p=P(lx, gy + gh * 0.18)), fill("#FFFBEA")))
+                sh.append(group(rect(w * 0.12, 4, 2, p=P(sx * w * 0.36, bh + 14)), fill("#DFF6FF", 90)))
+            sh.append(group(rect(w * 0.46, 9, 4, p=P(0, bh + 9)), fill("#0B0A12")))
+            sh.append(group(rect(w * 0.2, 13, 2, p=P(0, bh + 24)), fill("#ECE8DC")))
+        else:
+            ty = bh + 52
+            sh.append(group(rect(w * 0.82, 30, 10, p=P(0, ty + 6)), fill(shade(top, 1.05))))
+            for sx in (-1, 1):
+                sh.append(group(ell(64, 30, p=P(sx * w * 0.37, ty)), fill("#FF2A40", 20)))
+                sh.append(group(rect(w * 0.17, 11, 4, p=P(sx * w * 0.37, ty)), fill("#FF3A4C")))
+                sh.append(group(rect(16, 6, 3, p=P(sx * w * 0.28, bh + 8)), fill("#C9CDD6")))
+            sh.append(group(rect(w * 0.5, 3, 1.5, p=P(0, ty)), fill("#FF3A4C", 75)))
+            sh.append(group(rect(w * 0.22, 14, 2, p=P(0, bh + 26)), fill("#ECE8DC")))
+        # Tyres: tread precomps, clipped to the part below the body.
+        tl = []
+        for i, sx in enumerate((-1, 1)):
+            tx = X + sx * (w / 2 - 28) - TW / 2
+            tyre = layer(i + 2, "tyre%d" % i, ref="tread", w=TW, h=TH, k=ks(p=(tx, G - TH)),
+                         masks=[rect_mask(0, TH - bh - 2, TW, TH)])
+            tl.append(tyre)
+        c.assets.append({"id": did, "layers": [layer(1, "body", sh)] + tl})
+
+    PAINT = {  # from the owner's photos
+        "red": ("#B3141E", None), "grey": ("#A7ABB5", None), "black": ("#18181E", None),
+        "phantom": ("#141419", "#C9CDD6"), "gold": ("#B9A462", None), "green": ("#1E3B2E", None),
+        "sweptail": ("#1F2C5E", "#C9CDD6"), "sage": ("#A9B98A", None),
     }
-    FACE_R = {"green-vintage", "silver-coupe", "spectre", "antique-yellow"}  # mirrored to come toward us
-    HEIGHT = {"red-cullinan-front": 165, "grey-cullinan": 160, "black-cullinan": 160, "phantom": 135, "camargue": 120,
-              "green-vintage": 135, "silver-coupe": 125, "spectre": 120, "antique-yellow": 150,
-              "sweptail-rear": 130, "sweptail-top": 135}
-    assets = {}
-    for name in LAMPS:
-        im = Image.open(os.path.join(TRAFFIC, "cut", name + ".png")).convert("RGBA")
-        im = im.resize((round(im.width * 230 / im.height), 230), Image.LANCZOS)
-        assets[name] = (add_asset(c, night_grade(im), q=80), im.width, im.height)
+    MODEL = {"red": "suv", "grey": "suv", "black": "suv", "phantom": "sedan", "gold": "sedan",
+             "green": "coupe", "sweptail": "coupe", "sage": "sedan"}
+    for name, (body, top) in PAINT.items():
+        for view in ("front", "rear"):
+            design("%s-%s" % (name, view), view, MODEL[name], body, top)
 
-    # Lanes: where each lane's centre meets the bottom of the picture (k = 1).
-    # (bottom x, toward us?, trip frames, [(start frame, car)], ...)
-    inner = ["red-cullinan-front", "black-cullinan", "grey-cullinan"]
-    outer = ["phantom", "silver-coupe", "camargue", "green-vintage", "spectre", "antique-yellow", "black-cullinan"]
-    away = ["sweptail-rear", "sweptail-top"]
-    # Outer lanes first: a far car in an outer lane sits near the middle, where it must pass behind the
-    # big near cars of the inner lanes. The overhead Sweptail shot only fits the outer lane's angle.
-    lanes = [
-        (125, True, 220, [(60 + i * 128, outer[i]) for i in range(7)]),
-        (1105, False, 260, [(95 + i * 150, away[i % 2]) for i in range(6)]),
-        (465, True, 220, [(i * 128, inner[i % 3]) for i in range(7)]),
-        (765, False, 260, [(20 + i * 150, "sweptail-rear") for i in range(6)]),
-    ]
-    Z_NEAR, Z_FAR = 0.6, 16.0
+    # Traffic: each lane is a steady line of cars, evenly spaced, moving at one speed.
+    Z_FAR, Z_NEAR = 15.0, 0.28
+    SCALE = 60  # cars at 60% of the lane-filling size, so the city stays in view
+    N = 12            # cars per lane
+    D = op            # one trip per car per loop, so the formation loops seamlessly
+    SP = D / N        # frames between cars
+    NEAR = 0.62 * D   # beyond this the cars are big enough to overlap their neighbours
+    bands = [(0, NEAR)] + [(NEAR + i * SP, min(D, NEAR + (i + 1) * SP)) for i in range(math.ceil((D - NEAR) / SP))]
 
-    def state(bx, toward, D, tau):
-        u = min(max(tau / D, 0), 1)
-        # Even time per doubling of size, so cars don't spend most of the trip as dots in the distance.
-        z = Z_FAR * (Z_NEAR / Z_FAR) ** u if toward else 0.45 * (Z_FAR / 0.45) ** u
+    def state(bx, toward, tau):
+        u = tau / D
+        z = Z_FAR + (Z_NEAR - Z_FAR) * u if toward else Z_NEAR + (Z_FAR - Z_NEAR) * u
         k = 1 / z
         return VX + (bx - VX) * k, VY + (H - VY) * k, k
 
-    for bx, toward, D, trips in lanes:
-        # Earlier cars are nearer, so they go on top: push the later starts first.
-        order = sorted(trips, key=lambda tr_: -(tr_[0] if tr_[0] + D <= op else tr_[0] - op))
-        for s0, name in order:
-            aid, iw, ih = assets[name]
-            flip = name in FACE_R
-            base_s = HEIGHT[name] / ih * 100
-            # More samples near the camera, where the car moves fastest.
-            taus = {round(D * i / 20, 2) for i in range(21)}
-            fade = [0, 24] if toward else [0, 12, D - 50, D]
-            taus = sorted(set(taus) | set(fade) | {D + 0.5})
-            wraps = s0 + D > op
+    def opac(k):
+        if k < 0.09:
+            return round(max(0, (k - 0.066) / 0.024 * 100), 1)
+        return 100
 
-            def opac(tau):
-                if tau < 0 or tau > D:
-                    return 0
-                if toward:
-                    return min(100, tau / 24 * 100)
-                if tau < 12:
-                    return tau / 12 * 100
-                return 100 if tau <= D - 50 else max(0, (D - tau) / 50 * 100)
-
-            pts = []
-            for tau in taus:
-                t = s0 + tau
-                if t >= op:
-                    t -= op
-                pts.append((t, tau))
-            if wraps:
-                pts += [(0, op - s0), (op, op - s0), (s0 - 0.5, -1)]
-            else:
-                pts += [(0, -1), (op, D + 1)] + ([(s0 - 0.5, -1)] if s0 > 0 else [])
-            pts = sorted({round(t, 2): tau for t, tau in pts}.items())
-            pk, sk, okk = [], [], []
-            for t, tau in pts:
-                x, y, k = state(bx, toward, D, min(max(tau, 0), D))
-                sc = base_s * k
-                pk.append({"t": t, "s": [x - hx, y - hy, 0]})
-                sk.append({"t": t, "s": [-sc if flip else sc, sc, 100]})
-                okk.append({"t": t, "s": [opac(tau)]})
-            for arr in (pk, sk, okk):
-                for f in arr[:-1]:
-                    f["o"], f["i"] = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
-            car_ind = len(c.layers) + 2
-            # Shadow and light on the road, under the car.
-            road = [group(ell(iw * 0.95, ih * 0.09, p=(iw / 2, ih * 0.985)), fill("#0A0320", 55))]
-            if toward:
-                road = [group(ell(iw * 1.1, ih * 0.30, p=(iw / 2, ih * 1.05)), fill("#FFF6D8", 10)),
-                        group(ell(iw * 0.7, ih * 0.18, p=(iw / 2, ih * 1.0)), fill("#FFF6D8", 12))] + road
-            c.shapes("road-%s-%d" % (name, s0), *road, parent=car_ind)
-            road_layer = c.layers[-1]
-            c._push({"ty": 2, "nm": "car-%s-%d" % (name, s0), "refId": aid,
-                     "ks": ks(a=(iw / 2, ih), p={"a": 1, "k": pk}, s={"a": 1, "k": sk}, o={"a": 1, "k": okk})})
-            assert c.layers[-1]["ind"] == car_ind
-            lamp, halo = ("#FFFFFF", "#FFF3C4") if toward else ("#FF4A5A", "#FF2A40")
-            glow = []
-            for fx, fy in LAMPS[name]:
-                glow += [group(ell(ih * 0.17), fill(halo, 16), p=(fx * iw, fy * ih)),
-                         group(ell(ih * 0.075), fill(halo, 45), p=(fx * iw, fy * ih)),
-                         group(ell(ih * 0.032), fill(lamp, 95), p=(fx * iw, fy * ih))]
-            c.shapes("lights-%s-%d" % (name, s0), *glow, parent=car_ind)
-            c.layers[-1]["ks"]["o"] = {"a": 1, "k": [dict(f) for f in okk]}
-            road_layer["ks"]["o"] = {"a": 1, "k": [dict(f) for f in okk]}  # opacity isn't inherited
+    LIN_O, LIN_I = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
+    order_names = ["red", "phantom", "grey", "gold", "black", "green", "sweptail", "sage", "red", "black", "phantom", "grey"]
+    lanes = [  # (bottom x, toward us)
+        (125, True, 5), (1105, False, 2), (465, True, 0), (765, False, 7),
+    ]
+    # Every lane's far band first, then the near bands from far to near, so nearer cars always cover farther ones.
+    for bi, (b0, b1) in enumerate(bands):
+        for bx, toward, shift in lanes:
+            for n in range(N):
+                s0 = n * SP + shift * 7
+                name = order_names[(n + shift) % len(order_names)]
+                ref = "%s-%s" % (name, "front" if toward else "rear")
+                # The car is in this band while (t - s0) mod D is in [b0, b1). Its window may wrap past the loop end.
+                wins = []
+                a, b = (s0 + b0) % op, (s0 + b1) % op
+                if a < b or b == 0:
+                    wins.append((a, b if b else op, b0))
+                else:
+                    wins += [(a, op, b0), (0, b, b0 + (op - a))]
+                for (w0, w1, tau0) in wins:
+                    if w1 - w0 < 0.5:
+                        continue
+                    steps = max(2, math.ceil((w1 - w0) / (60 if bi == 0 else 9)))
+                    pk, sk, okk = [], [], []
+                    for j in range(steps + 1):
+                        t = round(w0 + (w1 - w0) * j / steps, 2)
+                        x, y, k = state(bx, toward, tau0 + (t - w0))
+                        pk.append({"t": t, "s": [round(x - hx, 1), round(y - hy, 1)]})
+                        sk.append({"t": t, "s": [round(k * SCALE, 2)] * 2})
+                        okk.append({"t": t, "s": [opac(k)]})
+                    for arr in (pk, sk, okk):
+                        for f in arr[:-1]:
+                            f["o"], f["i"] = LIN_O, LIN_I
+                    ind = len(c.layers) + 1
+                    L = layer(ind, "%s-%d-b%d" % (ref, n, bi), ref=ref, w=CW, h=CH, ip=math.floor(w0), opl=math.ceil(w1),
+                              k=ks(a=(CW / 2, GY), p={"a": 1, "k": pk}, s={"a": 1, "k": sk},
+                                    o={"a": 1, "k": okk} if any(f["s"][0] < 100 for f in okk) else 100))
+                    L["parent"] = c.root
+                    c.layers.append(L)
     c.save()
 
     portal = os.environ.get("PORTAL_DIR")
