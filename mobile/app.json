@@ -39,10 +39,24 @@
       ]
     },
     "plugins": [
-      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 220, "backgroundColor": "#2a1a0c" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 220,
+          "backgroundColor": "#2a1a0c"
+        }
+      ]
     ],
     "extra": {
-      "siteUrl": "https://convo-neighborhood.vercel.app"
+      "siteUrl": "https://convo-neighborhood.vercel.app",
+      "eas": {
+        "projectId": "8e504606-b033-4f5a-99bf-e1f893b1e498"
+      }
+    },
+    "owner": "convo-neighborhood",
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
