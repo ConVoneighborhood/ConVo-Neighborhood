@@ -176,7 +176,7 @@ a { color: var(--rust); }
 .topbar .btn { background: #fff; color: var(--rust); border: 0; }
 .topbar .btn.ghost { background: transparent; border: 2px solid #fff; color: #fff !important; }
 .hood-strip { padding-top: 14px; background: #fff; }
-.hood-frame { position: relative; overflow: hidden; height: clamp(90px, 12vw, 170px); background: url('/images/neighborhood-strip.webp') center / cover no-repeat; }
+.hood-frame { position: relative; overflow: hidden; height: clamp(110px, 20vw, 300px); background: #1a0b40 url('/images/neighborhood-strip.webp') center / cover no-repeat; }
 .hood-anim { position: absolute; inset: 0; }
 .hood-anim svg { display: block; width: 100% !important; height: 100% !important; }
 

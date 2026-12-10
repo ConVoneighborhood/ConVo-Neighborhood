@@ -1,6 +1,6 @@
 'use client';
-// The neighborhood strip under the portal header: birds flying over the houses and cars driving
-// through the streets. The still photo shows until the animation loads (and for reduced motion).
+// The city strip under the portal header: a neon night city with real Rolls-Royces driving in
+// two-way traffic. The still photo shows until the animation loads (and for reduced motion).
 import { useEffect, useRef } from 'react';
 
 export default function HoodStrip() {
