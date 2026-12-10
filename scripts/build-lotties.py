@@ -91,7 +91,7 @@ def tr(p=(0, 0), a=(0, 0), s=100, r=0, o=100):
     return {"ty": "tr", "p": wrap(p), "a": wrap(a), "s": wrap(s), "r": wrap(r, False), "o": wrap(o, False)}
 
 
-ORDER = {"tm": 1, "st": 2, "fl": 3}
+ORDER = {"tm": 1, "st": 2, "fl": 3, "gf": 3}
 
 
 def group(*items, **t):
@@ -855,70 +855,252 @@ def linear(prop):
     return prop
 
 
-def car(body, roof="#DCE8F2"):
-    """A small side-view car facing right, about 80 x 36 photo pixels, wheels on y = 12."""
-    return [
-        group(ell(78, 10, p=(0, 16)), fill("#000000", 22)),
-        group(path([(-24, -9), (-15, -24), (14, -24), (25, -9)]), fill(body)),
-        group(path([(-19, -10), (-12, -21), (-2, -21), (-2, -10)]), fill(roof)),
-        group(path([(2, -10), (2, -21), (12, -21), (20, -10)]), fill(roof)),
-        group(rect(80, 20, 8, p=(0, 0)), fill(body)),
-        group(rect(80, 4, 2, p=(0, 4)), fill("#000000", 14)),
-        group(rect(6, 4, 2, p=(38, -3)), fill("#FFE9A6")),
-        group(rect(5, 4, 2, p=(-38, -3)), fill("#E0402F")),
-        group(ell(17), fill("#2A2522"), p=(-24, 10)),
-        group(ell(8), fill("#9AA3AD"), p=(-24, 10)),
-        group(ell(17), fill("#2A2522"), p=(24, 10)),
-        group(ell(8), fill("#9AA3AD"), p=(24, 10)),
-    ]
+# ---------------------------------------------------------------- portal strip: night city traffic
+# Real Rolls-Royce photos (cut out of their backgrounds, see design/lottie-src/city-traffic/) drive in
+# two-way traffic on a four-lane avenue, in front of a neon city drawn as vector art (crisp at any size)
+# after the night-city picture the owner chose.
+TRAFFIC = os.path.join(SRC, "city-traffic")
+
+# face: which way the car points in its photo. lamps: headlight spots as fractions of the cut-out box.
+CARS = {
+    "black-cullinan": ("L", [(0.06, 0.36), (0.30, 0.35)]),
+    "camargue": ("L", [(0.03, 0.36), (0.10, 0.38)]),
+    "grey-cullinan": ("L", [(0.06, 0.40), (0.42, 0.40)]),
+    "phantom": ("L", [(0.06, 0.34), (0.16, 0.36)]),
+    "sweptail-top": ("L", [(0.02, 0.50)]),
+    "antique-yellow": ("R", [(0.70, 0.32), (0.86, 0.36)]),
+    "green-vintage": ("R", [(0.70, 0.22), (0.82, 0.24)]),
+    "silver-coupe": ("R", [(0.80, 0.33), (0.95, 0.34)]),
+    "spectre": ("R", [(0.66, 0.50), (0.94, 0.62)]),
+}
+
+
+# The antique and the frontal Cullinan look the wrong size at a shared height; even them out.
+SIZE = {"antique-yellow": 1.3, "grey-cullinan": 0.95}
+
+
+def gfill(stops, s, e, radial=False, o=100):
+    """Gradient fill. stops: [(offset 0-1, hex)], s/e: start and end points."""
+    k = []
+    for off, h in stops:
+        r, g, b, _ = rgba(h)
+        k += [off, r, g, b]
+    return {"ty": "gf", "o": st(o), "r": 1, "t": 2 if radial else 1, "g": {"p": len(stops), "k": st(k)},
+            "s": st(list(s)), "e": st(list(e)), "h": st(0), "a": st(0)}
+
+
+def night_grade(im, far=False):
+    """Make a daylight photo sit in the neon night: darker, cooler, with a violet cast."""
+    import numpy as np
+    a = np.asarray(im.convert("RGBA")).astype("float32")
+    rgb = a[..., :3] / 255
+    tint = np.array([0.86, 0.80, 1.0]) if not far else np.array([0.78, 0.72, 0.98])
+    rgb = (rgb ** 1.12) * tint * (0.86 if not far else 0.74)
+    rgb += np.array([0.035, 0.0, 0.06])  # violet lift in the shadows
+    a[..., :3] = np.clip(rgb, 0, 1) * 255
+    return Image.fromarray(a.astype("uint8"), "RGBA")
+
+
+def add_asset(c, im, q=86):
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=q, method=6)
+    aid = "img_%d" % len(c.assets)
+    c.assets.append({"id": aid, "w": im.width, "h": im.height, "u": "", "e": 1,
+                     "p": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()})
+    return aid
 
 
 def hood_portal():
-    """The portal's neighborhood strip: the same neighborhood photo cropped to its streets, with birds
-    flying over the rooftops and cars driving through. Saved straight into the portal app."""
-    op = 600
-    box = (0, 380, 1344, 640)
-    c = Comp("neighborhood-portal-hood", 1344, 260, op=op)
-    ph = photo(c, "neighborhood.png", 1.0, box=box, drift=((-8, 2), (8, -2)), zoom=(101, 103))
-    ind, e, (ox, oy) = ph
+    import random
+    rnd = random.Random(7)
+    W, H, op = 1920, 420, 900
+    c = Comp("neighborhood-portal-hood", W, H, op=op)
+    hx, hy = W / 2, H / 2  # layers on the root null are placed from the centre
 
-    def drive(name, color, pts, start, dur, flip=False, fade=(True, True), roof="#DCE8F2"):
-        (x0, y0, s0), (x1, y1, s1) = pts
-        end = start + dur
-        pk = linear(an((0, [x0 - ox, y0 - oy]), (start, [x0 - ox, y0 - oy]), (end, [x1 - ox, y1 - oy]),
-                       (op, [x1 - ox, y1 - oy])))
-        sx = -1 if flip else 1
-        sk = linear(an((0, [s0 * sx, s0]), (start, [s0 * sx, s0]), (end, [s1 * sx, s1]), (op, [s1 * sx, s1])))
-        o = an((0, 0), (max(start - 1, 0), 0), (start, 0 if fade[0] else 100), (start + 18, 100),
-               (end - 18, 100), (end, 0 if fade[1] else 100), (min(end + 1, op), 0), (op, 0))
-        c.shapes(name, *car(color, roof), parent=ind, p=pk, s=sk, o=o)
+    def at(x, y):
+        return (x - hx, y - hy)
 
-    # Left street, rising toward the big house in the middle (it hides the far end, so cars fade there).
-    drive("car-red", "#C8452F", ((-60, 588, 100), (560, 522, 82)), 20, 230, fade=(False, True))
-    drive("car-white", "#F2EEE6", ((560, 508, 78), (-70, 566, 98)), 300, 240, flip=True, fade=(True, False), roof="#9FB4C6")
-    drive("car-blue", "#2F6DB5", ((-60, 588, 100), (560, 522, 82)), 380, 210, fade=(False, True))
-    # The street behind, between the houses on the right.
-    drive("car-gold", "#E2A93B", ((1110, 470, 62), (960, 480, 68)), 140, 150, flip=True)
-    drive("car-green", "#4E7D4F", ((960, 480, 68), (1110, 470, 62)), 470, 120)
+    HORIZON, RAIL, ROAD_END = 204, 220, H
 
-    # Birds glide across, flapping, over the rooftops.
-    for i, (y, d, sc) in enumerate([(-90, 40, 100), (-105, 70, 80), (-80, 330, 90), (-100, 350, 70)]):
-        flap = {"a": 1, "k": [{"t": t, "s": [100, 100 if (t // 6) % 2 == 0 else 35], "h": 1} for t in range(0, op + 1, 6)]}
-        bird = group(path([(-14, -6), (0, 2), (14, -6)], closed=False), stroke("#3B2A1E", 3), s=flap)
-        p = linear(an((0, [-700, y]), (d, [-700, y]), (d + 240, [720, y - 30]), (op, [720, y - 30])))
-        c.shapes("bird%d" % i, bird, p=p, s=sc)
-    # Glints on rooftops and windows.
-    for i, (x, y, d) in enumerate([(640, 440, 60), (1015, 430, 200), (300, 470, 330), (1180, 520, 470)]):
-        sc = an((0, [0, 0]), (d, [0, 0]), (d + 12, [100, 100]), (d + 26, [0, 0]), (op, [0, 0]))
-        on_photo(c, ph, "glint%d" % i, x, y, group(star(16), fill("#FFFFFF"), s=sc))
+    # Sky, stars and the moon.
+    c.shapes("sky", group(rect(W, H, p=(0, 0)), gfill([(0, "#0B0524"), (0.55, "#2A0F5C"), (1, "#5A1C8E")], (0, -hy), (0, RAIL - hy))))
+    for i in range(140):
+        x, y = rnd.uniform(0, W), rnd.uniform(4, 200)
+        size = rnd.choice([1.6, 2, 2.4, 3])
+        color = rnd.choice(["#FFFFFF", "#F3B8FF", "#B9E8FF", "#E3A4FF"])
+        if i % 4 == 0:
+            d = rnd.randint(1, op - 50)
+            o = an((0, 30), (d, 30), (d + 20, 100), (d + 45, 30), (op, 30))
+            c.shapes("star%d" % i, group(ell(size), fill(color, o)), p=at(x, y))
+        else:
+            c.shapes("star%d" % i, group(ell(size), fill(color, rnd.choice([45, 70, 90]))), p=at(x, y))
+    mx, my = 1240, 78
+    halo = cycle(op, 100, 112, 100, 106)
+    c.shapes("moon", group(ell(190), fill("#FFE9B8", 6)), group(ell(130), fill("#FFE9B8", 12)),
+             group(ell(92), fill("#FFE9B8", 22)), group(ell(64), fill("#FFF1C9")),
+             group(ell(16), fill("#F1D79C", 60), p=(-10, -6)), group(ell(10), fill("#F1D79C", 50), p=(12, 10)),
+             p=at(mx, my), s=an(*[(t, [v, v]) for t, v in zip((0, op / 2, op), (100, 106, 100))]))
+
+    # Buildings: three rows, back to front, in the neon palette of the picture.
+    def tower(name, x, w, h, top, bot, edge, lights, base=RAIL + 6, blink_n=0, crown=None):
+        y0 = base - h
+        items = [group(rect(w, h, p=(0, h / 2)), gfill([(0, top), (1, bot)], (0, 0), (0, h)))]
+        items.append(group(rect(3, h, p=(w / 2 - 1.5, h / 2)), fill(edge, 85)))
+        items.append(group(rect(w, 3, p=(0, 1.5)), fill(edge, 95)))
+        if crown:
+            items.append(group(rect(w * 0.55, 10, p=(0, -5)), fill(crown)))
+            items.append(group(rect(w * 0.55 + 10, 16, p=(0, -5)), fill(crown, 25)))
+        cols = max(2, int(w // 16))
+        rows = max(3, int(h // 18))
+        lit = []
+        for r_ in range(rows):
+            for k in range(cols):
+                if rnd.random() < lights:
+                    lit.append((-w / 2 + (k + 0.5) * w / cols, 12 + r_ * (h - 18) / rows))
+        stripe = rnd.random() < 0.35
+        for (lx, ly) in lit:
+            col = rnd.choice(["#FFD98A", "#FF9BE8", "#8FF0FF", "#FFFFFF", "#FFB36B"])
+            ww = (w / cols) * (0.75 if stripe else 0.45)
+            items.append(group(rect(ww, 4 if stripe else 6, 1, p=(lx, ly)), fill(col, rnd.choice([70, 85, 100]))))
+        c.shapes(name, *items, p=at(x, y0))
+        # A few windows switch on and off.
+        for b in range(blink_n):
+            lx = x - w / 2 + rnd.uniform(0.15, 0.85) * w
+            ly = y0 + rnd.uniform(0.1, 0.8) * h
+            dur = rnd.randint(120, 400)
+            s0 = rnd.randint(1, op - dur - 3)
+            o = an((0, 0), (s0, 0), (s0 + 1, 100), (s0 + dur, 100), (s0 + dur + 1, 0), (op, 0))
+            c.shapes("%s-blink%d" % (name, b), group(rect(w / cols * 0.5, 6, 1), fill(rnd.choice(["#FFE29A", "#9FF4FF", "#FFA3EC"]), o)), p=at(lx, ly))
+
+    back = [("#2B1A6E", "#1C0F4A", "#5B4BD8"), ("#231458", "#160A3A", "#7A4CE0"), ("#1E2470", "#120E40", "#3FA8FF")]
+    x = -20
+    while x < W + 60:
+        w = rnd.uniform(46, 96)
+        t, b, e = rnd.choice(back)
+        tower("back%d" % int(x), x + w / 2, w, rnd.uniform(70, 150), t, b, e, 0.10)
+        x += w + rnd.uniform(-6, 4)
+    mid = [("#FF6FD8", "#7A2CD6", "#FFC2F2"), ("#36D6FF", "#3A2AA8", "#C9F6FF"), ("#9B5CFF", "#3B1A8A", "#E3CCFF"),
+           ("#FF7FA8", "#6A2AB8", "#FFD0E0"), ("#2EE6C8", "#1F3D8F", "#B8FFF4"), ("#5A7BFF", "#2A1A7E", "#CFD9FF")]
+    x = 10
+    i = 0
+    while x < W:
+        w = rnd.uniform(70, 130)
+        t, b, e = mid[i % len(mid)]
+        h = rnd.uniform(110, 200)
+        if abs(x - mx) < 140:  # keep the moon clear
+            h = rnd.uniform(70, 110)
+        tower("mid%d" % i, x + w / 2, w, h, t, b, e, 0.32, blink_n=2,
+              crown=rnd.choice([None, None, "#FFE27A", "#8FF0FF"]))
+        x += w + rnd.uniform(30, 120)
+        i += 1
+    # Tall towers that run off the top, like the corner towers in the picture.
+    for j, (x, w, t, b, e) in enumerate([(70, 150, "#4D57FF", "#2A1A8E", "#9FE7FF"), (470, 110, "#FF6FD8", "#6E22C4", "#FFD3F5"),
+                                         (960, 120, "#3FD4FF", "#2B2FB0", "#D6FAFF"), (1560, 160, "#8F5BFF", "#3A1890", "#F0CCFF"),
+                                         (1850, 140, "#36D6FF", "#2B32B8", "#CFF7FF")]):
+        tower("tall%d" % j, x, w, rnd.uniform(215, 245), t, b, e, 0.38, blink_n=3)
+
+    # Neon railing along the far side of the avenue, with curved street lamps.
+    rail = [group(rect(W, RAIL - HORIZON + 14, p=(0, 0)), fill("#2A0F66", 92)),
+            group(rect(W, 4, p=(0, -(RAIL - HORIZON + 14) / 2)), fill("#FF7BEA")),
+            group(rect(W, 10, p=(0, -(RAIL - HORIZON + 14) / 2)), fill("#FF7BEA", 25)),
+            group(rect(W, 3, p=(0, (RAIL - HORIZON + 14) / 2 - 1)), fill("#B98CFF", 80))]
+    for k in range(0, W + 1, 64):
+        rail.append(group(rect(3, RAIL - HORIZON + 14, p=(k - W / 2, 0)), fill("#D79BFF", 55)))
+    c.shapes("railing", *rail, p=at(W / 2, (HORIZON + RAIL) / 2 + 2))
+
+    # The avenue.
+    c.shapes("road", group(rect(W, ROAD_END - RAIL, p=(0, 0)),
+                           gfill([(0, "#3B1C8C"), (0.5, "#4E27B0"), (1, "#6A3BD6")], (0, -(ROAD_END - RAIL) / 2), (0, (ROAD_END - RAIL) / 2))),
+             group(rect(W, 4, p=(0, -(ROAD_END - RAIL) / 2 + 2)), fill("#8E5BFF", 70)),
+             p=at(W / 2, (RAIL + ROAD_END) / 2))
+    marks = [rect(W, 2.6, p=(0, -3)), rect(W, 2.6, p=(0, 3))]
+    for y in (284, 374):
+        marks += [rect(46, 3, 1.5, p=(k - W / 2, y - 328)) for k in range(10, W, 110)]
+    c.shapes("lanes", group(*marks, fill("#F4ECFF", 78)), p=at(W / 2, 328))
+
+    # Street lamps on the railing, each pooling light on the road.
+    for k, lx in enumerate(range(150, W, 330)):
+        flick = cycle(op, 100, 80, 100, 90) if k % 2 else 100
+        c.shapes("lamp-pool%d" % k, group(ell(300, 46), fill("#7FE8FF", 10)), group(ell(170, 26), fill("#9FF0FF", 12)), p=at(lx + 52, RAIL + 34))
+        pole = group(path([(0, 0), (0, -92), (10, -112), (34, -118), (52, -112)], closed=False,
+                          smooth=[((0, 0), (0, 0)), ((0, 0), (0, -14)), ((-6, 6), (8, -5)), ((-10, 0), (8, 0)), ((-6, -3), (0, 0))]),
+                     stroke("#2A1460", 5))
+        head = [group(ell(64, 26), fill("#7FE8FF", 14), p=(52, -110), o=flick),
+                group(ell(34, 14), fill("#9FF0FF", 40), p=(52, -110), o=flick),
+                group(ell(18, 7), fill("#F2FDFF"), p=(52, -110))]
+        c.shapes("lamp%d" % k, pole, *head, p=at(lx, HORIZON + 4))
+
+    # A soft violet haze where the far lanes meet the railing, for depth.
+    c.shapes("haze", group(rect(W, 40, p=(0, 0)), gfill([(0, "#5A1C8E"), (1, "#3B1C8C")], (0, -20), (0, 20), o=30)), p=at(W / 2, RAIL + 12))
+    # Traffic. Far lanes head left, near lanes head right; each lane loops a whole number of times.
+    graded = {}
+    for name, (face, lamps) in CARS.items():
+        im = Image.open(os.path.join(TRAFFIC, "cut", name + ".png")).convert("RGBA")
+        im = im.resize((round(im.width * 150 / im.height), 150), Image.LANCZOS)
+        aid = add_asset(c, night_grade(im), q=82)
+        graded[name] = (aid, aid, im.width, im.height, face, lamps)
+
+    left = ["black-cullinan", "camargue", "phantom", "sweptail-top", "grey-cullinan"]
+    right = ["spectre", "green-vintage", "silver-coupe", "antique-yellow", "camargue", "black-cullinan", "phantom"]
+    lanes = [  # (bottom y, car height, direction, passes per loop, cars, pool, far-grade)
+        (262, 40, -1, 1, 8, left, True),
+        (306, 50, -1, 2, 7, ["phantom", "grey-cullinan", "black-cullinan", "camargue"], True),
+        (352, 62, 1, 2, 6, right, False),
+        (394, 74, 1, 3, 5, right[3:] + right[:3], False),
+    ]
+    span_a, span_b = -320, W + 320
+    span = span_b - span_a
+    for li, (by, ch, d, passes, n, pool, far) in enumerate(lanes):
+        for k in range(n):
+            name = pool[k % len(pool)]
+            aid_n, aid_f, iw, ih, face, lamps = graded[name]
+            s = ch * SIZE.get(name, 1) / ih * 100
+            flip = (face == "L") != (d < 0)
+            phase = (k + rnd.uniform(-0.1, 0.1)) / n
+
+            def xpos(u):
+                return span_a + u * span if d > 0 else span_b - u * span
+
+            # Keyframes: glide linearly, jump back (off screen) each time the car leaves.
+            keys, t = [], 0.0
+            u0 = phase
+            wraps = sorted({(m - u0) / passes * op for m in range(1, passes + 2) if 0 < (m - u0) / passes * op < op})
+            keys.append({"t": 0, "s": [xpos(u0) - hx, by - hy, 0]})
+            for tw in wraps:
+                keys.append({"t": tw, "s": [xpos(1.0) - hx, by - hy, 0], "h": 1})
+                keys.append({"t": tw + 0.01, "s": [xpos(0.0) - hx, by - hy, 0]})
+            u_end = u0 + passes
+            keys.append({"t": op, "s": [xpos(u_end - math.floor(u_end)) - hx, by - hy, 0]})
+            for kf in keys:
+                if "h" not in kf:
+                    kf["o"], kf["i"] = {"x": [0], "y": [0]}, {"x": [1], "y": [1]}
+            pos = {"a": 1, "k": keys}
+            front = 0 if face == "L" else iw
+            sgn = -1 if face == "L" else 1
+            # Shadow and headlight beam on the road, under the car.
+            base = len(c.layers) + 1
+            car_ind = base + 1
+            beam = c.shapes("beam-%d-%d" % (li, k),
+                            group(ell(iw * 0.9, iw * 0.13, p=(front + sgn * iw * 0.42, ih * 0.97)), fill("#FFF6D8", 9)),
+                            group(ell(iw * 0.55, iw * 0.08, p=(front + sgn * iw * 0.26, ih * 0.97)), fill("#FFF6D8", 12)),
+                            group(ell(iw * 0.96, iw * 0.07, p=(iw / 2, ih * 0.985)), fill("#0A0320", 60)),
+                            parent=car_ind)
+            c._push({"ty": 2, "nm": "car-%d-%d-%s" % (li, k, name), "refId": aid_f if far else aid_n,
+                     "ks": ks(a=(iw / 2, ih), p=pos, s=(-s if flip else s, s, 100))})
+            assert c.layers[-1]["ind"] == car_ind
+            glow = []
+            for (fx, fy) in lamps:
+                glow += [group(ell(ih * 0.30), fill("#FFF3C4", 14), p=(fx * iw, fy * ih)),
+                         group(ell(ih * 0.13), fill("#FFF8E0", 45), p=(fx * iw, fy * ih)),
+                         group(ell(ih * 0.055), fill("#FFFFFF", 95), p=(fx * iw, fy * ih))]
+            c.shapes("lights-%d-%d" % (li, k), *glow, parent=car_ind)
+
     c.save()
-    # Move it into the portal app, with a still of the same crop for before it loads.
+
+    # Into the portal app, with a still frame for before the animation loads.
     portal = os.environ.get("PORTAL_DIR")
-    src = os.path.join(OUT, c.name + ".json")
     if portal:
-        os.replace(src, os.path.join(portal, "public", "lottie", c.name + ".json"))
-        Image.open(os.path.join(SRC, "neighborhood.png")).convert("RGB").crop(box).save(
-            os.path.join(portal, "public", "images", "neighborhood-strip.webp"), "WEBP", quality=78, method=6)
+        os.replace(os.path.join(OUT, c.name + ".json"), os.path.join(portal, "public", "lottie", c.name + ".json"))
 
 
 def sparkle_loop(c, name, x, y, size, color, d, op):
