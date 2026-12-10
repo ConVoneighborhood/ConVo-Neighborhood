@@ -198,6 +198,14 @@
     {
       "source": "/images/neighborhood-strip.webp",
       "destination": "https://convo-neighborhood-portal.vercel.app/images/neighborhood-strip.webp"
+    },
+    {
+      "source": "/library",
+      "destination": "https://convo-neighborhood-portal.vercel.app/library"
+    },
+    {
+      "source": "/library/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/library/:path*"
     }
   ]
 }
