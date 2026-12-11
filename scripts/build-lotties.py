@@ -637,7 +637,7 @@ def cycle(op, *values):
     return an(*keys)
 
 
-def photo(c, file, embed, box=None, drift=((0, 0), (0, 0)), zoom=(104, 110)):
+def photo(c, file, embed, box=None, drift=((0, 0), (0, 0)), zoom=(104, 110), q=80):
     """Full-bleed photo with a slow Ken Burns zoom and drift. Returns (layer index, embed scale) so overlays
     can be parented to it and positioned in the photo's own pixel coordinates (multiply by embed)."""
     im = Image.open(os.path.join(SRC, file)).convert("RGB")
@@ -645,7 +645,7 @@ def photo(c, file, embed, box=None, drift=((0, 0), (0, 0)), zoom=(104, 110)):
         im = im.crop(box)
     px = im.resize((round(im.width * embed), round(im.height * embed)), Image.LANCZOS)
     buf = io.BytesIO()
-    px.save(buf, "WEBP", quality=80, method=6)
+    px.save(buf, "WEBP", quality=q, method=6)
     aid = "img_%d" % len(c.assets)
     c.assets.append({"id": aid, "w": px.width, "h": px.height, "u": "", "e": 1,
                      "p": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()})
@@ -1076,6 +1076,58 @@ def hood_portal():
     portal = os.environ.get("PORTAL_DIR")
     if portal:
         os.replace(os.path.join(OUT, c.name + ".json"), os.path.join(portal, "public", "lottie", c.name + ".json"))
+
+
+
+# ---------------------------------------------------------------- portal full-page scenes
+def _to_portal(c, still_frame=None):
+    """Move a portal scene into the portal app's public/portal-scenes/ folder."""
+    portal = os.environ.get("PORTAL_DIR")
+    if portal:
+        d = os.path.join(portal, "public", "portal-scenes")
+        os.makedirs(d, exist_ok=True)
+        os.replace(os.path.join(OUT, c.name + ".json"), os.path.join(d, c.name + ".json"))
+
+
+def portal_neighborhood():
+    """Workstation (the first page after sign-in): the neighborhood photo at full resolution, drifting
+    slowly, with clouds sailing over the mountains, birds flying through and sun glinting off windows."""
+    op = 720
+    c = Comp("portal-neighborhood", 1344, 896, op=op)
+    ph = photo(c, "neighborhood.png", 1.0, drift=((-14, 4), (14, -4)), zoom=(102, 106), q=92)
+    for i, (y, sc, off) in enumerate([(-395, 70, 0.0), (-360, 50, 0.38), (-410, 42, 0.7)]):
+        xs = -872 + 1744 * off
+        cloud = group(ell(160, 60, p=(0, 0)), ell(110, 80, p=(-50, -18)), ell(120, 90, p=(40, -26)),
+                      ell(90, 50, p=(95, 4)), fill("#FFFFFF", 50))
+        pk = an((0, [xs, y]), (op * (1 - off), [872, y]), (op * (1 - off) + 0.01, [-872, y]), (op, [xs, y]))
+        c.shapes("cloud%d" % i, cloud, p=linear(pk), s=sc)
+    for i, (y, d, sc) in enumerate([(-330, 40, 90), (-350, 70, 70), (-310, 380, 80), (-340, 410, 60)]):
+        flap = {"a": 1, "k": [{"t": t, "s": [100, 100 if (t // 6) % 2 == 0 else 35], "h": 1} for t in range(0, op + 1, 6)]}
+        bird = group(path([(-14, -6), (0, 2), (14, -6)], closed=False), stroke("#2E2620", 3), s=flap)
+        pk = an((0, [-720, y]), (d, [-720, y]), (d + 280, [720, y - 50]), (op, [720, y - 50]))
+        c.shapes("bird%d" % i, bird, p=linear(pk), s=sc)
+    for i, (x, y, d) in enumerate([(110, 410, 40), (630, 390, 160), (905, 470, 280), (1205, 375, 400),
+                                   (375, 380, 520), (790, 330, 620), (1290, 760, 230), (560, 640, 470)]):
+        sc = an((0, [0, 0]), (d, [0, 0]), (d + 12, [100, 100]), (d + 26, [0, 0]), (op, [0, 0]))
+        on_photo(c, ph, "glint%d" % i, x, y, group(star(18), fill("#FFFFFF"), s=sc))
+    c.save()
+    _to_portal(c)
+
+
+def portal_workstation():
+    """Every other portal page: the engineer at his wall of computers, full resolution, with code typing
+    across the screens, scan lines and glow, and the rack lights blinking."""
+    op = 360
+    c = Comp("portal-workstation", 1200, 904, op=op)
+    ph = photo(c, "photo-tech.png", 1.0, drift=((6, 0), (-8, -5)), zoom=(102, 105), q=92)
+    screen(c, ph, "code", (945, 165, 1160, 430), "#5CFF8F", lines=10, glow="#6BFFB0", speed=14)
+    screen(c, ph, "wave", (670, 140, 895, 375), "#FF7AC8", lines=7, glow="#9FD7FF", start=24, speed=16)
+    # The man's head is in front of the two left screens, so keep the effects clear of it.
+    screen(c, ph, "grid", (488, 150, 628, 318), "#7FE7FF", lines=7, glow="#9FD7FF", start=48, speed=16)
+    leds(c, ph, "led", [(520, 380), (590, 390), (700, 410), (760, 420), (820, 430), (980, 470),
+                        (1030, 480), (1060, 520), (230, 360), (480, 400), (940, 560)], "#FFC93C")
+    c.save()
+    _to_portal(c)
 
 
 def sparkle_loop(c, name, x, y, size, color, d, op):
