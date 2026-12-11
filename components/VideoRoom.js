@@ -4,6 +4,9 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/supabase/env';
 import { PresentView, uploadFiles, ACCEPT } from '@/components/Presenter';
+import { ShareLink } from '@/components/MeetingTools';
+
+const SpeechRec = () => (typeof window === 'undefined' ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 
 // In-house video: browser-to-browser (WebRTC) with Supabase Realtime as the private signaling channel.
 // Mesh: every participant connects to every other one, which suits small meetings (about 6 people).
@@ -60,6 +63,16 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const [cam, setCam] = useState(true);
   const [sharing, setSharing] = useState(false);
   const [note, setNote] = useState('');
+  // Transcriber: when anyone turns it on, every device in the room writes down what its own person says.
+  const [roomTranscribing, setRoomTranscribing] = useState(false);
+  const [captions, setCaptions] = useState([]); // [{ id, name, text }]
+  const [interim, setInterim] = useState('');
+  const [showCaptions, setShowCaptions] = useState(true);
+  const recRef = useRef(null);
+  const recWanted = useRef(false);
+  const micRef = useRef(true);
+  const offAt = useRef(0);
+  const canTranscribe = typeof window !== 'undefined' && !!SpeechRec();
   const pcs = useRef(new Map());
   const chRef = useRef(null);
   const localRef = useRef(null);
@@ -173,27 +186,33 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); setCam(false); setNote('No camera found or allowed, so you joined with audio only.'); }
       catch { setMic(false); setCam(false); setNote('Camera and microphone are blocked, so you joined to watch and listen. Allow them in your browser and rejoin to talk.'); }
     }
+    const { error: joinErr } = await supabase.rpc('meet_join', { p_meeting: meeting.id });
+    if (joinErr) { stream?.getTracks().forEach((t) => t.stop()); setNote(joinErr.message); return; }
     localRef.current = stream; setLocal(stream);
-    await supabase.rpc('meet_set_status', { p_meeting: meeting.id, p_status: 'live' });
     const { data: { session } } = await supabase.auth.getSession();
     if (session) supabase.realtime.setAuth(session.access_token);
     const ch = supabase.channel(`meet:${meeting.id}`, { config: { private: true, broadcast: { self: false }, presence: { key: myPeer } } });
     chRef.current = ch;
     ch.on('broadcast', { event: 'signal' }, ({ payload }) => onSignal(payload))
       .on('broadcast', { event: 'end' }, () => { setNote('The host ended the meeting.'); leave(true); })
+      .on('broadcast', { event: 'caption' }, ({ payload }) => addCaption(payload?.name, payload?.text))
+      .on('broadcast', { event: 'transcribe-off' }, () => { offAt.current = Date.now(); setRoomTranscribing(false); updateMeta({ transcribe: false }); })
       .on('presence', { event: 'sync' }, () => {
         const state = ch.presenceState();
         const peers = Object.keys(state).filter((k) => k !== myPeer);
         const names = {}, sh = {};
         let pres = null;
+        let tr = !!metaRef.current.transcribe;
+        const justOff = Date.now() - offAt.current < 4000;
         peers.forEach((k) => {
           const meta = state[k]?.[state[k].length - 1] || {};
           names[k] = meta.name || 'Guest';
           if (meta.screen) screenPeers.current.add(k);
           if (meta.sharing) sh[k] = true;
+          if (meta.transcribe && !justOff) tr = true;
           if (meta.presenting?.items?.length) pres = { peer: k, byName: meta.name || 'Someone', ...meta.presenting };
         });
-        namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres);
+        namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres); setRoomTranscribing(tr);
         peers.filter((p) => !screenPeers.current.has(p)).forEach((p) => getPeer(p)); // screen shares call us
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
@@ -211,10 +230,73 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     if (chRef.current) { chRef.current.untrack(); supabase.removeChannel(chRef.current); chRef.current = null; }
   }
   function leave(ended) {
+    const alone = !Object.keys(namesRef.current).some((p) => !screenPeers.current.has(p));
+    if (chRef.current) supabase.rpc('meet_leave', { p_meeting: meeting.id, p_alone: alone }).then(() => {}, () => {});
+    stopRec();
     stopAll(); setJoined(false); setRemotes({}); setLocal(null);
     if (!ended) router.push(chatHref || '/meetings');
   }
-  useEffect(() => () => stopAll(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { stopRec(); stopAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keep the meeting marked live while people are in it (empty rooms end on their own after 5 minutes).
+  useEffect(() => {
+    if (!joined) return undefined;
+    const t = setInterval(() => { supabase.rpc('meet_ping', { p_meeting: meeting.id }).then(() => {}, () => {}); }, 60000);
+    return () => clearInterval(t);
+  }, [joined]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function addCaption(name, text) {
+    if (!text) return;
+    const id = Math.random().toString(36).slice(2);
+    setCaptions((c) => [...c.slice(-3), { id, name: name || 'Someone', text }]);
+    setTimeout(() => setCaptions((c) => c.filter((x) => x.id !== id)), 12000);
+  }
+  async function saveLine(text) {
+    const body = text.trim().slice(0, 2000);
+    if (!body) return;
+    addCaption(me.name, body);
+    chRef.current?.send({ type: 'broadcast', event: 'caption', payload: { name: me.name, text: body } });
+    const { error } = await supabase.from('meeting_transcript').insert({ meeting_id: meeting.id, speaker: me.name, body });
+    if (error) console.warn('transcript', error.message);
+  }
+  function startRec() {
+    const R = SpeechRec();
+    if (!R || recRef.current) return;
+    const r = new R();
+    r.continuous = true; r.interimResults = true;
+    r.lang = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+    r.onresult = (e) => {
+      let partial = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) { if (micRef.current) saveLine(res[0].transcript); }
+        else partial += res[0].transcript;
+      }
+      setInterim(micRef.current ? partial : '');
+    };
+    r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { recWanted.current = false; setNote('Your browser blocked the transcriber. Allow the microphone for this site to have your words written down.'); } };
+    r.onend = () => { recRef.current = null; setInterim(''); if (recWanted.current) setTimeout(startRec, 300); };
+    recRef.current = r;
+    try { r.start(); } catch { recRef.current = null; }
+  }
+  function stopRec() { recWanted.current = false; try { recRef.current?.stop(); } catch {} recRef.current = null; setInterim(''); }
+  // Everyone's device transcribes its own person while the room's transcriber is on (and they are not muted).
+  useEffect(() => {
+    micRef.current = mic;
+    // Carry the "transcriber on" flag ourselves, so it stays on when the person who started it leaves.
+    if (joined && roomTranscribing && !metaRef.current.transcribe) updateMeta({ transcribe: true });
+    if (joined && roomTranscribing && mic && canTranscribe && localRef.current?.getAudioTracks().length) { recWanted.current = true; startRec(); }
+    else stopRec();
+  }, [joined, roomTranscribing, mic]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function toggleTranscribe() {
+    if (roomTranscribing) {
+      offAt.current = Date.now();
+      chRef.current?.send({ type: 'broadcast', event: 'transcribe-off', payload: {} });
+      await updateMeta({ transcribe: false }); setRoomTranscribing(false);
+    } else {
+      await updateMeta({ transcribe: true }); setRoomTranscribing(true);
+    }
+  }
 
   function toggleMic() { const t = localRef.current?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; setMic(t.enabled); } }
   function toggleCam() { const t = localRef.current?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; setCam(t.enabled); } }
@@ -276,7 +358,8 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     if (!window.confirm('End the meeting for everyone?')) return;
     chRef.current?.send({ type: 'broadcast', event: 'end', payload: {} });
     await supabase.rpc('meet_set_status', { p_meeting: meeting.id, p_status: 'ended' });
-    leave(false);
+    stopRec(); stopAll(); setJoined(false);
+    router.push(`/meetings/${meeting.id}`);
   }
 
   const count = Object.keys(roster).length + (joined ? 1 : 0);
@@ -286,11 +369,20 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     <div className={`room ${Object.keys(sharers).length || sharing ? 'wide' : ''}`}>
       <div className="room-head">
         <div><b>📹 {meeting.title}</b><div className="muted" style={{ fontSize: '.85rem' }}>{joined ? `${count} in the room` : meeting.status === 'ended' ? 'This meeting has ended' : 'Ready when you are'}</div></div>
-        {chatHref && <a className="btn ghost sm" href={chatHref} target="_blank" rel="noopener noreferrer">💬 Chat</a>}
+        <div className="row-actions">
+          {meeting.status !== 'ended' && <ShareLink id={meeting.id} title={meeting.title} small />}
+          <a className="btn ghost sm" href={`/meetings/${meeting.id}`} target="_blank" rel="noopener noreferrer">📝 Transcript</a>
+          {chatHref && <a className="btn ghost sm" href={chatHref} target="_blank" rel="noopener noreferrer">💬 Chat</a>}
+        </div>
       </div>
       {note && <p className="muted" role="status" style={{ margin: '6px 0' }}>{note}</p>}
 
-      {!joined ? (
+      {!joined && meeting.status === 'ended' ? (
+        <div className="card" style={{ textAlign: 'center' }}>
+          <p><b>This meeting has ended.</b></p>
+          <p className="row-actions" style={{ justifyContent: 'center' }}><a className="btn" href={`/meetings/${meeting.id}`}>📝 Read what was discussed</a><a className="btn ghost" href="/meetings">All meetings</a></p>
+        </div>
+      ) : !joined ? (
         <div className="card" style={{ textAlign: 'center' }}>
           <p>Your browser will ask to use your camera and microphone.</p>
           <button className="btn" onClick={join}>Join {meeting.kind === 'call' ? 'call' : 'meeting'}</button>
@@ -324,8 +416,20 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
             }
             return <div className={`grid-video n${Math.min(tiles.length + 1, 6)}`}>{mine}{tiles.map((p) => tile(p))}</div>;
           })()}
+          {roomTranscribing && showCaptions && (captions.length > 0 || interim) && (
+            <div className="captions" aria-live="polite">
+              {captions.map((c) => <p key={c.id}><b>{c.name}:</b> {c.text}</p>)}
+              {interim && <p className="interim"><b>{me.name}:</b> {interim}</p>}
+            </div>
+          )}
+          {roomTranscribing && (
+            <p className="room-tip"><span className="rec-dot" />Transcriber is on — what people say is written down for everyone in this meeting.
+              {!canTranscribe && ' Your device can’t transcribe, so your own words won’t be written down (use Chrome or Edge on a computer, or Chrome on Android).'}
+              {canTranscribe && !mic && ' You are muted, so nothing of yours is being written.'}
+              {' '}<button type="button" className="btn ghost sm" onClick={() => setShowCaptions((x) => !x)}>{showCaptions ? 'Hide captions' : 'Show captions'}</button></p>
+          )}
           {sharing && <p className="room-tip">🖥 You are sharing your screen. Everyone sees it large. For the sharpest text, share one window or tab and make your text a little bigger (Ctrl/Cmd +).</p>}
-          {!tiles.length && <p className="room-tip">Waiting for others to join… Share this page’s link with invited members.</p>}
+          {!tiles.length && <p className="room-tip">Waiting for others to join… Press 🔗 Share link above and send it to the people you want here.</p>}
           <div className="room-controls" role="toolbar" aria-label="Call controls">
             <button className={`ctl ${mic ? '' : 'off'}`} onClick={toggleMic} disabled={!localRef.current?.getAudioTracks().length} aria-pressed={!mic}>
               <span className="ctl-ico">{mic ? '🎙' : '🔇'}</span><span>{mic ? 'Mute' : 'Unmute'}</span>
@@ -348,6 +452,10 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
               <span className="ctl-ico">{uploading ? '⏳' : myPres ? '⏹' : '📎'}</span><span>{uploading ? 'Uploading…' : myPres ? 'Stop presenting' : 'Present'}</span>
             </button>
             <input ref={fileRef} type="file" accept={ACCEPT} multiple hidden onChange={(e) => presentFiles(e.target.files)} />
+            <button className={`ctl ${roomTranscribing ? 'on' : ''}`} onClick={toggleTranscribe} aria-pressed={roomTranscribing}
+              title="Write down what everyone says, so people who missed the meeting can read it">
+              <span className="ctl-ico">{roomTranscribing ? '⏹' : '📝'}</span><span>{roomTranscribing ? 'Stop transcribing' : 'Transcribe'}</span>
+            </button>
             <button className="ctl leave" onClick={() => leave(false)}><span className="ctl-ico">📞</span><span>Leave</span></button>
             {isHost && <button className="ctl leave" onClick={endForAll}><span className="ctl-ico">⛔</span><span>End for everyone</span></button>}
           </div>

@@ -345,3 +345,14 @@ main.wrap {
 main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .auth-page { background: transparent; }
 .auth-intro { text-shadow: 0 2px 10px rgba(10, 3, 32, 0.85); }
+
+/* Meeting transcript and live captions */
+.transcript { max-height: 70vh; overflow: auto; border-top: 1px solid rgba(0,0,0,.08); padding-top: 6px; }
+.transcript p { margin: 8px 0; line-height: 1.5; }
+.t-time { display: inline-block; min-width: 64px; color: #8a7a6a; font-size: .8rem; }
+.captions { position: relative; margin: 8px auto 0; max-width: 900px; background: rgba(10, 6, 20, .82); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 1.05rem; line-height: 1.4; }
+.captions p { margin: 2px 0; }
+.captions b { color: #f6d36b; }
+.captions .interim { opacity: .7; font-style: italic; }
+.rec-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e33; margin-right: 6px; animation: recblink 1.2s infinite; }
+@keyframes recblink { 50% { opacity: .25; } }
