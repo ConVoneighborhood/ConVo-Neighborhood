@@ -2,12 +2,13 @@
 // Everything you build on the portal shows up here automatically: workstations, messages,
 // video calls (camera + microphone), Present, the Library and more.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
 import * as ExpoLinking from 'expo-linking';
+import { startScreenShare, stopScreenShare } from './screenShare';
 
 const SITE = 'https://convo-neighborhood.vercel.app';
 const HOME = `${SITE}/dashboard`;
@@ -15,11 +16,31 @@ const OUR_HOSTS = ['convo-neighborhood.vercel.app', 'convo-neighborhood-portal.v
 const SUPABASE_HOST = 'kdctghthbbdcnbvkdzdp.supabase.co';
 
 const hostOf = (u) => { try { return new URL(u).host; } catch { return ''; } };
+// Tells the portal it runs inside the app, and which phone features the app adds (Android screen sharing).
+const BOOT = `window.CVNApp = { version: '1.1', screenShare: ${Platform.OS === 'android'} }; true;`;
 
 export default function App() {
   const web = useRef(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [offline, setOffline] = useState(false);
+
+  // The meeting page asks the app to share the phone screen; the app answers with the sharing state.
+  const tellPage = useCallback((detail) => {
+    web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('cvn-native', { detail: ${JSON.stringify(detail)} })); true;`);
+  }, []);
+  const onMessage = useCallback(async (e) => {
+    if (!OUR_HOSTS.includes(hostOf(e.nativeEvent.url))) return; // only our own portal may ask
+    let msg; try { msg = JSON.parse(e.nativeEvent.data); } catch { return; }
+    if (msg?.type === 'cvn-screen-start' && Platform.OS === 'android') {
+      try { await startScreenShare(msg, (on) => tellPage({ type: 'screen-state', on })); }
+      catch (err) {
+        const denied = /NotAllowed|denied|cancel/i.test(String(err?.name || err?.message || err));
+        tellPage({ type: 'screen-state', on: false, error: denied ? 'Screen sharing was cancelled.' : `Couldn’t share the screen: ${err?.message || err}` });
+      }
+    } else if (msg?.type === 'cvn-screen-stop') {
+      await stopScreenShare();
+    }
+  }, [tellPage]);
 
   const go = useCallback((url) => {
     web.current?.injectJavaScript(`window.location.href = ${JSON.stringify(url)}; true;`);
@@ -85,7 +106,9 @@ export default function App() {
           <WebView
             ref={web}
             source={{ uri: HOME }}
-            applicationNameForUserAgent="CVNApp/1.0"
+            applicationNameForUserAgent="CVNApp/1.1"
+            injectedJavaScriptBeforeContentLoaded={BOOT}
+            onMessage={onMessage}
             originWhitelist={['https://*', 'http://*', 'cvnapp://*', 'about:*', 'blob:*', 'data:*']}
             javaScriptEnabled
             domStorageEnabled

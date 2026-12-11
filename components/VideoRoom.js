@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/supabase/env';
 import { PresentView, uploadFiles, ACCEPT } from '@/components/Presenter';
 
 // In-house video: browser-to-browser (WebRTC) with Supabase Realtime as the private signaling channel.
@@ -64,6 +65,20 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const localRef = useRef(null);
   const screenRef = useRef(null);
   const namesRef = useRef({});
+  const screenPeers = useRef(new Set()); // phone-app screen shares: they only send, so we never offer to them
+  // Inside the CVN phone app (Android), the app itself captures the phone screen and joins as a "screen" participant.
+  const nativeShare = typeof window !== 'undefined' && !!window.CVNApp?.screenShare && !!window.ReactNativeWebView;
+  const [nativeSharing, setNativeSharing] = useState(false);
+  useEffect(() => {
+    if (!nativeShare) return undefined;
+    const on = (e) => {
+      const d = e.detail || {};
+      if (d.type === 'screen-state') { setNativeSharing(!!d.on); if (d.error) setNote(d.error); }
+    };
+    window.addEventListener('cvn-native', on);
+    return () => window.removeEventListener('cvn-native', on);
+  }, [nativeShare]);
+  const postNative = (msg) => window.ReactNativeWebView?.postMessage(JSON.stringify(msg));
 
   const send = (payload) => chRef.current?.send({ type: 'broadcast', event: 'signal', payload: { ...payload, from: myPeer } });
 
@@ -79,6 +94,19 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     const pc = new RTCPeerConnection({ iceServers });
     const entry = { pc, makingOffer: false, ignoreOffer: false, videoSender: null, remote: new MediaStream() };
     pcs.current.set(peer, entry);
+    if (screenPeers.current.has(peer)) {
+      // A phone-app screen share: it sends one video and needs nothing from us.
+      pc.onicecandidate = ({ candidate }) => { if (candidate) send({ to: peer, candidate: candidate.toJSON() }); };
+      pc.ontrack = ({ track }) => {
+        const rs = entry.remote;
+        rs.getTracks().filter((t) => t.kind === track.kind && t.id !== track.id).forEach((t) => rs.removeTrack(t));
+        if (!rs.getTracks().includes(track)) rs.addTrack(track);
+        track.onunmute = () => setRemotes((r) => ({ ...r, [peer]: { stream: rs, v: (r[peer]?.v || 0) + 1 } }));
+        setRemotes((r) => ({ ...r, [peer]: { stream: rs, v: (r[peer]?.v || 0) + 1 } }));
+      };
+      pc.onconnectionstatechange = () => setStates((x) => ({ ...x, [peer]: pc.connectionState }));
+      return entry;
+    }
     const stream = localRef.current;
     const audio = stream?.getAudioTracks()[0];
     const video = stream?.getVideoTracks()[0];
@@ -115,8 +143,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     return entry;
   }
 
-  async function onSignal({ from, to, description, candidate }) {
+  async function onSignal({ from, to, description, candidate, screen }) {
     if (to !== myPeer || from === myPeer) return;
+    if (screen) screenPeers.current.add(from);
     const entry = getPeer(from);
     const pc = entry.pc;
     const polite = myPeer < from;
@@ -160,11 +189,12 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
         peers.forEach((k) => {
           const meta = state[k]?.[state[k].length - 1] || {};
           names[k] = meta.name || 'Guest';
+          if (meta.screen) screenPeers.current.add(k);
           if (meta.sharing) sh[k] = true;
           if (meta.presenting?.items?.length) pres = { peer: k, byName: meta.name || 'Someone', ...meta.presenting };
         });
         namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres);
-        peers.forEach((p) => getPeer(p));
+        peers.filter((p) => !screenPeers.current.has(p)).forEach((p) => getPeer(p)); // screen shares call us
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
       .subscribe(async (status) => {
@@ -174,6 +204,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   }
 
   function stopAll() {
+    if (nativeShare) postNative({ type: 'cvn-screen-stop' });
     pcs.current.forEach((e) => e.pc.close()); pcs.current.clear();
     localRef.current?.getTracks().forEach((t) => t.stop());
     screenRef.current?.getTracks().forEach((t) => t.stop());
@@ -233,6 +264,14 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     } catch { /* cancelled */ }
   }
   shareRef.current = toggleShare;
+  async function toggleNativeShare() {
+    if (nativeSharing) { postNative({ type: 'cvn-screen-stop' }); return; }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { setNote('Please sign in again to share your screen.'); return; }
+    setNote('');
+    postNative({ type: 'cvn-screen-start', meetingId: meeting.id, userId: me.id, name: me.name, accessToken: session.access_token,
+      iceServers, supabaseUrl: SUPABASE_URL, supabaseKey: SUPABASE_KEY });
+  }
   async function endForAll() {
     if (!window.confirm('End the meeting for everyone?')) return;
     chRef.current?.send({ type: 'broadcast', event: 'end', payload: {} });
@@ -294,7 +333,12 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
             <button className={`ctl ${cam ? '' : 'off'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length} aria-pressed={!cam}>
               <span className="ctl-ico">{cam ? '📷' : '🚫'}</span><span>{cam ? 'Camera off' : 'Camera on'}</span>
             </button>
-            {(typeof navigator === 'undefined' || navigator.mediaDevices?.getDisplayMedia) && (
+            {nativeShare && (
+              <button className={`ctl ${nativeSharing ? 'on' : ''}`} onClick={toggleNativeShare} aria-pressed={nativeSharing}>
+                <span className="ctl-ico">{nativeSharing ? '⏹' : '📱'}</span><span>{nativeSharing ? 'Stop sharing' : 'Share screen'}</span>
+              </button>
+            )}
+            {!nativeShare && (typeof navigator === 'undefined' || navigator.mediaDevices?.getDisplayMedia) && (
               <button className={`ctl ${sharing ? 'on' : ''}`} onClick={toggleShare} aria-pressed={sharing}>
                 <span className="ctl-ico">{sharing ? '⏹' : '🖥'}</span><span>{sharing ? 'Stop sharing' : 'Share screen'}</span>
               </button>
@@ -307,7 +351,8 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
             <button className="ctl leave" onClick={() => leave(false)}><span className="ctl-ico">📞</span><span>Leave</span></button>
             {isHost && <button className="ctl leave" onClick={endForAll}><span className="ctl-ico">⛔</span><span>End for everyone</span></button>}
           </div>
-          {typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">📱 On a phone, use 📎 <b>Present</b> to show a photo, screenshot or document to everyone. (Phones can’t share their live screen from a web page.)</p>}
+          {nativeSharing && <p className="room-tip">📱 You are sharing your phone screen. Everyone sees it large. Switch to any app to show it; come back here and tap Stop sharing when done.</p>}
+          {!nativeShare && typeof navigator !== 'undefined' && !navigator.mediaDevices?.getDisplayMedia && <p className="room-tip">📱 On a phone, use 📎 <b>Present</b> to show a photo, screenshot or document to everyone. (To share your live phone screen, use the ConVo Neighborhood app on Android.)</p>}
         </>
       )}
     </div>
