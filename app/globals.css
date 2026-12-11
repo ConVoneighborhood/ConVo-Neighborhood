@@ -322,27 +322,26 @@ html, body { overflow-x: clip; }
 .shelves a { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; text-decoration: none; color: inherit; font-size: .9rem; }
 .shelves a.on { background: #7a4fc2; border-color: #7a4fc2; color: #fff; }
 
-/* The CVN creative studio (branding, consulting, software) fills the portal behind everything; the workstation scrolls over it on a panel. */
-html { background: #1b0f30; }
+/* A full-page scene fills the portal behind everything (see components/HoodStrip.js); the workstation sits
+   on a panel just under the header and scrolls over it. */
+html { background: #2a1810; }
 body { background: transparent; }
-:root { --hdr: 60px; --peek: 64px; }
 .hood-strip { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #2a1810; }
-.hood-frame { position: absolute; inset: 0 0 var(--peek) 0; overflow: hidden; background: #1b0f30 url('/images/cvn-studio.svg') center bottom / cover no-repeat; }
+.hood-frame { position: absolute; inset: 0; overflow: hidden; background: center / cover no-repeat; }
+.scene-studio .hood-frame { background-position: center bottom; }
 main.wrap {
-  /* The first screen shows the whole city and its traffic; the workstation peeks in at the bottom and rolls up over it. */
-  margin-top: calc(100svh - var(--hdr) - var(--peek));
+  margin-top: clamp(18px, 4vh, 40px);
   margin-bottom: 40px;
-  background: rgba(255, 252, 247, 0.96);
+  background: rgba(255, 252, 247, 0.86);
   border-radius: 26px;
-  box-shadow: 0 18px 60px rgba(10, 3, 32, 0.55), 0 0 0 3px rgba(255, 123, 234, 0.35);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  box-shadow: 0 18px 60px rgba(20, 10, 4, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
 }
 @media (max-width: 700px) {
-  :root { --hdr: 106px; }
-  main.wrap { margin-inline: 10px; border-radius: 20px; padding-inline: 14px; }
+  main.wrap { margin-inline: 10px; margin-top: 12px; border-radius: 20px; padding-inline: 14px; }
 }
-/* Sign-in and sign-up float over the city instead of an orange wall. */
+/* Sign-in and sign-up float over the scene instead of an orange wall. */
 main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .auth-page { background: transparent; }
 .auth-intro { text-shadow: 0 2px 10px rgba(10, 3, 32, 0.85); }
