@@ -322,12 +322,12 @@ html, body { overflow-x: clip; }
 .shelves a { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; text-decoration: none; color: inherit; font-size: .9rem; }
 .shelves a.on { background: #7a4fc2; border-color: #7a4fc2; color: #fff; }
 
-/* The city scene fills the whole portal behind everything; the workstation scrolls over it on a panel. */
-html { background: #1a0b40; }
+/* The CVN creative studio (branding, consulting, software) fills the portal behind everything; the workstation scrolls over it on a panel. */
+html { background: #1b0f30; }
 body { background: transparent; }
 :root { --hdr: 60px; --peek: 64px; }
-.hood-strip { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #3c1f8f; }
-.hood-frame { position: absolute; inset: 0 0 var(--peek) 0; overflow: hidden; background: #1a0b40 url('/images/neighborhood-strip.webp') center bottom / cover no-repeat; }
+.hood-strip { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #2a1810; }
+.hood-frame { position: absolute; inset: 0 0 var(--peek) 0; overflow: hidden; background: #1b0f30 url('/images/cvn-studio.svg') center bottom / cover no-repeat; }
 main.wrap {
   /* The first screen shows the whole city and its traffic; the workstation peeks in at the bottom and rolls up over it. */
   margin-top: calc(100svh - var(--hdr) - var(--peek));
