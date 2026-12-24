@@ -225,7 +225,13 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #fbd0b4; border-c
 .foot-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; padding: 28px 20px 20px !important; }
 .foot-brand { display: flex; align-items: center; gap: 14px; font-family: var(--font-serif); max-width: 34ch; }
 .foot-brand img { width: 60px; height: 60px; flex: none; }
-.foot-contact { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; }
+.foot-contact { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.foot-reach { display: grid; gap: 12px; justify-items: start; }
+.sitefoot .foot-phone { display: inline-flex; align-items: center; gap: 14px; color: #f6d58a; font-family: var(--font-display, 'Roboto', Arial, sans-serif); font-weight: 900; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); line-height: 1; transition: transform .15s ease; }
+.sitefoot .foot-phone small { display: block; margin-bottom: 4px; font: 800 .75rem 'Open Sans', Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.sitefoot .foot-phone:hover { color: #fff; text-decoration: none; transform: scale(1.03); }
+.foot-phone-icon { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; color: #2f2219; background: #e9b949; box-shadow: 0 0 0 6px rgba(233, 185, 73, .25); }
+.sitefoot .foot-phone:hover .foot-phone-icon { background: #fff; }
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; padding: 14px 20px !important; border-top: 1px solid rgba(255, 255, 255, .2); font-weight: 600; }
 .sitefoot .foot-careers { padding: 2px 14px; border-radius: 999px; background: var(--light-gold); color: var(--espresso); }
 .foot-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 14px 20px 0 !important; border-top: 1px solid rgba(255, 255, 255, .2); font-size: .85rem; }
@@ -235,6 +241,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #fbd0b4; border-c
   .brand-coin { width: 46px; height: 46px; }
   .foot-top, .foot-legal { justify-content: center; text-align: center; }
   .foot-contact { justify-content: center; }
+  .foot-reach { justify-items: center; }
 }
 
 /* Log in and sign up: the website's orange two-column panel */

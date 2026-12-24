@@ -67,6 +67,7 @@ export default async function RootLayout({ children }) {
               <nav className="topnav" aria-label="Website">
                 <a href="/services/">Services</a>
                 <a href="/contact/">Contact</a>
+                <a href="tel:+14045795849" style={{ fontWeight: 900 }}>📞 (404) 579-5849</a>
                 <a href="/login">Log in</a>
                 <a href="/register" className="btn" style={{ padding: '6px 16px' }}>Create digital key</a>
               </nav>
@@ -81,18 +82,26 @@ export default async function RootLayout({ children }) {
               <img src="/images/cvn-coin-256.png" alt="ConVo Neighborhood" width="64" height="64" />
               <span>{firm?.tagline || 'We just wanna start the conversation… the rest is history.'}</span>
             </a>
-            <ul className="foot-contact">
-              <li><a href="tel:+16693867921">+1 (669) 386-7921</a></li>
-              <li><a href={`mailto:${firm?.email || 'convoneighborhood@gmail.com'}`}>{firm?.email || 'convoneighborhood@gmail.com'}</a></li>
-              <li>{firm?.city || 'Austin, Texas'} and remote</li>
-            </ul>
+            <div className="foot-reach">
+              <a className="foot-phone" href="tel:+14045795849" aria-label="Call ConVo Neighborhood at (404) 579-5849">
+                <span className="foot-phone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+                </span>
+                <span><small>Call or text us</small>(404) 579-5849</span>
+              </a>
+              <ul className="foot-contact">
+                <li><a href={`mailto:${firm?.email || 'convoneighborhood@gmail.com'}`}>{firm?.email || 'convoneighborhood@gmail.com'}</a></li>
+                <li>Brand and Digital Consultancy serving contractors, brand ambassadors and partners worldwide</li>
+                <li>Business mailing address: Austin, TX (mail only)</li>
+              </ul>
+            </div>
           </div>
           <nav className="wrap foot-links" aria-label="Footer">
             <a href="/">Home</a><a href="/services/">Services</a><a href="/how-we-work/">How we work</a><a href="/neighborhood/">The Neighborhood</a>
             <a href="/support/">Support</a><a href="/contact/">Contact</a><a href="/careers/" className="foot-careers">Careers</a>
           </nav>
           <div className="wrap foot-legal">
-            <p>© {year} {firm?.name || 'ConVo Neighborhood'}. Branding • Consulting • Business Development.</p>
+            <p>© {year} {firm?.name || 'ConVo Neighborhood'}. Brand and Digital Consultancy. Branding • Websites &amp; Apps • Consulting • Business Development.</p>
             <p><a href="/terms/">Terms of use</a> / <a href="/privacy/">Privacy policy</a></p>
           </div>
         </footer>
