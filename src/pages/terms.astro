@@ -52,8 +52,8 @@ const sections = [
 
     <h2 id="about">1. Who we are and what these terms cover</h2>
     <p>
-      ConVo Neighborhood (“CVN,” “ConVo,” “we,” “our” or “us”) is a branding, consulting and business development firm
-      based in {site.city}. These Terms of Use (“Terms”) apply to:
+      ConVo Neighborhood (“CVN,” “ConVo,” “we,” “our” or “us”) is a brand and digital consultancy with a business mailing
+      address in {site.city}. These Terms of Use (“Terms”) apply to:
     </p>
     <ul>
       <li>our website at {site.domain} and any of its preview or test addresses (the “Site”);</li>
@@ -343,8 +343,8 @@ const sections = [
     <p>Questions about these Terms? Talk to us:</p>
     <ul>
       <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
-      <li>Phone: <a href={site.phoneHref}>{site.phoneDisplay}</a></li>
-      <li>ConVo Neighborhood, {site.city}</li>
+      <li>Phone: <a href={site.phoneHref} data-call>{site.phoneDisplay}</a></li>
+      <li>Mail: ConVo Neighborhood, {site.mailingStreet ? `${site.mailingStreet}, ` : ''}{site.mailingCity}</li>
     </ul>
   </LegalBody>
 </Layout>

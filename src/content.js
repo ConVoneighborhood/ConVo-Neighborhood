@@ -19,7 +19,7 @@ export const featured = [
     key: 'software',
     label: 'Software',
     title: 'Let’s build what comes next.',
-    body: 'Websites, platforms and the next generation of software engineers, trained in-house.',
+    body: 'Websites, web apps, platforms and the next generation of software engineers, trained in-house.',
     band: 'gold',
   },
 ];
@@ -79,7 +79,7 @@ export const departments = [
     name: 'Website & Technology Development',
     summary: 'The digital side of your business, built and looked after.',
     items: [
-      'Business websites and online stores',
+      'Business websites, web apps and online stores',
       'Domain, hosting and website maintenance',
       'Online payments',
       'CRM setup and client portals',
@@ -192,12 +192,12 @@ const tiers = (a, b, c) => [
 export const services = [
   {
     id: 'website',
-    name: 'Website Development',
+    name: 'Website & App Development',
     lottie: 'svc-website',
-    blurb: 'A website that works as hard as you do: designed, built, launched and looked after.',
+    blurb: 'Websites and web apps that work as hard as you do: designed, built, launched and looked after.',
     tiers: tiers(500, 750, 1000),
     photo: 'photo-tech',
-    forWho: 'Small businesses, creators and founders who need a site that looks professional and is easy to update.',
+    forWho: 'Small businesses, contractors, creators and founders who need a site or web app that looks professional and is easy to update.',
     includes: [
       'A custom design in your brand colors and fonts',
       'Mobile-friendly pages that load fast',

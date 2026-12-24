@@ -44,8 +44,8 @@ const sections = [
 
     <h2 id="scope">1. Who we are and what this policy covers</h2>
     <p>
-      ConVo Neighborhood (“CVN,” “we,” “our” or “us”) is a branding, consulting and business development firm based in
-      {' '}{site.city}. This policy applies to information we collect through our website at {site.domain} (including preview
+      ConVo Neighborhood (“CVN,” “we,” “our” or “us”) is a brand and digital consultancy with a business mailing address
+      in {site.city}. This policy applies to information we collect through our website at {site.domain} (including preview
       and test addresses), the Neighborhood Portal, our services, workshops and events, and when you contact us by phone,
       text, email, video call or social media. It does not cover third-party sites or services we link to, which have their
       own policies.
@@ -252,8 +252,8 @@ const sections = [
     <p>Questions, requests or concerns about your privacy? Talk to us:</p>
     <ul>
       <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
-      <li>Phone: <a href={site.phoneHref}>{site.phoneDisplay}</a></li>
-      <li>ConVo Neighborhood, {site.city}</li>
+      <li>Phone: <a href={site.phoneHref} data-call>{site.phoneDisplay}</a></li>
+      <li>Mail: ConVo Neighborhood, {site.mailingStreet ? `${site.mailingStreet}, ` : ''}{site.mailingCity}</li>
     </ul>
   </LegalBody>
 </Layout>

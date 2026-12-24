@@ -5,11 +5,12 @@ import { site } from '../site.js';
 
 const topics = [
   { value: 'general', label: 'Not sure yet, let’s talk' },
+  { value: 'callback', label: 'Please call me back (add your phone number below)' },
   { value: 'order', label: 'Place an order' },
   { value: 'quote', label: 'Request a quote' },
   { value: 'consulting', label: 'Business consulting or a business plan' },
   { value: 'branding', label: 'Branding and creative' },
-  { value: 'web', label: 'A website or software' },
+  { value: 'web', label: 'A website, web app or software' },
   { value: 'marketing', label: 'Marketing and analytics' },
   { value: 'jobs', label: 'Job seeker or career support' },
   { value: 'packages', label: 'Annual packages and pricing' },
@@ -24,7 +25,7 @@ const topics = [
 
 <Layout banner={false}
   title="Contact"
-  description="Start a conversation with ConVo Neighborhood. Call +1 (669) 386-7921 or send us a message."
+  description="Start a conversation with ConVo Neighborhood. Call (404) 579-5849 or send us a message."
 >
   <PageHeader
     label="Contact"
@@ -35,7 +36,7 @@ const topics = [
   <section class="section">
     <div class="wrap contact-grid">
       <div class="ways">
-        <a class="way sticker" href={site.phoneHref}>
+        <a class="way sticker" href={site.phoneHref} data-call>
           <span class="way-label">Call or text</span>
           <span class="way-value">{site.phoneDisplay}</span>
         </a>
@@ -45,7 +46,12 @@ const topics = [
         </a>
         <div class="way sticker static">
           <span class="way-label">Where we work</span>
-          <span class="way-value">{site.city}, and remote across the U.S.</span>
+          <span class="way-value">Remote, worldwide</span>
+        </div>
+        <div class="way sticker static">
+          <span class="way-label">Business mailing address</span>
+          <span class="way-value">{site.mailingStreet ? `${site.mailingStreet}, ` : ''}{site.mailingCity}</span>
+          <span class="way-note">Mail only. We do not have a walk-in office.</span>
         </div>
       </div>
 
@@ -179,6 +185,11 @@ const topics = [
     font-family: var(--font-display);
     font-size: clamp(1.3rem, 1.1rem + 1vw, 1.7rem);
     line-height: 1.2;
+  }
+
+  .way-note {
+    font-size: 0.92rem;
+    color: var(--brown-soft);
   }
 
   .way-value.email {

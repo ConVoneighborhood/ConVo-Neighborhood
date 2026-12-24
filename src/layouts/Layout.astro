@@ -5,6 +5,8 @@ import Footer from '../components/Footer.astro';
 import HoodBanner from '../components/HoodBanner.astro';
 import IconBand from '../components/IconBand.astro';
 import KeyFab from '../components/KeyFab.astro';
+import CallFab from '../components/CallFab.astro';
+import CallMenu from '../components/CallMenu.astro';
 import { site } from '../site.js';
 
 interface Props {
@@ -22,9 +24,9 @@ const {
   banner = true,
   noindex = false,
   icons = true,
-  description = 'ConVo Neighborhood is a branding, consulting and business development firm in Austin, Texas. Let’s start a conversation.',
+  description = 'ConVo Neighborhood is a brand and digital consultancy: branding, website and app development, consulting and business development for contractors, brand ambassadors and partners worldwide.',
 } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Branding, Consulting & Business Development`;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}: Branding, Websites & Apps, Consulting`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 ---
 
@@ -49,7 +51,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <meta property="og:image" content={`${site.url}/images/share-card.jpg`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ConVo Neighborhood: branding, consulting and business development" />
+    <meta property="og:image:alt" content="ConVo Neighborhood, a brand and digital consultancy" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -73,19 +75,21 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
           name: site.name,
           url: site.url,
           email: site.email,
-          telephone: '+1-669-386-7921',
+          telephone: '+1-404-579-5849',
           logo: `${site.url}/images/cvn-coin.png`,
           image: `${site.url}/images/share-card.jpg`,
           slogan: site.slogan,
-          description: 'Branding, consulting and business development firm in Austin, Texas, serving clients across the United States and worldwide.',
-          address: { '@type': 'PostalAddress', addressLocality: 'Austin', addressRegion: 'TX', addressCountry: 'US' },
-          areaServed: [
-            { '@type': 'City', name: 'Austin, Texas' },
-            { '@type': 'State', name: 'Texas' },
-            { '@type': 'Country', name: 'United States' },
-            'Worldwide',
+          description: 'Brand and digital consultancy offering branding, website and app development, consulting and business development to contractors, brand ambassadors and partners worldwide. Business mailing address in Austin, Texas.',
+          address: { '@type': 'PostalAddress', name: 'Business mailing address', ...(site.mailingStreet ? { streetAddress: site.mailingStreet } : {}), addressLocality: 'Austin', addressRegion: 'TX', addressCountry: 'US' },
+          alternateName: `${site.name}, ${site.tagline}`,
+          areaServed: [{ '@type': 'Country', name: 'United States' }, 'Worldwide'],
+          audience: [
+            { '@type': 'BusinessAudience', audienceType: 'Contractors' },
+            { '@type': 'BusinessAudience', audienceType: 'Brand ambassadors' },
+            { '@type': 'BusinessAudience', audienceType: 'Partners' },
           ],
-          knowsAbout: ['Branding', 'Business consulting', 'Business development', 'Website development', 'Logo design', 'Marketing', 'Business plans'],
+          contactPoint: { '@type': 'ContactPoint', telephone: '+1-404-579-5849', contactType: 'customer service', areaServed: 'Worldwide', availableLanguage: 'English' },
+          knowsAbout: ['Branding', 'Website development', 'Web app development', 'Business consulting', 'Business development', 'Logo design', 'Marketing', 'Business plans'],
         },
         {
           '@type': 'WebSite',
@@ -106,6 +110,8 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
       {icons && <IconBand />}
     </main>
     <KeyFab />
+    <CallFab />
+    <CallMenu />
     <Footer />
   </body>
 </html>

@@ -3,12 +3,22 @@ export const site = {
   domain: 'convoneighborhood.com',
   url: 'https://convoneighborhood.com',
   email: 'convoneighborhood@gmail.com',
-  phoneDisplay: '+1 (669) 386-7921',
-  phoneHref: 'tel:+16693867921',
+  // What we are, shown under the business name in the header and everywhere the brand appears.
+  tagline: 'Brand and Digital Consultancy',
+  // Who we serve.
+  audience: 'Serving contractors, brand ambassadors and partners worldwide',
+  phoneDisplay: '(404) 579-5849',
+  phoneIntl: '+1 (404) 579-5849',
+  phoneHref: 'tel:+14045795849',
+  smsHref: 'sms:+14045795849',
+  // Austin is a business mailing address only: we have no walk-in office.
+  // Fill in mailingStreet (for example a P.O. Box) when it is ready; it then shows on Contact, Terms and Privacy.
+  mailingStreet: '',
+  mailingCity: 'Austin, TX',
   city: 'Austin, Texas',
   // Our slogan. Shown as a branded quote (src/components/Slogan.astro) and in the footer.
   slogan: 'We just want to start the conversation… the rest is history!',
-  services: ['Branding', 'Consulting', 'Business Development'],
+  services: ['Branding', 'Website & App Development', 'Consulting', 'Business Development'],
   // A Box of Businesses (ABOB), our public brand. Listed in the business plan; confirm before launch.
   abobUrl: 'https://aboxofbusinesses.com',
   // Home page intro video. A placeholder until our own YouTube channel has videos: swap in the ID

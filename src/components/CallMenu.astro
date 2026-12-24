@@ -1,0 +1,195 @@
+---
+// One shared "how would you like to reach us?" box for every phone link (anything with data-call).
+// Phones and tablets dial straight away. Computers (mouse or trackpad) get this box instead, because a
+// computer can only place a call through an app such as FaceTime (Mac + iPhone), Phone Link (Windows +
+// Android phone), Google Voice or Skype.
+import { site } from '../site.js';
+---
+
+<div class="call-menu" id="call-menu" role="dialog" aria-modal="false" aria-labelledby="call-menu-title" hidden>
+  <button class="call-close" type="button" aria-label="Close">×</button>
+  <p class="call-kicker">Let’s start the conversation</p>
+  <p class="call-number" id="call-menu-title">{site.phoneDisplay}</p>
+  <div class="call-actions">
+    <a class="call-act primary" href={site.phoneHref}>
+      <span aria-hidden="true">📞</span> Call from this computer
+    </a>
+    <button class="call-act" type="button" data-copy={site.phoneIntl}>
+      <span aria-hidden="true">📋</span> <span class="copy-text">Copy the number</span>
+    </button>
+    <a class="call-act" href={site.smsHref}>
+      <span aria-hidden="true">💬</span> Send a text
+    </a>
+    <a class="call-act" href="/contact/?topic=callback">
+      <span aria-hidden="true">↩️</span> Ask us to call you
+    </a>
+  </div>
+  <p class="call-help">
+    Calling from a computer opens FaceTime on a Mac, Phone Link on Windows, or Google Voice or Skype if you use them.
+    On your phone, just tap the number.
+  </p>
+</div>
+
+<script>
+  const menu = document.getElementById('call-menu');
+  if (menu) {
+    // Computers have a precise pointer and hover; phones and tablets do not.
+    const isComputer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let opener: HTMLElement | null = null;
+
+    const close = () => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      opener?.focus();
+      opener = null;
+    };
+
+    const open = (from: HTMLElement) => {
+      opener = from;
+      menu.hidden = false;
+      const r = from.getBoundingClientRect();
+      const w = menu.offsetWidth;
+      const h = menu.offsetHeight;
+      let left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+      let top = r.bottom + 12;
+      if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 12);
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.querySelector<HTMLElement>('.call-act')?.focus();
+    };
+
+    document.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLElement>('[data-call]');
+      if (link) {
+        if (!isComputer()) return; // phones dial right away
+        e.preventDefault();
+        if (!menu.hidden && opener === link) close();
+        else open(link);
+        return;
+      }
+      if (!menu.hidden && !menu.contains(e.target as Node)) close();
+    });
+
+    menu.querySelector('.call-close')?.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+    window.addEventListener('scroll', close, { passive: true });
+    window.addEventListener('resize', close);
+
+    const copyBtn = menu.querySelector<HTMLButtonElement>('[data-copy]');
+    copyBtn?.addEventListener('click', async () => {
+      const text = copyBtn.dataset.copy || '';
+      const label = copyBtn.querySelector('.copy-text')!;
+      try {
+        await navigator.clipboard.writeText(text);
+        label.textContent = 'Copied!';
+      } catch {
+        label.textContent = text;
+      }
+      setTimeout(() => (label.textContent = 'Copy the number'), 2200);
+    });
+  }
+</script>
+
+<style>
+  .call-menu {
+    position: fixed;
+    z-index: 90;
+    width: min(330px, calc(100vw - 24px));
+    padding: 20px 20px 16px;
+    background: #fff;
+    border: 3px solid var(--espresso);
+    border-radius: 22px;
+    box-shadow: 8px 8px 0 var(--espresso);
+  }
+
+  .call-menu[hidden] {
+    display: none;
+  }
+
+  .call-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--espresso);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .call-close:hover {
+    background: var(--paper);
+  }
+
+  .call-kicker {
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sunset-deep);
+  }
+
+  .call-number {
+    margin: 4px 0 14px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--espresso);
+  }
+
+  .call-actions {
+    display: grid;
+    gap: 8px;
+  }
+
+  .call-act {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    font: 700 0.98rem var(--font-label);
+    color: var(--espresso);
+    text-align: left;
+    text-decoration: none;
+    background: var(--paper);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  .call-act:hover,
+  .call-act:focus-visible {
+    color: var(--espresso);
+    border-color: var(--header-orange);
+  }
+
+  .call-act.primary {
+    color: #fff;
+    background: var(--header-orange);
+  }
+
+  .call-act.primary:hover,
+  .call-act.primary:focus-visible {
+    color: #fff;
+    background: var(--sunset-deep);
+    border-color: var(--sunset-deep);
+  }
+
+  .call-help {
+    margin: 12px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--brown-soft);
+  }
+</style>

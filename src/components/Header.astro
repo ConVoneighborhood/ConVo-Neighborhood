@@ -1,5 +1,6 @@
 ---
-import { nav, logo } from '../site.js';
+import { nav, logo, site } from '../site.js';
+import PhoneLink from './PhoneLink.astro';
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 ---
@@ -8,12 +9,19 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   <div class="bar">
     <a href="/" class="home-link" aria-label="ConVo Neighborhood home">
       <img src={logo.src} alt="" width="256" height="256" class="coin" />
+      <span class="brand-text">
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-tag">{site.tagline}</span>
+      </span>
     </a>
+
+    <div class="bar-phone"><PhoneLink variant="header" label="Call or text" /></div>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
       <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
   </div>
+  <div class="band-phone"><PhoneLink variant="band" /></div>
 
   <nav id="site-nav" class="site-nav" aria-label="Main">
     <ul>
@@ -73,8 +81,71 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   }
 
   .home-link {
-    display: block;
-    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin-right: auto;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 32px;
+  }
+
+  .home-link:hover {
+    color: #fff;
+  }
+
+  .brand-text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    line-height: 1.05;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.55rem);
+    letter-spacing: 0.01em;
+  }
+
+  .brand-tag {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: clamp(0.7rem, 0.62rem + 0.3vw, 0.86rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--espresso);
+  }
+
+  .band-phone {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .bar-phone {
+      display: none;
+    }
+
+    .band-phone {
+      display: block;
+    }
+
+    .bar {
+      gap: 10px;
+      min-height: 70px;
+    }
+
+    .coin {
+      width: 50px !important;
+      height: 50px !important;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .brand-tag {
+      letter-spacing: 0.06em;
+    }
   }
 
   .coin {

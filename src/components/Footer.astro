@@ -1,5 +1,6 @@
 ---
 import { site, nav, logo } from '../site.js';
+import PhoneLink from './PhoneLink.astro';
 const year = new Date().getFullYear();
 // Careers lives only here in the footer: it is not in the menu.
 const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', label: 'Careers' }, { href: '/job-seekers/', label: 'Job Seekers' }];
@@ -9,13 +10,20 @@ const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', 
   <div class="wrap top">
     <a class="brand" href="/">
       <img src={logo.src} alt={logo.alt} width="256" height="256" class="coin" loading="lazy" />
-      <span class="motto">“{site.slogan}”</span>
+      <span class="brand-copy">
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-tag">{site.tagline}</span>
+        <span class="motto">“{site.slogan}”</span>
+      </span>
     </a>
-    <ul class="contact" aria-label="Talk to us">
-      <li><a href={site.phoneHref}>{site.phoneDisplay}</a></li>
-      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-      <li>{site.city} and remote</li>
-    </ul>
+    <div class="reach">
+      <PhoneLink variant="footer" label="Call or text us" />
+      <ul class="contact" aria-label="More ways to reach us">
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li>{site.audience}</li>
+        <li>Business mailing address: {site.mailingStreet ? `${site.mailingStreet}, ` : ''}{site.mailingCity} (mail only)</li>
+      </ul>
+    </div>
   </div>
 
   <nav class="wrap links" aria-label="Footer">
@@ -27,14 +35,14 @@ const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', 
   </nav>
 
   <div class="wrap legal">
-    <p>© {year} ConVo Neighborhood. Branding • Consulting • Business Development.</p>
+    <p>© {year} ConVo Neighborhood, a {site.tagline.toLowerCase()}. Branding • Websites &amp; Apps • Consulting • Business Development.</p>
     <p><a href="/terms/">Terms of use</a> <span aria-hidden="true">/</span> <a href="/privacy/">Privacy policy</a></p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    padding-bottom: 22px;
+    padding-bottom: 96px; /* room for the floating call button */
     border-top: 14px solid var(--header-orange);
   }
 
@@ -68,6 +76,32 @@ const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', 
     height: 64px;
   }
 
+  .brand-copy {
+    display: grid;
+    gap: 4px;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.35rem;
+  }
+
+  .brand-tag {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--light-gold);
+  }
+
+  .reach {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+
   .motto {
     max-width: 30ch;
     font-family: var(--font-serif);
@@ -83,10 +117,9 @@ const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', 
     color: #f6ece4;
   }
 
-  .contact li + li::before {
-    content: '•';
-    margin: 0 12px;
-    color: var(--light-gold);
+  .contact {
+    display: grid !important;
+    gap: 4px !important;
   }
 
   .site-footer a {
@@ -149,6 +182,10 @@ const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', 
     .legal {
       justify-content: center;
       text-align: center;
+    }
+
+    .reach {
+      justify-items: center;
     }
 
     .contact {

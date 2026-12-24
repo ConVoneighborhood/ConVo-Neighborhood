@@ -1,6 +1,6 @@
 # ConVo Neighborhood
 
-The website for ConVo Neighborhood, a branding, consulting and business development firm in Austin, Texas.
+The website for ConVo Neighborhood, a brand and digital consultancy (branding, website and app development, consulting and business development) serving contractors, brand ambassadors and partners worldwide. Business mailing address in Austin, Texas.
 Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain is connected.
 
 ## How it's built
