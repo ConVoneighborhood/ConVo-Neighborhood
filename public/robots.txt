@@ -1,0 +1,16 @@
+# ConVo Neighborhood: everyone is welcome to read the public site.
+User-agent: *
+Allow: /
+
+# The Neighborhood Portal is private (members sign in), so search engines skip it.
+Disallow: /dashboard
+Disallow: /onboarding
+Disallow: /admin
+Disallow: /hq
+Disallow: /messages
+Disallow: /invoices
+Disallow: /projects
+Disallow: /notifications
+Disallow: /auth
+
+Sitemap: https://convoneighborhood.com/sitemap.xml

@@ -46,7 +46,16 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${site.url}/images/cvn-coin.png`} />
+    <meta property="og:image" content={`${site.url}/images/share-card.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ConVo Neighborhood: branding, consulting and business development" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${site.url}/images/share-card.jpg`} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,14 +66,35 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'ProfessionalService',
-      name: site.name,
-      url: site.url,
-      email: site.email,
-      telephone: '+1-669-386-7921',
-      logo: `${site.url}/images/cvn-coin.png`,
-      areaServed: 'Austin, Texas and remote across the United States',
-      address: { '@type': 'PostalAddress', addressLocality: 'Austin', addressRegion: 'TX', addressCountry: 'US' },
+      '@graph': [
+        {
+          '@type': 'ProfessionalService',
+          '@id': `${site.url}/#business`,
+          name: site.name,
+          url: site.url,
+          email: site.email,
+          telephone: '+1-669-386-7921',
+          logo: `${site.url}/images/cvn-coin.png`,
+          image: `${site.url}/images/share-card.jpg`,
+          slogan: site.slogan,
+          description: 'Branding, consulting and business development firm in Austin, Texas, serving clients across the United States and worldwide.',
+          address: { '@type': 'PostalAddress', addressLocality: 'Austin', addressRegion: 'TX', addressCountry: 'US' },
+          areaServed: [
+            { '@type': 'City', name: 'Austin, Texas' },
+            { '@type': 'State', name: 'Texas' },
+            { '@type': 'Country', name: 'United States' },
+            'Worldwide',
+          ],
+          knowsAbout: ['Branding', 'Business consulting', 'Business development', 'Website development', 'Logo design', 'Marketing', 'Business plans'],
+        },
+        {
+          '@type': 'WebSite',
+          '@id': `${site.url}/#website`,
+          name: site.name,
+          url: site.url,
+          publisher: { '@id': `${site.url}/#business` },
+        },
+      ],
     })} />
   </head>
   <body>
