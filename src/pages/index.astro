@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
 import IconBand from '../components/IconBand.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
+import Character from '../components/Character.astro';
 import { site, studioPhotos } from '../site.js';
 import { services } from '../content.js';
 
@@ -32,6 +33,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   <section class="section intro" aria-labelledby="intro-title">
     <div class="wrap intro-grid">
       <div class="intro-copy">
+        <Character name="woman-office" class="intro-character" />
         <p class="eyebrow">Who we are</p>
         <h2 id="intro-title">Welcome to the Neighborhood</h2>
         <p>
@@ -168,6 +170,12 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
 
   .intro h2 {
     margin-top: 0;
+  }
+
+  .intro-copy :global(.intro-character) {
+    float: right;
+    height: clamp(160px, 18vw, 230px);
+    margin: -10px 0 8px 14px;
   }
 
   .intro-list {

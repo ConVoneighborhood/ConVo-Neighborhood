@@ -1,20 +1,26 @@
 ---
 import HoodBanner from './HoodBanner.astro';
+import Character from './Character.astro';
 
 interface Props {
   label: string;
   title: string;
   lede?: string;
+  /** Optional 3D character beside the title (a file in public/images/characters). */
+  character?: string;
 }
-const { label, title, lede } = Astro.props;
+const { label, title, lede, character } = Astro.props;
 ---
 
 <HoodBanner size="tall">
-  <div class="page-header">
-    <p class="label">{label}</p>
-    <h1>{title}</h1>
-    {lede && <p class="lede">{lede}</p>}
-    <slot />
+  <div class:list={['page-header', { 'has-character': character }]}>
+    <div class="ph-text">
+      <p class="label">{label}</p>
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    {character && <Character name={character} class="ph-character" />}
   </div>
 </HoodBanner>
 
@@ -24,6 +30,47 @@ const { label, title, lede } = Astro.props;
     justify-items: center;
     text-align: center;
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .ph-text {
+    display: grid;
+    justify-items: center;
+  }
+
+  /* With a character: text on the left, the character floating on the right. */
+  .page-header.has-character {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(12px, 3vw, 40px);
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  .has-character .ph-text {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .has-character :global(.btn-row) {
+    justify-content: flex-start !important;
+  }
+
+  /* Phones: the character sits above the title, a little smaller. */
+  @media (max-width: 700px) {
+    .page-header.has-character {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .has-character .ph-text {
+      justify-items: center;
+      text-align: center;
+    }
+    .has-character :global(.btn-row) {
+      justify-content: center !important;
+    }
+    .page-header :global(.ph-character) {
+      order: -1;
+      height: 150px;
+    }
   }
 
   .label {

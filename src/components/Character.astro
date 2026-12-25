@@ -1,0 +1,29 @@
+---
+// A 3D character cut-out from public/images/characters/<name>.webp that floats gently.
+interface Props { name: string; class?: string; side?: 'left' | 'right' }
+const { name, class: className, side = 'right' } = Astro.props;
+---
+
+<img class:list={['character', `character-${side}`, className]} src={`/images/characters/${name}.webp`} alt="" loading="lazy" decoding="async" />
+
+<style>
+  .character {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: clamp(170px, 24vw, 300px);
+    object-fit: contain;
+    filter: drop-shadow(0 14px 18px rgba(47, 34, 25, 0.28));
+    animation: character-float 6s ease-in-out infinite;
+    pointer-events: none;
+    user-select: none;
+  }
+  .character-left { animation-delay: -3s; }
+  @keyframes character-float {
+    0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+    50% { transform: translateY(-10px) rotate(0.6deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .character { animation: none; }
+  }
+</style>
