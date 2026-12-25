@@ -189,9 +189,10 @@ const groups = [
       '',
       form.about.value.trim(),
     ].join('\n');
-    status.textContent = 'Your email app is opening with your application ready to send. We will get back to you when we are ready to hire and interview.';
-    status.hidden = false;
-    location.href = `mailto:${email}?subject=${encodeURIComponent(`Career application: ${position}`)}&body=${encodeURIComponent(body)}`;
+    window.cvnSubmit(form, status, 'career',
+      { name: form.name.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim(), subject: position, body },
+      'Thank you. We have your application. We will get back to you when we are ready to hire and interview.',
+      `mailto:${email}?subject=${encodeURIComponent(`Career application: ${position}`)}&body=${encodeURIComponent(body)}`);
   });
 </script>
 

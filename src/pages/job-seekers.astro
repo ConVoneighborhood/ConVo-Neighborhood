@@ -277,9 +277,10 @@ const types = ['Full-time', 'Part-time', 'Contract', 'Temporary', 'Seasonal', 'F
       'Authorization and certification: all three confirmed',
       `More: ${val('more') || '-'}`,
     ];
-    status.textContent = 'Your email app is opening with your application ready to send. Your Job Consultant will contact you to set up your interview.';
-    status.hidden = false;
-    location.href = `mailto:${email}?subject=${encodeURIComponent(`Job Seeker application: ${val('name')}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    window.cvnSubmit(form, status, 'job_seeker',
+      { name: val('name'), email: val('email'), phone: val('phone'), subject: all('level'), body: lines.join('\n') },
+      'Thank you. We have your application. Your Job Consultant will contact you to set up your interview.',
+      `mailto:${email}?subject=${encodeURIComponent(`Job Seeker application: ${val('name')}`)}&body=${encodeURIComponent(lines.join('\n'))}`);
   });
 </script>
 

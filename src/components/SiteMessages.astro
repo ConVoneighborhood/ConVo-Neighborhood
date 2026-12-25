@@ -1,0 +1,44 @@
+---
+// Sends the website's forms straight to the portal's Website inbox (/admin/inbox), and alerts the Owner there.
+// cvnSend resolves to true once the message is saved. If it is false, the form falls back to the visitor's email app.
+// The publishable key below is safe to show: it can only call what the database allows the public to call.
+const SUPABASE_URL = 'https://kdctghthbbdcnbvkdzdp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
+---
+
+<script define:vars={{ SUPABASE_URL, SUPABASE_KEY }}>
+  window.cvnSend = async (kind, { name, email = '', phone = '', subject = '', body }) => {
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/cvn_site_message', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_kind: kind, p_name: name, p_email: email, p_phone: phone, p_subject: subject, p_body: body, p_ref: window.cvnRef || '' }),
+        signal: AbortSignal.timeout(15000),
+      });
+      return r.ok && (await r.json()) === true;
+    } catch {
+      return false;
+    }
+  };
+  // Runs one form: locks the button while sending, shows the result, and offers email if it did not go through.
+  window.cvnSubmit = async (form, status, kind, message, thanks, mailto) => {
+    const button = form.querySelector('[type="submit"]');
+    if (button.disabled) return false;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    const sent = await window.cvnSend(kind, message);
+    button.disabled = false;
+    button.textContent = label;
+    status.textContent = sent ? thanks : 'That did not go through. ';
+    if (!sent) {
+      const a = document.createElement('a');
+      a.href = mailto;
+      a.textContent = 'Send it by email instead';
+      status.append(a, ', or try again in a few minutes.');
+    }
+    status.hidden = false;
+    if (sent) form.reset();
+    return sent;
+  };
+</script>

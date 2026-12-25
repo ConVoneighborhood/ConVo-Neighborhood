@@ -58,7 +58,7 @@ const topics = [
       <form class="sticker form" id="contact-form" novalidate>
         <h2>Send a message</h2>
         <p class="form-help">
-          This opens your email app with your message ready to send. All fields are required.
+          Your message comes straight to our team. All fields are required.
         </p>
 
         <div class="field">
@@ -86,6 +86,7 @@ const topics = [
         <p class="form-error" id="form-error" role="alert" hidden></p>
 
         <button class="btn btn-primary" type="submit">Start the conversation</button>
+        <p class="form-status" id="form-status" role="status" hidden></p>
       </form>
     </div>
   </section>
@@ -141,7 +142,10 @@ const topics = [
     const subject = `New conversation: ${topic ? topic.label : 'General'}`;
     const ref = window.cvnRef ? `\nReferral code: ${window.cvnRef}` : '';
     const body = `Name: ${name}\nEmail: ${from}\nTopic: ${topic ? topic.label : 'General'}${ref}\n\n${message}`;
-    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.cvnSubmit(form, document.getElementById('form-status'), 'contact',
+      { name, email: from, subject: topic ? topic.label : 'General', body: message },
+      'Thank you. Your message is with our team, and we will reply by email.',
+      `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
   });
 </script>
 
@@ -254,6 +258,15 @@ const topics = [
   [aria-invalid='true'] {
     border-color: var(--sunset-deep);
     background: #fff3ea;
+  }
+
+  .form-status {
+    margin: 14px 0 0;
+    padding: 12px 16px;
+    font-weight: 500;
+    background: var(--paper);
+    border-radius: 12px;
+    max-width: none;
   }
 
   .form-error {

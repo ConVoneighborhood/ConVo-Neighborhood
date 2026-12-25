@@ -64,6 +64,10 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/mentor/:path*"
     },
     {
+      "source": "/waitlist",
+      "destination": "https://convo-neighborhood-portal.vercel.app/waitlist"
+    },
+    {
       "source": "/admin",
       "destination": "https://convo-neighborhood-portal.vercel.app/admin"
     },

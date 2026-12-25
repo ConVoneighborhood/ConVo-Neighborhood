@@ -11,7 +11,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
 ---
 
 {soon && (
-  <dialog class="loyalty" id="loyalty" aria-labelledby="loyalty-title" data-service={soon.name} data-email={site.email} data-sms={site.phoneHref.replace('tel:', '')}>
+  <dialog class="loyalty" id="loyalty" aria-labelledby="loyalty-title" data-service={soon.name} data-email={site.email}>
     <button class="x" type="button" data-loyalty-close aria-label="Close this offer"><span aria-hidden="true">&times;</span></button>
     <Lottie name={soon.lottie} class="loyalty-art" loop fit="slice" />
     <p class="kicker">Coming soon</p>
@@ -24,10 +24,10 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
       <input id="loyalty-contact" name="contact" autocomplete="email" />
       <p class="err" role="alert" hidden>Please add your name and a phone number or email.</p>
       <div class="send">
-        <button class="btn btn-primary" type="submit" value="text">Register by text</button>
-        <button class="btn btn-cream" type="submit" value="email">Register by email</button>
+        <button class="btn btn-primary" type="submit">Register</button>
       </div>
-      <p class="fine">This opens a message to us, ready to send. By sending it you agree we may contact you about this launch.</p>
+      <p class="fine">By registering you agree we may contact you about this launch.</p>
+      <p class="done" role="status" hidden></p>
     </form>
   </dialog>
 )}
@@ -75,7 +75,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
     box.addEventListener('close', () => put('cvn-loyalty-next', Date.now() + AGAIN));
 
     const form = box.querySelector('form')!;
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const data = new FormData(form);
       const name = String(data.get('name') || '').trim();
@@ -83,14 +83,14 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
       const ok = name && (/^\S+@\S+\.\S+$/.test(contact) || contact.replace(/\D/g, '').length >= 7);
       form.querySelector<HTMLElement>('.err')!.hidden = !!ok;
       if (!ok) return;
-      const { service, email, sms } = box.dataset;
+      const { service, email } = box.dataset;
       const body = `Please register me for the ${service} launch and the loyalty discount.\nName: ${name}\nContact: ${contact}`;
-      const way = (e as SubmitEvent).submitter?.getAttribute('value');
-      put('cvn-loyalty-done', 1);
-      box.close();
-      location.href = way === 'email'
-        ? `mailto:${email}?subject=${encodeURIComponent(`Loyalty registration: ${service}`)}&body=${encodeURIComponent(body)}`
-        : `sms:${sms}?&body=${encodeURIComponent(body)}`;
+      const byEmail = contact.includes('@');
+      const sent = await (window as any).cvnSubmit(form, form.querySelector('.done'), 'loyalty',
+        { name, email: byEmail ? contact : '', phone: byEmail ? '' : contact, subject: service, body },
+        'You are registered. We will contact you at launch with your loyalty discount.',
+        `mailto:${email}?subject=${encodeURIComponent(`Loyalty registration: ${service}`)}&body=${encodeURIComponent(body)}`);
+      if (sent) put('cvn-loyalty-done', 1);
     });
   }
 </script>
@@ -178,7 +178,8 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
   }
 
   .err { margin: 0 0 4px; font-size: 0.86rem; font-weight: 700; color: #a32c12; }
-  .send { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .send { display: grid; }
+  .done { margin: 10px 0 0; padding: 10px 12px; font-size: 0.92rem; font-weight: 600; background: var(--paper); border-radius: 12px; }
   .send .btn { min-height: 46px; padding: 0.4em; font-size: 0.86rem; border-width: 3px; border-color: var(--header-orange); }
   .fine { margin: 8px 0 0; font-size: 0.74rem; line-height: 1.4; text-align: center; color: var(--ink-soft); }
 </style>
