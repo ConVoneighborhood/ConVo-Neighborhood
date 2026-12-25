@@ -1,0 +1,52 @@
+---
+// Referral links: https://convoneighborhood.com/?ref=brandambassador-4440
+// The code is remembered for 30 days on this device, one visit is counted for the code holder,
+// and the code rides along to Stripe checkout (as the payment's client reference ID), the contact form and sign-up.
+// The publishable key below is safe to show: it can only call what the database allows the public to call.
+const SUPABASE_URL = 'https://kdctghthbbdcnbvkdzdp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
+---
+
+<script define:vars={{ SUPABASE_URL, SUPABASE_KEY }}>
+  (() => {
+    const VALID = /^[a-z]+-\d{4,}$/;
+    const DAY = 864e5;
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem('cvn_ref') || 'null');
+      if (saved && Date.now() - saved.at > 30 * DAY) saved = null;
+    } catch {}
+
+    const fromUrl = (new URLSearchParams(location.search).get('ref') || '').trim().toLowerCase();
+    if (VALID.test(fromUrl)) {
+      saved = { code: fromUrl, at: Date.now() };
+      try { localStorage.setItem('cvn_ref', JSON.stringify(saved)); } catch {}
+      // Count one visit per code per browser session.
+      const seenKey = 'cvn_ref_seen_' + fromUrl;
+      if (!sessionStorage.getItem(seenKey)) {
+        sessionStorage.setItem(seenKey, '1');
+        fetch(SUPABASE_URL + '/rest/v1/rpc/cvn_referral_visit', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_code: fromUrl }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    }
+    if (!saved) return;
+    window.cvnRef = saved.code;
+
+    // Stripe checkout links carry the code so the sale can be credited.
+    const tag = () => {
+      document.querySelectorAll('a[href^="https://buy.stripe.com/"], [data-href^="https://buy.stripe.com/"]').forEach((el) => {
+        const attr = el.hasAttribute('data-href') ? 'data-href' : 'href';
+        const u = new URL(el.getAttribute(attr));
+        u.searchParams.set('client_reference_id', saved.code);
+        el.setAttribute(attr, u.toString());
+      });
+    };
+    tag();
+    // Billing choices swap the Buy link, so tag again after any click.
+    document.addEventListener('click', () => setTimeout(tag, 0), true);
+  })();
+</script>

@@ -214,6 +214,14 @@
     {
       "source": "/images/cvn-studio.svg",
       "destination": "https://convo-neighborhood-portal.vercel.app/images/cvn-studio.svg"
+    },
+    {
+      "source": "/referrals",
+      "destination": "https://convo-neighborhood-portal.vercel.app/referrals"
+    },
+    {
+      "source": "/referrals/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/referrals/:path*"
     }
   ],
   "redirects": [

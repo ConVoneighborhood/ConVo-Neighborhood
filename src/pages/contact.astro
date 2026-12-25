@@ -139,7 +139,8 @@ const topics = [
     errorEl.hidden = true;
 
     const subject = `New conversation: ${topic ? topic.label : 'General'}`;
-    const body = `Name: ${name}\nEmail: ${from}\nTopic: ${topic ? topic.label : 'General'}\n\n${message}`;
+    const ref = window.cvnRef ? `\nReferral code: ${window.cvnRef}` : '';
+    const body = `Name: ${name}\nEmail: ${from}\nTopic: ${topic ? topic.label : 'General'}${ref}\n\n${message}`;
     location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 </script>

@@ -8,6 +8,7 @@ import KeyFab from '../components/KeyFab.astro';
 import CallFab from '../components/CallFab.astro';
 import LoyaltyAd from '../components/LoyaltyAd.astro';
 import CallMenu from '../components/CallMenu.astro';
+import RefCapture from '../components/RefCapture.astro';
 import { site } from '../site.js';
 
 interface Props {
@@ -114,6 +115,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <CallFab />
     <CallMenu />
     <LoyaltyAd />
+    <RefCapture />
     <Footer />
   </body>
 </html>
