@@ -82,7 +82,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
           <p>{s.name} is not open for orders yet. Call or text us to hear when it launches.</p>
         </div>
       ) : s.tiers ? (
-        <ul class="tiers">
+        <ul class:list={['tiers', { plans: s.tiers.some((t) => t.plan) }]}>
           {s.tiers.map((t) => (
             <li class:list={['tier', { popular: t.popular }]}>
               {t.popular && <span class="badge">Most popular</span>}
@@ -273,6 +273,11 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     border-radius: 22px;
   }
 
+  /* Title, price, note, facts, details (takes the slack), plan, button: buttons line up across cards. */
+  .plans .tier {
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+  }
+
   .tier.popular {
     border-color: var(--header-orange);
     box-shadow: var(--pop);
@@ -387,6 +392,34 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
       padding: 0.4em 0.3em;
       font-size: 0.82rem;
       white-space: nowrap;
+    }
+
+    /* Packages with a billing plan carry more detail, so they stack at full width. */
+    .tiers.plans {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .plans .tier {
+      grid-template-rows: none;
+      padding: 20px 16px 16px;
+      text-align: left;
+    }
+
+    .plans .tier h3 {
+      font-size: 1.15rem;
+    }
+
+    .plans .price {
+      font-size: 2rem;
+    }
+
+    .plans .tier-note {
+      font-size: 0.9rem;
+    }
+
+    .plans .tier > .btn {
+      font-size: 1rem;
     }
 
     .badge {
