@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { isDesk } from '@/lib/roles';
-import { GetMyCode, ShareCode, IssueCode, LogEvent, RewardStatus, RetireCode } from '@/components/ReferralTools';
+import { GetMyCode, ShareCode, IssueCode, LogEvent, RewardStatus, RetireCode, PercentSetting, SyncStripe } from '@/components/ReferralTools';
+import { isOwnerAdmin } from '@/lib/roles';
+import Term from '@/components/Term';
 
 export const dynamic = 'force-dynamic';
 const money = (c) => `$${((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -15,10 +17,16 @@ export default async function Referrals() {
   const desk = isDesk(profile);
   if (!desk && !ELIGIBLE.includes(profile.account_type)) redirect('/dashboard');
 
-  const [{ data: stats }, { data: events }] = await Promise.all([
+  const [{ data: stats }, { data: events }, { data: pct }, { data: heads }, { data: sync }] = await Promise.all([
     supabase.rpc('cvn_referral_stats'),
     supabase.from('referral_events').select('*').order('created_at', { ascending: false }).limit(desk ? 100 : 40),
+    supabase.rpc('referral_percent'),
+    desk ? supabase.rpc('cvn_referral_headcount') : Promise.resolve({ data: [] }),
+    desk ? supabase.from('cvn_settings').select('value').eq('key', 'referral_sync').maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const percent = Number(pct ?? 10);
+  const ROLE_NAME = { neighbor: 'Neighbors', kinfolk: 'Kinfolk', resident: 'Residents', team: 'Firm team' };
+  const ROLE_WHO = { neighbor: 'customers, prospects and clients', kinfolk: 'partners and brand ambassadors', resident: 'contractors', team: 'issued by the firm' };
   const S = stats || [];
   const { data: myCode } = await supabase.from('referral_codes').select('*').eq('user_id', user.id).maybeSingle();
   const myStats = myCode ? S.find((s) => s.code_id === myCode.id) : null;
@@ -36,7 +44,7 @@ export default async function Referrals() {
         <p className="pill">Referral program</p>
         <h1>Share the Neighborhood</h1>
         <p style={{ margin: 0, opacity: .92 }}>
-          Your own branded code tracks everyone you send our way: visits, sign-ups and purchases, anywhere in the world.
+          Your own code earns you {percent}% of every payment from the people you send us: every purchase, and every renewal of a managed plan, for as long as they pay. Any CVN product or service, anywhere in the world.
         </p>
       </section>
 
@@ -59,7 +67,7 @@ export default async function Referrals() {
           </>
         ) : ['neighbor', 'job_seeker', 'resident'].includes(profile.account_type) || profile.account_type === 'kinfolk' || desk ? (
           <>
-            <p>Get your permanent code. It is yours alone, carries your name and role, and its number is never given to anyone else.</p>
+            <p>Get your permanent code. It is yours alone, carries your name and role (for example <code>neighbor-0</code>, <code>kinfolk-0</code> or <code>resident-0</code>), and its number is never given to anyone else.</p>
             <GetMyCode />
           </>
         ) : null}
@@ -68,10 +76,12 @@ export default async function Referrals() {
           <ol>
             <li>Share one of your links, or tell people your code.</li>
             <li>When someone opens your link, our website remembers your code for 30 days.</li>
-            <li>If they create a digital key or buy a service, it is credited to you.</li>
-            <li>Rewards are confirmed by the firm and shown here as pending, approved, then paid.</li>
+            <li>If they create a digital key, it is credited to you.</li>
+            <li>Every time they pay for a product or service, you earn <strong>{percent}% of that payment</strong>. Managed plans pay you again every month, quarter or year they renew.</li>
+            <li>It works across every CVN platform that takes payment through the firm. If a platform is sold, codes keep working with its new owner's payment system.</li>
+            <li>Rewards show here as pending, then approved, then paid.</li>
           </ol>
-          <p className="muted">Referral rewards are separate from ownership or shares in the firm unless a signed agreement says otherwise.</p>
+          <p className="muted">Codes are for <Term t="neighbor">Neighbors</Term>, <Term t="kinfolk">Kinfolk</Term> and <Term t="resident">Residents</Term>. Referral rewards are separate from ownership or shares in the firm unless a signed agreement says otherwise.</p>
         </details>
       </section>
 
@@ -89,8 +99,14 @@ export default async function Referrals() {
       {desk && (
         <>
           <section className="card">
+            <h2>Head count by role</h2>
+            <p className="muted">Each role counts from 0. A code&rsquo;s number is the order that person joined, so the counts are an official head count for events and planning. A number is never given out twice.</p>
+            <div className="ref-stats" style={{ marginTop: 0, marginBottom: 18 }}>
+              {(heads || []).map((h) => (
+                <div key={h.role}><strong>{h.issued}</strong><span><Term t={h.role}>{ROLE_NAME[h.role]}</Term> ({ROLE_WHO[h.role]})<br />{h.active} active · next code {h.role}-{h.issued}</span></div>
+              ))}
+            </div>
             <h2>All referral codes ({S.length})</h2>
-            <p className="muted">One number sequence for every role, starting at 4440. Numbers are never reused, even when a code is retired.</p>
             <IssueCode people={people} />
             <div style={{ overflowX: 'auto', marginTop: 12 }}>
               <table className="table"><thead><tr><th>Code</th><th>Name</th><th>Visits</th><th>Sign-ups</th><th>Purchases</th><th>Sales</th><th>Rewards owed</th><th>Paid</th><th></th></tr></thead>
@@ -104,8 +120,18 @@ export default async function Referrals() {
             </div>
           </section>
           <section className="card">
-            <h2>Record a referral sale or lead</h2>
-            <p className="muted">Stripe checkouts show the code as the &ldquo;client reference ID&rdquo; on the payment. Copy the sale here and set the reward.</p>
+            <h2>Reward and Stripe tracking</h2>
+            <p>Code holders earn <strong>{percent}%</strong> of every payment a referred buyer makes, including every renewal.</p>
+            {isOwnerAdmin(profile) && <PercentSetting percent={percent} />}
+            <p className="muted" style={{ marginTop: 14 }}>
+              Paid Stripe checkouts that carry a code, and every renewal on those plans, are credited automatically each hour.
+              {sync?.value?.last ? ` Last check: ${new Date(sync.value.last * 1000).toLocaleString('en-US')}.` : ' Automatic tracking starts once the Stripe read key is added in Supabase.'}
+            </p>
+            <SyncStripe />
+          </section>
+          <section className="card">
+            <h2>Record a sale by hand</h2>
+            <p className="muted">For sales outside Stripe or on another platform. Leave the reward empty to use {percent}% automatically.</p>
             <LogEvent codes={S.filter((s) => s.status === 'active')} />
           </section>
           <section className="card">

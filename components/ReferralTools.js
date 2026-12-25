@@ -47,7 +47,7 @@ export function ShareCode({ code }) {
     try { await navigator.clipboard.writeText(text); setCopied(label); setTimeout(() => setCopied(''), 2000); } catch { setCopied(''); }
   };
   const share = async (url) => {
-    const text = `I work with ConVo Neighborhood, a brand and digital consultancy. Websites, apps, branding and consulting. Use my code ${code}:`;
+    const text = `I work with ConVo Neighborhood, a brand and digital consultancy: websites, apps, branding and consulting. Use my code ${code}:`;
     if (navigator.share) { try { await navigator.share({ title: 'ConVo Neighborhood', text, url }); } catch {} }
     else copy(`${text} ${url}`, 'message');
   };
@@ -147,4 +147,39 @@ export function RewardStatus({ id, status }) {
 export function RetireCode({ id }) {
   const { act, busy } = useAct();
   return <button className="btn ghost" disabled={busy} onClick={() => { if (confirm('Retire this code? Its number is never reused.')) act((s) => s.from('referral_codes').update({ status: 'retired' }).eq('id', id)); }}>Retire</button>;
+}
+
+export function PercentSetting({ percent }) {
+  const { act, busy, msg } = useAct();
+  const [v, setV] = useState(String(percent));
+  return (
+    <div className="fields" style={{ alignItems: 'end' }}>
+      <div><label>Reward on every payment (%)</label><input inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} /></div>
+      <div>
+        <button className="btn" disabled={busy} onClick={() => act((s) => s.rpc('cvn_set_referral_percent', { p: Number(v) }), 'Saved. New payments use this percentage.')}>Save percentage</button>
+        <Note msg={msg} />
+      </div>
+    </div>
+  );
+}
+
+export function SyncStripe() {
+  const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  return (
+    <div>
+      <button className="btn ghost" disabled={busy} onClick={async () => {
+        setBusy(true); setMsg('');
+        const { data, error } = await supabase.functions.invoke('referral-sync');
+        setBusy(false);
+        if (error) return setMsg(error.message);
+        if (!data?.configured) return setMsg('Automatic tracking turns on once the Stripe read key is added (see the note above).');
+        setMsg(data.ok ? `Done: ${data.purchases} new purchases and ${data.renewals} renewals credited.` : `Stripe said: ${data.error}`);
+        router.refresh();
+      }}>{busy ? 'Checking Stripe…' : 'Check Stripe now'}</button>
+      <Note msg={msg} />
+    </div>
+  );
 }

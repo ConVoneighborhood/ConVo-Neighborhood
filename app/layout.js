@@ -106,6 +106,7 @@ export default async function RootLayout({ children }) {
             <p><a href="/terms/">Terms of use</a> / <a href="/privacy/">Privacy policy</a></p>
           </div>
         </footer>
+        <script src="/glossary.js" data-auto="off" defer />
       </body>
     </html>
   );
