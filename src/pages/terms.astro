@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.astro';
 import LegalBody from '../components/LegalBody.astro';
 import { site } from '../site.js';
 
-const updated = 'December 8, 2026';
+const updated = 'December 25, 2026';
 const sections = [
   ['about', 'Who we are and what these terms cover'],
   ['accept', 'Accepting these terms'],
@@ -23,6 +23,7 @@ const sections = [
   ['acceptable-use', 'Acceptable use'],
   ['third-parties', 'Third-party platforms and integrations'],
   ['contractors', 'Contractors, careers and applications'],
+  ['referrals', 'Referral program'],
   ['no-advice', 'No legal, tax or financial advice'],
   ['investments', 'Investment and insurance information'],
   ['confidential', 'Confidentiality'],
@@ -118,6 +119,12 @@ const sections = [
     </p>
 
     <h2 id="account-types">6. Account types and access</h2>
+    <p>We use these names for the people we work with:</p>
+    <ul>
+      <li><strong>Neighbors</strong> are our customers, prospects and clients: anyone who comes to us for a product, service or project. Job Seekers are Neighbors too.</li>
+      <li><strong>Kinfolk</strong> are our partners and brand ambassadors: people who represent ConVo Neighborhood and introduce new business.</li>
+      <li><strong>Residents</strong> are our contractors: independent professionals who do the work with us.</li>
+    </ul>
     <p>
       Each account has an account type (for example Neighbor, Job Seeker, Resident, Kinfolk, team or leadership). Your
       account type controls what you can see and do in the Portal. You must sign in under the account type you registered
@@ -253,7 +260,30 @@ const sections = [
       offers or promises, and they apply to a person only as stated in their signed agreement.
     </p>
 
-    <h2 id="no-advice">18. No legal, tax or financial advice</h2>
+    <h2 id="referrals">18. Referral program</h2>
+    <p>
+      Approved Neighbors, Kinfolk and Residents may request a referral code in the Neighborhood Portal. Each code is
+      personal and permanent, carries the holder's role and a number (for example neighbor-0, kinfolk-0 or resident-0), and
+      is never given to anyone else, even after it is retired. Each role is numbered from 0 in the order people join.
+    </p>
+    <p>
+      When a buyer arrives through a code holder's link or gives their code, and then pays for a product or service, the code
+      holder earns a reward equal to a percentage of each payment the buyer makes (currently 10%), including each renewal of a
+      managed or recurring plan, for as long as the buyer keeps paying. The percentage is set by CVN and may change; a change
+      applies to payments made after it is announced in the Portal. Rewards are calculated on the amount actually paid, after
+      discounts and refunds and before taxes, and are paid only after the payment has cleared. A refunded, disputed or
+      reversed payment cancels the matching reward.
+    </p>
+    <p>
+      The program covers products and services sold on CVN's website and the other platforms CVN owns that take payment
+      through CVN. If CVN sells a platform, codes may continue there under its new owner's payment system and terms. Code
+      holders may not refer themselves, buy through their own code, use spam or misleading claims, or bid on CVN's name in
+      advertising. CVN may hold, reverse or refuse rewards and retire codes for any breach. A code holder is responsible
+      for any taxes on their rewards. Referral rewards do not create employment, partnership, agency or ownership, and are
+      separate from any shares or equity unless a signed agreement expressly connects them.
+    </p>
+
+    <h2 id="no-advice">19. No legal, tax or financial advice</h2>
     <p>
       Our consulting, business plans, forecasts, contract templates, workshops and content are business services and
       general information. We are not a law firm, accounting firm, financial adviser or broker-dealer, and nothing we
@@ -262,7 +292,7 @@ const sections = [
       should be reviewed by an attorney licensed where you do business.
     </p>
 
-    <h2 id="investments">19. Investment and insurance information</h2>
+    <h2 id="investments">20. Investment and insurance information</h2>
     <p>
       Links on the Site to investment opportunities (including A Box of Businesses) and insurance or income options are
       for information only. They are not an offer to sell, or a request for an offer to buy, any security, insurance
@@ -270,7 +300,7 @@ const sections = [
       parties where required, and only where lawful. Investing involves risk, including the loss of everything you invest.
     </p>
 
-    <h2 id="confidential">20. Confidentiality</h2>
+    <h2 id="confidential">21. Confidentiality</h2>
     <p>
       We keep the non-public business information you share with us for a project confidential and use it only to provide
       the Services, except where it is already public, we received it lawfully from someone else, or the law requires us to
@@ -278,7 +308,7 @@ const sections = [
       either of us needs a separate non-disclosure agreement, we are happy to sign one.
     </p>
 
-    <h2 id="disclaimers">21. Disclaimers</h2>
+    <h2 id="disclaimers">22. Disclaimers</h2>
     <p class="caps">
       We perform our Services with care and skill. Except as expressly stated in a Service Agreement, the Platform and
       Services are provided “as is” and “as available,” without warranties of any kind, express or implied, including
@@ -287,7 +317,7 @@ const sections = [
       be uninterrupted, error-free or secure at all times.
     </p>
 
-    <h2 id="liability">22. Limitation of liability</h2>
+    <h2 id="liability">23. Limitation of liability</h2>
     <p class="caps">
       To the fullest extent the law allows, CVN and its owners, officers, contractors and partners will not be liable for
       any indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, data, goodwill or
@@ -297,14 +327,14 @@ const sections = [
     </p>
     <p>Some places do not allow certain of these limits, so they apply to you only as far as the law allows.</p>
 
-    <h2 id="indemnity">23. Indemnity</h2>
+    <h2 id="indemnity">24. Indemnity</h2>
     <p>
       You agree to defend and hold harmless CVN and its owners, officers, contractors and partners from claims, losses and
       costs (including reasonable attorneys’ fees) brought by third parties that arise from your Client Content, your
       misuse of the Platform, your breach of these Terms, or your violation of any law or anyone else’s rights.
     </p>
 
-    <h2 id="termination">24. Suspension and termination</h2>
+    <h2 id="termination">25. Suspension and termination</h2>
     <p>
       You may stop using the Platform and ask us to close your account at any time. We may suspend or close an account, or
       refuse service, if you break these Terms, do not pay, put others at risk, or if the law requires it. Closing an
@@ -313,7 +343,7 @@ const sections = [
       termination.
     </p>
 
-    <h2 id="disputes">25. Disputes, governing law and venue</h2>
+    <h2 id="disputes">26. Disputes, governing law and venue</h2>
     <p>
       If you have a concern, please contact us first. Most problems can be solved with a conversation, and we will try in
       good faith to resolve it within 30 days of hearing from you. These Terms are governed by the laws of the State of
@@ -322,14 +352,14 @@ const sections = [
       and we consent to those courts’ jurisdiction. Either of us may bring a qualifying claim in small claims court.
     </p>
 
-    <h2 id="changes">26. Changes to these terms</h2>
+    <h2 id="changes">27. Changes to these terms</h2>
     <p>
       We may update these Terms from time to time. We will change the “last updated” date above, and for significant
       changes we will give notice on the Site or by email. Changes apply from the date they are posted and do not affect
       orders already accepted. If you keep using the Platform after a change, you accept the updated Terms.
     </p>
 
-    <h2 id="general">27. General terms</h2>
+    <h2 id="general">28. General terms</h2>
     <ul>
       <li>These Terms, our Privacy Policy and any Service Agreement are the entire agreement between you and us about their subject.</li>
       <li>If any part of these Terms is found unenforceable, the rest stays in effect.</li>
@@ -339,7 +369,7 @@ const sections = [
       <li>We may send you notices by email, in the Portal or on the Site. You may send notices to us at the email below.</li>
     </ul>
 
-    <h2 id="contact">28. Contact us</h2>
+    <h2 id="contact">29. Contact us</h2>
     <p>Questions about these Terms? Talk to us:</p>
     <ul>
       <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>

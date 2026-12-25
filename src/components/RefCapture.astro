@@ -1,5 +1,5 @@
 ---
-// Referral links: https://convoneighborhood.com/?ref=brandambassador-4440
+// Referral links: https://convoneighborhood.com/?ref=kinfolk-0
 // The code is remembered for 30 days on this device, one visit is counted for the code holder,
 // and the code rides along to Stripe checkout (as the payment's client reference ID), the contact form and sign-up.
 // The publishable key below is safe to show: it can only call what the database allows the public to call.
@@ -9,7 +9,7 @@ const SUPABASE_KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
 
 <script define:vars={{ SUPABASE_URL, SUPABASE_KEY }}>
   (() => {
-    const VALID = /^[a-z]+-\d{4,}$/;
+    const VALID = /^(neighbor|kinfolk|resident|team)-\d+$/;
     const DAY = 864e5;
     let saved = null;
     try {
