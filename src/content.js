@@ -181,6 +181,22 @@ export const terms = [
   },
 ];
 
+// Monthly management plans. Required with Website & App Development (and Social Media Branding and
+// Print Design once those are repriced); an add-on for everything else. Quarterly saves 5%, yearly saves 15%.
+export const managementPlans = {
+  care: { name: 'Essential Care & Hosting', monthly: 450, quarterly: 1285, yearly: 4590,
+    includes: 'Managed hosting, SSL and domain, daily backups, 24/7 uptime monitoring, security updates.' },
+  growth: { name: 'Growth & Optimization', monthly: 1250, quarterly: 3565, yearly: 12750,
+    includes: 'Everything in Essential Care, plus 4–8 hours of updates a month, A/B testing, SEO audits and analytics reports.' },
+  partner: { name: 'Fractional Engineering Partner', monthly: 3500, quarterly: 9975, yearly: 35700,
+    includes: 'Monthly engineering sprints, new features, AI and automation upgrades, and priority same-day support.' },
+};
+export const billingCycles = [
+  { id: 'monthly', label: 'Monthly', per: '/mo' },
+  { id: 'quarterly', label: 'Quarterly', per: '/quarter', save: 'Save 5%' },
+  { id: 'yearly', label: 'Yearly', per: '/year', save: 'Save 15%' },
+];
+
 // Purchasable services. Prices come from the "Our Services" tab of the OCD spreadsheet
 // (Minimum / Mid / High). Services without prices there are quoted after a conversation.
 const tiers = (a, b, c) => [
@@ -195,7 +211,19 @@ export const services = [
     name: 'Website & App Development',
     lottie: 'svc-website',
     blurb: 'Websites and web apps that work as hard as you do: designed, built, launched and looked after.',
-    tiers: tiers(500, 750, 1000),
+    // A one-time build fee plus an ongoing management plan the buyer opts into (required for this service).
+    // The buyer chooses to pay management monthly, quarterly or yearly.
+    tiers: [
+      { id: 'essential', name: 'Essential', price: 3500, pages: '3–7 custom pages', days: 3, plan: 'care',
+        note: 'A high-converting launch site.',
+        details: ['3–7 custom-coded pages', 'Your own design, no templates', 'Technical SEO and fast load times', 'Lead capture and contact forms'] },
+      { id: 'plus', name: 'Plus', price: 9500, pages: '8–15 pages + online store or CMS', days: 6, plan: 'growth', popular: true,
+        note: 'A growth and e-commerce platform.',
+        details: ['8–15 custom pages', 'Online store or content manager', 'Stripe payments, booking and email automation', 'Custom connections to the tools you use'] },
+      { id: 'premium', name: 'Premium', price: 25000, pages: '16+ pages or a full web app', days: 10, plan: 'partner',
+        note: 'A custom web app or software product.',
+        details: ['Unlimited pages and app screens', 'Logins, roles and dashboards', 'Databases, AI workflows and client portals', 'First version delivered; bigger builds quoted'] },
+    ],
     photo: 'photo-tech',
     forWho: 'Small businesses, contractors, creators and founders who need a site or web app that looks professional and is easy to update.',
     includes: [
@@ -204,6 +232,7 @@ export const services = [
       'Contact form, maps and social links',
       'Basic search engine setup so people can find you',
       'Launch on your domain, plus a walkthrough of how to update it',
+      'Ongoing management: hosting, security, backups and updates for as long as you are with us',
     ],
   },
   {

@@ -2,7 +2,7 @@
 // Printable master pricing list. scripts/build-pricing-pdf.cjs turns this page into
 // public/convo-neighborhood-pricing.pdf, the file behind every "Download the PDF" button.
 import { site, logo } from '../site.js';
-import { services, packages } from '../content.js';
+import { managementPlans, services, packages } from '../content.js';
 const money = (n) => `$${n.toLocaleString('en-US')}`;
 const year = new Date().getFullYear();
 ---
@@ -37,7 +37,7 @@ const year = new Date().getFullYear();
         {services.map((s) => (
           <tr>
             <th scope="row">{s.name}<span>{s.blurb}</span></th>
-            {s.comingSoon ? <td colspan="3" class="quote">Coming soon</td> : s.tiers ? s.tiers.map((t) => <td>{money(t.price)}</td>) : <td colspan="3" class="quote">Priced by quote</td>}
+            {s.comingSoon ? <td colspan="3" class="quote">Coming soon</td> : s.tiers ? s.tiers.map((t) => <td>{money(t.price)}{t.plan && <><br /><small>+ {money(managementPlans[t.plan].monthly)}/mo management</small></>}</td>) : <td colspan="3" class="quote">Priced by quote</td>}
           </tr>
         ))}
       </tbody>

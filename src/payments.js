@@ -3,9 +3,16 @@
 // To change a price: make a new price and Payment Link in Stripe, then paste the new link here.
 // Until a link is filled in, the button opens the contact form with the service and tier filled in.
 export const paymentLinks = {
-  'website/essential': 'https://buy.stripe.com/5kQfZh8En9Fe5wOay5bQY07',
-  'website/plus': 'https://buy.stripe.com/3cI14n8Eng3C4sK9u1bQY08',
-  'website/premium': 'https://buy.stripe.com/4gMfZh5sbbNm3oG5dLbQY09',
+  // Website & App Development: build fee + management plan, one link per billing choice.
+  'website/essential/monthly': 'https://buy.stripe.com/5kQ5kD4o73gQ1gy8pXbQY0p',
+  'website/essential/quarterly': 'https://buy.stripe.com/5kQ6oH6wfaJi4sK49HbQY0q',
+  'website/essential/yearly': 'https://buy.stripe.com/aFa28r3k37x68J049HbQY0r',
+  'website/plus/monthly': 'https://buy.stripe.com/8x27sLdYHg3C5wOcGdbQY0s',
+  'website/plus/quarterly': 'https://buy.stripe.com/8x27sL5sb3gQ6AScGdbQY0t',
+  'website/plus/yearly': 'https://buy.stripe.com/6oU9AT6wf6t22kCay5bQY0u',
+  'website/premium/monthly': 'https://buy.stripe.com/6oUcN5dYH18I5wO8pXbQY0v',
+  'website/premium/quarterly': 'https://buy.stripe.com/7sY28r3k38Ba2kC5dLbQY0w',
+  'website/premium/yearly': 'https://buy.stripe.com/5kQ28rf2LcRq0cufSpbQY0x',
   'logo/essential': 'https://buy.stripe.com/fZu5kDbQz4kUgbs7lTbQY0a',
   'logo/plus': 'https://buy.stripe.com/fZu28r7Aj6t20cu9u1bQY0b',
   'logo/premium': 'https://buy.stripe.com/aFa4gzcUD3gQ7EW8pXbQY0c',
@@ -23,9 +30,9 @@ export const paymentLinks = {
   'print/premium': 'https://buy.stripe.com/dRm5kD3k38Ba7EWfSpbQY0o',
 };
 
-export function checkoutHref(service, tier) {
+export function checkoutHref(service, tier, cycle) {
   if (service.comingSoon) return '/contact/';
-  const link = paymentLinks[`${service.id}/${tier.id}`];
+  const link = paymentLinks[cycle ? `${service.id}/${tier.id}/${cycle}` : `${service.id}/${tier.id}`];
   if (link) return link;
   const q = new URLSearchParams({ topic: 'order', service: service.name, tier: `${tier.name} ($${tier.price.toLocaleString('en-US')})` });
   return `/contact/?${q}`;

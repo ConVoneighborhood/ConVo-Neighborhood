@@ -5,7 +5,7 @@ import Lottie from '../../components/Lottie.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import { site } from '../../site.js';
 import PricingDialog from '../../components/PricingDialog.astro';
-import { services } from '../../content.js';
+import { services, managementPlans, billingCycles } from '../../content.js';
 import { checkoutHref, quoteHref } from '../../payments.js';
 
 export function getStaticPaths() {
@@ -87,11 +87,40 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
             <li class:list={['tier', { popular: t.popular }]}>
               {t.popular && <span class="badge">Most popular</span>}
               <h3>{t.name}</h3>
-              <p class="price">{money(t.price)}</p>
-              <p class="tier-note">{t.note}</p>
-              <a class="btn btn-primary" href={checkoutHref(s, t)}>
-                Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
-              </a>
+              {t.plan ? (
+                <>
+                  <p class="price">{money(t.price)}<span class="price-unit"> build fee</span></p>
+                  <p class="tier-note">{t.note}</p>
+                  <p class="tier-facts"><strong>{t.pages}</strong> · ready in {t.days} business days</p>
+                  <ul class="tier-details">{t.details.map((d) => <li>{d}</li>)}</ul>
+                  <div class="plan-box" data-plan-box>
+                    <p class="plan-title">+ {managementPlans[t.plan].name}</p>
+                    <p class="plan-desc">{managementPlans[t.plan].includes}</p>
+                    <div class="cycles" role="radiogroup" aria-label={`How to pay for ${managementPlans[t.plan].name}`}>
+                      {billingCycles.map((c, i) => (
+                        <button type="button" role="radio" class="cycle" aria-checked={i === 0 ? 'true' : 'false'}
+                          data-href={checkoutHref(s, t, c.id)}>
+                          <span class="cycle-label">{c.label}</span>
+                          <span class="cycle-price">{money(managementPlans[t.plan][c.id])}{c.per}</span>
+                          {c.save && <span class="cycle-save">{c.save}</span>}
+                        </button>
+                      ))}
+                    </div>
+                    <p class="plan-note">Management keeps going for as long as you are with us. It is required with this service.</p>
+                  </div>
+                  <a class="btn btn-primary" data-buy href={checkoutHref(s, t, 'monthly')}>
+                    Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
+                  </a>
+                </>
+              ) : (
+                <>
+                  <p class="price">{money(t.price)}</p>
+                  <p class="tier-note">{t.note}</p>
+                  <a class="btn btn-primary" href={checkoutHref(s, t)}>
+                    Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
+                  </a>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -129,6 +158,19 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     <a href={`/services/${next.id}/`}>{next.name} <span aria-hidden="true">→</span></a>
   </nav>
 </Layout>
+
+<script>
+  // Billing choice: picking Monthly, Quarterly or Yearly points that card's Buy now button at the matching checkout.
+  document.querySelectorAll<HTMLElement>('[data-plan-box]').forEach((box) => {
+    const card = box.closest('.tier')!;
+    const buy = card.querySelector<HTMLAnchorElement>('[data-buy]')!;
+    const radios = box.querySelectorAll<HTMLButtonElement>('.cycle');
+    radios.forEach((r) => r.addEventListener('click', () => {
+      radios.forEach((x) => x.setAttribute('aria-checked', String(x === r)));
+      buy.href = r.dataset.href!;
+    }));
+  });
+</script>
 
 <style>
   .head {
@@ -351,6 +393,98 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     overflow: hidden;
     border-radius: 14px;
   }
+  .price-unit {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--brown-soft);
+  }
+
+  .tier-facts {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+  }
+
+  .tier-details {
+    margin: 0 0 14px;
+    padding-left: 1.1em;
+    text-align: left;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .plan-box {
+    margin: 0 0 16px;
+    padding: 14px;
+    text-align: left;
+    background: var(--paper);
+    border: 2px dashed var(--header-orange);
+    border-radius: 16px;
+  }
+
+  .plan-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    color: var(--espresso);
+  }
+
+  .plan-desc,
+  .plan-note {
+    margin: 4px 0 10px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--brown-soft);
+  }
+
+  .plan-note {
+    margin: 10px 0 0;
+  }
+
+  .cycles {
+    display: grid;
+    gap: 6px;
+  }
+
+  .cycle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    text-align: left;
+    color: var(--espresso);
+    background: #fff;
+    border: 2px solid #ecd9c9;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .cycle[aria-checked='true'] {
+    border-color: var(--espresso);
+    box-shadow: 3px 3px 0 var(--espresso);
+  }
+
+  .cycle-label {
+    font-weight: 800;
+  }
+
+  .cycle-price {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-weight: 900;
+  }
+
+  .cycle-save {
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--espresso);
+    background: var(--light-gold);
+    border-radius: 999px;
+  }
+
   .soon-box {
     max-width: 560px;
     margin: 0 auto 24px;
