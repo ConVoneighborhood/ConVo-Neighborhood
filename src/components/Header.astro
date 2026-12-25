@@ -27,9 +27,17 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     <ul>
       {nav.map((item) => (
         <li>
-          <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
-            {item.label}
-          </a>
+          {item.golden ? (
+            <a class="golden-ticket" href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+              <span class="gt-star" aria-hidden="true">✦</span>
+              <span class="gt-text">{item.label}</span>
+              <span class="gt-star" aria-hidden="true">✦</span>
+            </a>
+          ) : (
+            <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+              {item.label}
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -240,6 +248,78 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   .site-nav ul a:hover,
   .site-nav ul a[aria-current='page'] {
     color: var(--sunset-deep);
+  }
+
+  /* "Check Out" is a golden ticket: gold foil with notched ticket edges, a dashed inner border and a moving shine. */
+  .site-nav ul a.golden-ticket {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0;
+    padding: 13px 18px;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5a3a06;
+    text-shadow: 0 1px 0 rgba(255, 246, 200, 0.8);
+    background: linear-gradient(135deg, #fff1a8 0%, #f6cf4a 22%, #d9a21b 45%, #fbe27a 62%, #c98d12 82%, #f6d35e 100%);
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(160, 105, 0, 0.35), inset 0 0 0 2px rgba(255, 248, 210, 0.7);
+    /* Ticket notches on both ends. */
+    -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .site-nav ul a.golden-ticket::before {
+    content: '';
+    position: absolute;
+    inset: 5px 16px;
+    border: 1.5px dashed rgba(120, 80, 8, 0.55);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .site-nav ul a.golden-ticket::after {
+    content: '';
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+    transform: skewX(-20deg);
+    animation: ticket-shine 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .site-nav ul a.golden-ticket:hover,
+  .site-nav ul a.golden-ticket:focus-visible {
+    color: #3f2803;
+    transform: translateY(-1px) scale(1.02);
+    filter: brightness(1.06);
+  }
+
+  .gt-star {
+    font-size: 0.9rem;
+    color: #8a5a06;
+  }
+
+  @keyframes ticket-shine {
+    0%, 55% { left: -40%; }
+    100% { left: 130%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-nav ul a.golden-ticket::after { animation: none; display: none; }
   }
 
   .site-nav .btn {
