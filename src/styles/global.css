@@ -68,6 +68,16 @@ svg {
   max-width: 100%;
 }
 
+/* Pictures and videos are for viewing on the site, not saving: no dragging them out,
+   no long-press "Save image" menu on phones. PDF brochures stay downloadable through their buttons. */
+img,
+video {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 a {
   color: var(--sunset-deep);
   text-decoration-thickness: 1.5px;

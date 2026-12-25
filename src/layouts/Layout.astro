@@ -120,5 +120,10 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <SiteMessages />
     <Footer />
     <script is:inline src="/glossary.js" defer></script>
+    <script is:inline>
+      // No right-click "Save image as" or dragging pictures off the site. Links to PDF brochures still work.
+      document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('img, video, picture, .lottie, .svc-art')) e.preventDefault(); });
+      document.addEventListener('dragstart', (e) => { if (e.target.closest && e.target.closest('img, video, picture, .lottie')) e.preventDefault(); });
+    </script>
   </body>
 </html>
