@@ -25,6 +25,8 @@ Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain i
 | Floating gold key (sign in / create digital key) | `src/components/KeyFab.astro` |
 | Neighborhood banner at the top of every page | `src/components/HoodBanner.astro` |
 | Checkout links for "Buy now" (Stripe Payment Links) | `src/payments.js` |
+| Order builder: page buttons, extras, price rules | `src/order.js`, `src/pages/build.astro` |
+| Checkout page, and the one-payment function (needs `STRIPE_SECRET_KEY` in Vercel) | `src/pages/checkout.astro`, `api/checkout.js` |
 | Logo and images | `public/images/`, `public/favicon.png` |
 | Lottie animations | `public/lottie/`, built by `scripts/build-lotties.py` from `design/lottie-src/` |
 

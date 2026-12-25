@@ -18,6 +18,7 @@ import { services, packages } from '../../content.js';
     lede="Choose a service to see the details and options, or open the master pricing list to compare everything first."
   >
     <div class="btn-row">
+      <a class="btn btn-primary" href="/build/">Build your order</a>
       <PricingDialog />
     </div>
   </PageHeader>
@@ -26,11 +27,11 @@ import { services, packages } from '../../content.js';
     <ul class="wrap grid">
       {services.map((s) => (
         <li>
-          <a class="card" href={`/services/${s.id}/`}>
+          <a class="card" href={s.external || `/services/${s.id}/`}>
             <Lottie name={s.lottie} class="card-anim" />
             <span class="card-name">{s.name}</span>
             <span class="card-blurb">{s.blurb}</span>
-            <span class="card-go">{s.comingSoon ? 'See prices, coming soon' : <>See options <span aria-hidden="true">→</span></>}</span>
+            <span class="card-go">{s.external ? 'Visit website' : s.comingSoon ? 'See prices, coming soon' : <>See options <span aria-hidden="true">→</span></>}</span>
           </a>
         </li>
       ))}

@@ -1,0 +1,223 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PricingDialog from '../components/PricingDialog.astro';
+import { services, billingCycles } from '../content.js';
+import { designServices, featureOptions, money, pageOptions, quoteServices, website } from '../order.js';
+const soon = services.filter((s) => s.comingSoon);
+const away = services.filter((s) => s.external);
+---
+
+<Layout banner={false} title="Build your order" description="Pick the pages, extras and services you want and watch your price update as you go.">
+  <PageHeader label="Build your order" title="Pick what you need. See your price." lede="Tap to add, tap again to take it off. Nothing is charged until you check out.">
+    <div class="btn-row"><PricingDialog /></div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap shop" id="shop">
+      <div class="block" id="website">
+        <h2>{website.name}</h2>
+        <h3>1. Pick your pages</h3>
+        <div class="chips">
+          {pageOptions.map(([id, name]) => <button type="button" class="chip" data-page={id} aria-pressed="false">{name}</button>)}
+        </div>
+        <div class="more">
+          <span id="more-label">More pages</span>
+          <button type="button" data-extra="-1" aria-label="One less page">−</button>
+          <output id="extra" aria-labelledby="more-label">0</output>
+          <button type="button" data-extra="1" aria-label="One more page">+</button>
+        </div>
+
+        <h3>2. Add extras</h3>
+        <div class="chips">
+          {featureOptions.map(([id, name, level]) => (
+            <button type="button" class="chip" data-feature={id} aria-pressed="false">{name}{level > 0 && <small>{website.tiers[level].name}</small>}</button>
+          ))}
+        </div>
+
+        <h3>3. Choose how you pay for management</h3>
+        <div class="chips cycles" role="radiogroup" aria-label="How you pay for management">
+          {billingCycles.map((c) => <button type="button" class="chip" role="radio" data-cycle={c.id} aria-checked="false"><span>{c.label}</span><small data-cycle-price={c.id}></small>{c.save && <small>{c.save}</small>}</button>)}
+        </div>
+
+        <div class="result" id="web-result" aria-live="polite">
+          <p class="empty">Tap a page to start. Your price shows here.</p>
+          <div class="live" hidden>
+            <p class="level"><strong data-level></strong> <span data-count></span></p>
+            <dl>
+              <div><dt>Build fee, one time</dt><dd data-build></dd></div>
+              <div><dt data-plan></dt><dd data-recurring></dd></div>
+              <div class="sum"><dt>Website today</dt><dd data-today></dd></div>
+            </dl>
+            <p class="hint" data-hint></p>
+            <button type="button" class="text-btn" data-clear-web>Take the website off</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Design services</h2>
+        <p class="lede">One price per project. Pick a level.</p>
+        {designServices.map((s) => (
+          <div class="svc" id={s.id}>
+            <h3><a href={`/services/${s.id}/`}>{s.name}</a></h3>
+            <div class="chips levels">
+              {s.tiers.map((t) => <button type="button" class="chip" data-design={s.id} data-tier={t.id} aria-pressed="false">{t.name}<strong>{money(t.price)}</strong></button>)}
+            </div>
+          </div>
+        ))}
+        {soon.map((s) => (
+          <div class="svc" id={s.id}>
+            <h3><a href={`/services/${s.id}/`}>{s.name}</a> <span class="flag">Coming soon</span></h3>
+            <p>{s.tiers.map((t) => `${t.name} ${money(t.price)}`).join(' · ')}</p>
+            <button type="button" class="chip" data-loyalty-open>Register for the launch</button>
+          </div>
+        ))}
+      </div>
+
+      <div class="block">
+        <h2>Priced by quote</h2>
+        <p class="lede">Tap to add them to your list. We reply with a price before anything starts.</p>
+        <div class="chips">
+          {quoteServices.map((s) => <button type="button" class="chip" data-quote={s.id} aria-pressed="false">{s.name}</button>)}
+        </div>
+        {away.map((s) => (
+          <div class="svc">
+            <h3>{s.name}</h3>
+            <p>Our ghostwriting department has its own website.</p>
+            <a class="chip" href={s.external}>Go to Ghost My Book <span aria-hidden="true">→</span></a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="paybar" id="paybar" hidden>
+    <p aria-live="polite"><strong data-total></strong> <span data-items></span></p>
+    <a class="btn btn-primary" href="/checkout/">Check out</a>
+  </div>
+</Layout>
+
+<script>
+  import { dueToday, lines, load, MAX_EXTRA, money, pageLimits, priceWebsite, save, website } from '../order.js';
+  import { managementPlans } from '../content.js';
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const all = (q: string) => document.querySelectorAll<HTMLElement>(q);
+  let order: any = load();
+  const web = () => (order.website ??= { pages: [], extra: 0, features: [], cycle: 'monthly' });
+  const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+  function draw() {
+    const w = order.website;
+    if (w && !w.pages.length && !w.extra && !w.features.length) order.website = null;
+    order = save(order);
+    const now = order.website;
+    all('[data-page]').forEach((b) => b.setAttribute('aria-pressed', String(!!now?.pages.includes(b.dataset.page))));
+    all('[data-feature]').forEach((b) => b.setAttribute('aria-pressed', String(!!now?.features.includes(b.dataset.feature))));
+    all('[data-design]').forEach((b) => b.setAttribute('aria-pressed', String(order.design[b.dataset.design!] === b.dataset.tier)));
+    all('[data-quote]').forEach((b) => b.setAttribute('aria-pressed', String(order.quotes.includes(b.dataset.quote))));
+    $('#extra').textContent = String(now?.extra || 0);
+
+    const p = now ? priceWebsite(now) : null;
+    const plan = p ? p.plan : managementPlans.care;
+    all('[data-cycle]').forEach((b) => b.setAttribute('aria-checked', String((now?.cycle || 'monthly') === b.dataset.cycle)));
+    all('[data-cycle-price]').forEach((x) => (x.textContent = money((plan as any)[x.dataset.cyclePrice!])));
+    $('#web-result .empty').hidden = !!p;
+    $('#web-result .live').hidden = !p;
+    if (p) {
+      $('[data-level]').textContent = `${p.tier.name} website`;
+      $('[data-count]').textContent = `${p.pages} ${p.pages === 1 ? 'page' : 'pages'}, ready in ${p.tier.days} business days`;
+      $('[data-build]').textContent = money(p.build);
+      $('[data-plan]').textContent = p.plan.name;
+      $('[data-recurring]').textContent = `${money(p.recurring)}${p.cycle.per}`;
+      $('[data-today]').textContent = money(p.today);
+      const next = website.tiers![p.level + 1];
+      const room = pageLimits[p.level] - p.pages;
+      $('[data-hint]').textContent = !next ? 'Premium covers every page and extra.'
+        : room > 0 ? `You can add ${room} more ${room === 1 ? 'page' : 'pages'} at this price.`
+        : `One more page moves you to ${next.name}, which adds ${money(next.price - p.build)} to the build fee.`;
+    }
+
+    const list = lines(order);
+    $('#paybar').hidden = !list.length;
+    document.body.classList.toggle('has-paybar', !!list.length);
+    $('[data-total]').textContent = `${money(dueToday(list))} today`;
+    $('[data-items]').textContent = `${list.length} ${list.length === 1 ? 'service' : 'services'}`;
+  }
+
+  $('#shop').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.page) web().pages = flip(web().pages, d.page);
+    else if (d.feature) web().features = flip(web().features, d.feature);
+    else if (d.extra) web().extra = Math.min(MAX_EXTRA, Math.max(0, web().extra + Number(d.extra)));
+    else if (d.cycle) { if (!order.website) return; order.website.cycle = d.cycle; }
+    else if (d.design) { if (order.design[d.design] === d.tier) delete order.design[d.design]; else order.design[d.design] = d.tier; }
+    else if (d.quote) order.quotes = flip(order.quotes, d.quote);
+    else if ('clearWeb' in d) order.website = null;
+    else return;
+    draw();
+  });
+  window.addEventListener('pageshow', () => { order = load(); draw(); });
+  draw();
+</script>
+
+<style>
+  .shop { display: grid; gap: clamp(16px, 2.4vw, 28px); }
+  .block { padding: clamp(16px, 2.6vw, 30px); background: #fff; border: 1px solid #f0e2d6; border-radius: var(--radius-card); box-shadow: var(--pop); scroll-margin-top: 130px; }
+  .block h2 { margin-bottom: 4px; font-size: clamp(1.3rem, 1rem + 1.4vw, 1.8rem); }
+  .block h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+  .block .lede { margin: 0; font-size: 0.95rem; }
+  .svc { scroll-margin-top: 130px; }
+  .svc + .svc, .chips + .svc { margin-top: 16px; padding-top: 2px; border-top: 1px solid #f0e2d6; }
+  .svc p { margin: 0 0 10px; font-size: 0.92rem; }
+  .svc h3 a { color: inherit; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 44px; padding: 7px 14px;
+    font: 700 0.9rem var(--font-label); color: var(--espresso); text-decoration: none;
+    background: var(--paper); border: 2px solid #ecd9c9; border-radius: 12px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--header-orange); color: var(--espresso); }
+  .chip small { font-size: 0.72rem; font-weight: 700; color: var(--sunset-deep); }
+  .chip:is([aria-pressed='true'], [aria-checked='true']) { color: #fff; background: var(--espresso); border-color: var(--espresso); }
+  .chip:is([aria-pressed='true'], [aria-checked='true']) small { color: var(--light-gold); }
+  .chip[aria-pressed='true']::before { content: '✓'; color: var(--light-gold); }
+  .levels, .cycles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
+  .levels .chip, .cycles .chip { flex-direction: column; gap: 1px; padding: 8px 4px; }
+  .levels .chip[aria-pressed='true']::before { display: none; }
+
+  .more { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 700; font-size: 0.92rem; }
+  .more button { width: 44px; height: 44px; font-size: 1.3rem; line-height: 1; color: var(--espresso); background: var(--paper); border: 2px solid #ecd9c9; border-radius: 12px; cursor: pointer; }
+  .more output { min-width: 28px; text-align: center; font-size: 1.1rem; }
+
+  .result { margin-top: 20px; padding: 16px; background: var(--paper); border-left: 6px solid var(--header-orange); border-radius: 14px; }
+  .result p { margin: 0; }
+  .level strong { font-family: var(--font-display); font-size: 1.15rem; }
+  .level span { font-size: 0.9rem; }
+  dl { margin: 10px 0; }
+  dl div { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-bottom: 1px solid #ecd9c9; font-size: 0.95rem; }
+  dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sum { font-weight: 800; font-size: 1.08rem !important; border: 0 !important; }
+  .hint { font-size: 0.88rem; font-weight: 600; }
+  .text-btn { min-height: 44px; padding: 0; font: 700 0.88rem var(--font-label); color: var(--sunset-deep); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+  .flag { display: inline-block; padding: 1px 10px; font: 700 0.76rem var(--font-label); background: var(--light-gold); border-radius: 99px; }
+
+  .paybar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 61; display: flex; align-items: center; justify-content: center; gap: 12px 28px; padding: 10px 16px; color: #fff; background: var(--espresso); border-top: 3px solid var(--light-gold); }
+  .paybar[hidden] { display: none; }
+  .paybar p { margin: 0; line-height: 1.2; }
+  .paybar strong { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .paybar span { font-size: 0.88rem; color: #f6ece4; }
+  .paybar .btn { min-height: 46px; padding: 0.4em 1.4em; white-space: nowrap; }
+  :global(body.has-paybar .callfab) { bottom: 84px; }
+  :global(body.has-paybar .site-footer) { padding-bottom: 180px; }
+
+  @media (max-width: 760px) {
+    .paybar { bottom: calc(58px + env(safe-area-inset-bottom)); justify-content: space-between; }
+    .paybar p { display: grid; }
+    :global(body.has-paybar .callfab) { bottom: 0; box-shadow: none; }
+  }
+</style>

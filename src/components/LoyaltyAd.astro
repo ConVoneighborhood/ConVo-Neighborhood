@@ -57,6 +57,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
     };
     // Never interrupt someone who is typing, watching a video, or has another box open.
     const busy = () =>
+      location.pathname.startsWith('/checkout') ||
       !!document.querySelector('dialog[open], .call-menu:not([hidden]), .site-nav.is-open') ||
       !!document.activeElement?.matches('input, textarea, select, iframe');
     const tick = () => {

@@ -215,5 +215,12 @@
       "source": "/images/cvn-studio.svg",
       "destination": "https://convo-neighborhood-portal.vercel.app/images/cvn-studio.svg"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/services/ghostwriter",
+      "destination": "https://ghostmybook.com/",
+      "permanent": false
+    }
   ]
 }

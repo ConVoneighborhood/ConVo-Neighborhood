@@ -1,0 +1,173 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../site.js';
+---
+
+<Layout banner={false} icons={false} title="Check out" description="Review your order, change or remove anything, then pay.">
+  <section class="section">
+    <div class="wrap narrow" id="checkout" data-email={site.email} data-sms={site.phoneHref.replace('tel:', '')}>
+      <h1>Check out</h1>
+      <div id="thanks" class="card" hidden>
+        <h2>Thank you. Your payment went through.</h2>
+        <p>Stripe is emailing your receipt. We will contact you to confirm the details and get started.</p>
+        <a class="btn btn-primary" href="/">Back to home</a>
+      </div>
+      <div id="empty" class="card" hidden>
+        <h2>Nothing here yet.</h2>
+        <p>Pick your pages and services, and they will show up here.</p>
+        <a class="btn btn-primary" href="/build/">Build your order</a>
+      </div>
+      <div id="full" hidden>
+        <p>Here is everything you picked. Change or remove anything before you pay.</p>
+        <ul id="list"></ul>
+        <p id="undo" role="status" hidden><span></span> <button type="button" class="text-btn">Undo</button></p>
+        <a class="keep" href="/build/">+ Add another service</a>
+        <div class="card totals">
+          <p class="row big"><span>Total today</span><strong id="total"></strong></p>
+          <p class="row" id="later-row"><span>Then</span><strong id="later"></strong></p>
+          <p id="quote-note" class="fine">Services priced by quote are not in this total.</p>
+        </div>
+        <div class="card" id="pay">
+          <h2>Pay</h2>
+          <button type="button" class="btn btn-primary wide" id="pay-all" hidden></button>
+          <div id="pay-each"><p class="fine" id="each-note"></p><div id="links"></div></div>
+          <p class="fine">Secure payment by Stripe: cards, Apple Pay and Google Pay. By paying you accept our <a href="/terms/">terms</a>.</p>
+          <p class="err" id="err" role="alert" hidden>The payment page did not open. Please try again, or call or text us.</p>
+        </div>
+        <div class="card">
+          <h2 id="send-title">Send us your picks</h2>
+          <p class="fine" id="send-note"></p>
+          <div class="two"><a class="btn btn-cream" id="send-text">Send by text</a><a class="btn btn-cream" id="send-email">Send by email</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { dueToday, lines, load, money, remove, save, summary } from '../order.js';
+  import { billingCycles } from '../content.js';
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  let order: any = load();
+  let before: any = null;
+  let oneStep = false;
+  const thanks = new URLSearchParams(location.search).has('paid');
+  if (thanks) { order = save({ ...order, website: null, design: {} }); history.replaceState(null, '', '/checkout/'); }
+
+  function draw() {
+    const list: any[] = lines(order);
+    const pay = list.filter((l) => !l.quote);
+    const quotes = list.length > pay.length;
+    $('#thanks').hidden = !thanks;
+    $('#empty').hidden = !!list.length || !!before || thanks;
+    $('#full').hidden = !list.length && !before;
+
+    $('#list').replaceChildren(...list.map((l) => {
+      const li = el('li', 'card item');
+      const top = el('div', 'top');
+      const name = el('h2', '', l.name);
+      top.append(name, el('strong', 'amount', l.quote ? 'Quote' : money(l.today)));
+      li.append(top);
+      if (l.website) {
+        const w = l.website;
+        li.append(el('p', '', `${l.level}: ${money(w.build)} build fee + ${money(w.recurring)}${l.per} ${w.plan.name}`));
+        const pick = el('div', 'cycles');
+        pick.setAttribute('role', 'radiogroup');
+        pick.setAttribute('aria-label', 'How you pay for management');
+        billingCycles.forEach((c: any) => {
+          const b = el('button', 'cycle', c.label) as HTMLButtonElement;
+          b.type = 'button';
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', String(w.cycle.id === c.id));
+          if (c.save) b.append(el('small', '', c.save));
+          b.onclick = () => { order.website.cycle = c.id; order = save(order); draw(); };
+          pick.append(b);
+        });
+        li.append(pick);
+      } else li.append(el('p', '', l.quote ? 'We will send you a price before anything starts.' : `${l.level} level, one time`));
+      l.notes.forEach((n: string) => li.append(el('p', 'note', n)));
+      const acts = el('div', 'acts');
+      const change = el('a', 'text-btn', 'Change') as HTMLAnchorElement;
+      change.href = `/build/#${l.quote ? 'shop' : l.id}`;
+      change.setAttribute('aria-label', `Change ${l.name}`);
+      const del = el('button', 'text-btn', 'Remove') as HTMLButtonElement;
+      del.type = 'button';
+      del.setAttribute('aria-label', `Remove ${l.name}`);
+      del.onclick = () => { before = order; order = save(remove(order, l.key)); $('#undo span').textContent = `${l.name} removed.`; $('#undo').hidden = false; draw(); $('#undo button').focus(); };
+      acts.append(change, del);
+      li.append(acts);
+      return li;
+    }));
+
+    $('#total').textContent = money(dueToday(list));
+    const w = pay.find((l) => l.website);
+    $('#later-row').hidden = !w;
+    if (w) $('#later').textContent = `${money(w.recurring)}${w.per}`;
+    $('#quote-note').hidden = !quotes;
+    $('#pay').hidden = !pay.length;
+    $('#pay-all').hidden = !oneStep;
+    $('#pay-all').textContent = `Pay ${money(dueToday(list))}`;
+    $('#pay-each').hidden = oneStep;
+    $('#each-note').hidden = pay.length < 2;
+    $('#each-note').textContent = `Each service has its own secure payment. Pay all ${pay.length} to start everything.`;
+    $('#links').replaceChildren(...pay.map((l) => {
+      const a = el('a', 'btn btn-primary wide', `Pay ${money(l.today)}${pay.length > 1 ? ` for ${l.name}` : ''}`) as HTMLAnchorElement;
+      a.href = l.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    }));
+    $('#send-title').textContent = quotes ? 'Get your quote' : 'Send us your picks';
+    $('#send-note').textContent = quotes ? 'Send your list and we will reply with a price for the services by quote.' : 'Send your list so our team has your pages and choices ready. You can also use this to ask a question first.';
+    const box = $('#checkout').dataset;
+    const body = encodeURIComponent(`My ConVo Neighborhood order:\n${summary(order)}`);
+    ($('#send-text') as HTMLAnchorElement).href = `sms:${box.sms}?&body=${body}`;
+    ($('#send-email') as HTMLAnchorElement).href = `mailto:${box.email}?subject=${encodeURIComponent('My order')}&body=${body}`;
+  }
+
+  $('#undo button').addEventListener('click', () => { order = save(before); before = null; $('#undo').hidden = true; draw(); });
+  $('#pay-all').addEventListener('click', async () => {
+    const b = $<HTMLButtonElement>('#pay-all');
+    b.disabled = true;
+    $('#err').hidden = true;
+    try {
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) });
+      const { url } = await r.json();
+      if (!url) throw new Error('no url');
+      location.href = url;
+    } catch { $('#err').hidden = false; b.disabled = false; }
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { order = load(); $<HTMLButtonElement>('#pay-all').disabled = false; draw(); } });
+  draw();
+  fetch('/api/checkout').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.ready) { oneStep = true; draw(); } }).catch(() => {});
+</script>
+
+<style is:global>
+  #checkout { max-width: calc(720px + 2 * var(--gutter)); }
+  #checkout h1 { font-size: clamp(1.7rem, 1.3rem + 2vw, 2.5rem); }
+  #checkout [hidden] { display: none !important; }
+  #checkout .card { margin: 0 0 14px; padding: clamp(14px, 2.4vw, 22px); background: #fff; border: 1px solid #f0e2d6; border-radius: 18px; box-shadow: var(--pop); }
+  #checkout .card h2 { margin: 0 0 4px; font-size: 1.1rem; }
+  #checkout ul { margin: 0; padding: 0; list-style: none; }
+  #checkout .top, #checkout .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+  #checkout .amount { font: 900 1.2rem var(--font-display); font-variant-numeric: tabular-nums; }
+  #checkout .item p { margin: 0 0 4px; font-size: 0.92rem; }
+  #checkout .item .note { color: var(--ink-soft); font-size: 0.86rem; }
+  #checkout .acts { display: flex; gap: 22px; }
+  #checkout .text-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: 700 0.92rem var(--font-label); color: var(--sunset-deep); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+  #checkout .cycles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  #checkout .cycle { display: grid; place-content: center; min-height: 46px; padding: 4px; font: 700 0.86rem var(--font-label); color: var(--espresso); background: var(--paper); border: 2px solid #ecd9c9; border-radius: 12px; cursor: pointer; }
+  #checkout .cycle small { font-size: 0.72rem; color: var(--sunset-deep); }
+  #checkout .cycle[aria-checked='true'] { color: #fff; background: var(--espresso); border-color: var(--espresso); }
+  #checkout .cycle[aria-checked='true'] small { color: var(--light-gold); }
+  #checkout #undo { display: flex; gap: 14px; align-items: center; margin: 0 0 12px; padding: 4px 16px; background: var(--light-gold); border-radius: 12px; }
+  #checkout .keep { display: inline-block; margin: 4px 0 16px; font-weight: 700; }
+  #checkout .row { margin: 0; max-width: none; }
+  #checkout .big { font-weight: 800; font-size: 1.3rem; }
+  #checkout .fine { margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-soft); }
+  #checkout .wide { width: 100%; margin-top: 8px; border-color: var(--header-orange); }
+  #checkout .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  #checkout .two .btn { padding-inline: 0.5em; }
+  #checkout .err { margin: 8px 0 0; font-weight: 700; color: #a32c12; }
+</style>

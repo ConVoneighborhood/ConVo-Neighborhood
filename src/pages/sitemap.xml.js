@@ -4,9 +4,9 @@ import { site } from '../site.js';
 import { services } from '../content.js';
 
 const pages = [
-  '/', '/services/', '/how-we-work/', '/neighborhood/', '/job-seekers/', '/insurance/',
+  '/', '/services/', '/build/', '/how-we-work/', '/neighborhood/', '/job-seekers/', '/insurance/',
   '/support/', '/contact/', '/create-key/', '/privacy/', '/terms/',
-  ...services.map((s) => `/services/${s.id}/`),
+  ...services.filter((s) => !s.external).map((s) => `/services/${s.id}/`),
 ];
 
 export function GET() {

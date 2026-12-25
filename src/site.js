@@ -43,6 +43,8 @@ export const logo = { src: '/images/cvn-coin-256.png', alt: 'ConVo Neighborhood'
 export const nav = [
   { href: '/', label: 'Home' },
   { href: '/services/', label: 'Services' },
+  { href: '/build/', label: 'Build your order' },
+  { href: '/checkout/', label: 'Check out' },
   { href: '/how-we-work/', label: 'How we work' },
   { href: '/neighborhood/', label: 'The Neighborhood' },
   { href: '/login', label: 'Neighborhood Portal' },

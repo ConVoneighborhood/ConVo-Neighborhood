@@ -386,6 +386,8 @@ export const services = [
   },
   {
     id: 'ghostwriter',
+    // Ghost My Book is its own public brand: every link goes to its website, not a page here.
+    external: 'https://ghostmybook.com/',
     name: 'Ghost Writer: Ghost My Book',
     lottie: 'svc-ghostwriter',
     blurb: 'Your story, your voice, written and shaped into a finished book.',
