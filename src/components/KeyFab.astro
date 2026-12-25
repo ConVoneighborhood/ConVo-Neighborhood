@@ -151,4 +151,11 @@ const hidden = here.startsWith('/portal') || here.startsWith('/create-key');
       animation: none;
     }
   }
+
+  /* Phones: a smaller key, so it covers less of the page. */
+  @media (max-width: 640px) {
+    .key-btn {
+      zoom: 0.72;
+    }
+  }
 </style>

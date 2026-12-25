@@ -2,8 +2,7 @@
 // Printable master pricing list. scripts/build-pricing-pdf.cjs turns this page into
 // public/convo-neighborhood-pricing.pdf, the file behind every "Download the PDF" button.
 import { site, logo } from '../site.js';
-import { managementPlans, services, packages } from '../content.js';
-const money = (n) => `$${n.toLocaleString('en-US')}`;
+import PriceSheets from '../components/PriceSheets.astro';
 const year = new Date().getFullYear();
 ---
 
@@ -12,7 +11,7 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Master pricing list | {site.name}</title>
+    <title>Master price sheets | {site.name}</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link
@@ -24,32 +23,12 @@ const year = new Date().getFullYear();
     <header>
       <img src={logo.src} alt={logo.alt} width="256" height="256" />
       <div>
-        <h1>Master pricing list</h1>
+        <h1>Master price sheets</h1>
         <p>{site.name} · {site.tagline} · Branding, Websites &amp; Apps, Consulting, Business Development</p>
       </div>
     </header>
 
-    <table>
-      <thead>
-        <tr><th>Service</th><th>Essential</th><th>Plus</th><th>Premium</th></tr>
-      </thead>
-      <tbody>
-        {services.map((s) => (
-          <tr>
-            <th scope="row">{s.name}<span>{s.blurb}</span></th>
-            {s.comingSoon ? <td colspan="3" class="quote">Coming soon</td> : s.tiers ? s.tiers.map((t) => <td>{money(t.price)}{t.plan && <><br /><small>+ {money(managementPlans[t.plan].monthly)}/mo management</small></>}</td>) : <td colspan="3" class="quote">Priced by quote</td>}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <section>
-      <h2>Annual packages</h2>
-      <p>
-        {packages.map((p) => p.name).join(', ')}. Each is a 12-month service agreement with a 20% deposit to start, then
-        monthly or quarterly payments. Pricing is shared after a conversation.
-      </p>
-    </section>
+    <PriceSheets />
 
     <footer>
       <p>Prices in US dollars as of {year} and may change. Final scope is confirmed before work starts.</p>
@@ -101,66 +80,20 @@ const year = new Date().getFullYear();
     color: #5a4a3e;
   }
 
-  table {
-    width: 100%;
-    margin-top: 18px;
-    border-collapse: collapse;
+  /* The sheets themselves are styled in src/components/PriceSheets.astro. */
+  .sheet {
+    margin-top: 6px;
   }
 
-  th,
-  td {
-    padding: 5px 6px;
-    border-bottom: 1px solid #ecdccf;
-    text-align: right;
-    vertical-align: top;
-  }
+  @media print {
+    .sheet:nth-of-type(n + 2):not(:last-of-type) {
+      break-before: page;
+    }
 
-  thead th {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #b5461a;
-    border-bottom: 2px solid #b5461a;
-  }
-
-  thead th:first-child,
-  th[scope='row'] {
-    text-align: left;
-  }
-
-  th[scope='row'] {
-    font-weight: 700;
-  }
-
-  th[scope='row'] span {
-    display: block;
-    font-weight: 400;
-    font-size: 11.5px;
-    color: #6a5a4e;
-  }
-
-  td {
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .quote {
-    text-align: center;
-    color: #6a5a4e;
-    font-weight: 600;
-  }
-
-  tbody tr:nth-child(even) {
-    background: #fff7f1;
-  }
-
-  h2 {
-    margin: 22px 0 4px;
-    font: 700 18px Roboto, Arial, sans-serif;
-  }
-
-  section p {
-    margin: 0;
+    tbody,
+    .list tr {
+      break-inside: avoid;
+    }
   }
 
   footer {

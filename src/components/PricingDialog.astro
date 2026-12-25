@@ -1,12 +1,11 @@
 ---
 // "Master pricing list" button plus the popup it opens. The same list downloads as a PDF.
-import { managementPlans, services } from '../content.js';
+import PriceSheets from './PriceSheets.astro';
 interface Props {
   label?: string;
   class?: string;
 }
 const { label = 'See the master pricing list', class: className } = Astro.props;
-const money = (n) => `$${n.toLocaleString('en-US')}`;
 const pdf = '/convo-neighborhood-pricing.pdf';
 ---
 
@@ -14,25 +13,11 @@ const pdf = '/convo-neighborhood-pricing.pdf';
 
 <dialog class="pricing" id="pricing-dialog" aria-labelledby="pricing-title">
   <div class="pricing-head">
-    <h2 id="pricing-title">Master pricing list</h2>
+    <h2 id="pricing-title">Master price sheets</h2>
     <button class="close" type="button" data-pricing-close aria-label="Close pricing list">&times;</button>
   </div>
-  <p class="pricing-note">Prices in US dollars. Services marked “Quote” are priced after a short conversation.</p>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th scope="col">Service</th><th scope="col">Essential</th><th scope="col">Plus</th><th scope="col">Premium</th></tr>
-      </thead>
-      <tbody>
-        {services.map((s) => (
-          <tr>
-            <th scope="row"><a href={`/services/${s.id}/`}>{s.name}</a></th>
-            {s.comingSoon ? <td colspan="3" class="quote">Coming soon</td> : s.tiers ? s.tiers.map((t) => <td>{money(t.price)}{t.plan && <><br /><small>+ {money(managementPlans[t.plan].monthly)}/mo management</small></>}</td>) : <td colspan="3" class="quote">Quote</td>}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <p class="pricing-note">Prices in US dollars. Tap a sheet to switch.</p>
+  <PriceSheets tabs />
   <div class="pricing-actions">
     <a class="btn btn-primary" href={pdf} download>Download the PDF</a>
     <a class="btn btn-cream" href="/contact/?topic=quote">Ask a question</a>
@@ -97,55 +82,9 @@ const pdf = '/convo-neighborhood-pricing.pdf';
   }
 
   .pricing-note {
+    margin-bottom: 6px;
     font-size: 0.92rem;
     color: var(--ink-soft);
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.95rem;
-  }
-
-  th,
-  td {
-    padding: 10px 8px;
-    text-align: right;
-    border-bottom: 1px solid #f0e2d6;
-    white-space: nowrap;
-  }
-
-  thead th {
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sunset-deep);
-  }
-
-  th[scope='row'],
-  thead th:first-child {
-    text-align: left;
-    white-space: normal;
-  }
-
-  th[scope='row'] a {
-    color: var(--espresso);
-    font-weight: 700;
-  }
-
-  td {
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-  }
-
-  .quote {
-    text-align: center;
-    color: var(--ink-soft);
-    font-weight: 600;
   }
 
   .pricing-actions {

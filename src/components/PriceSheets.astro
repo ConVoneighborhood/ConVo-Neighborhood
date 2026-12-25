@@ -1,0 +1,238 @@
+---
+// The master price sheets: every price, level, payment option and time frame on file.
+// In the popup (tabs) people switch between sheets. On the printable page (no tabs) every sheet shows, for the PDF.
+// All numbers come from src/content.js and src/jobseekers.js, so changing a price there changes it here.
+import { billingCycles, managementPlans, packages, services } from '../content.js';
+import { levels } from '../jobseekers.js';
+interface Props { tabs?: boolean }
+const { tabs = false } = Astro.props;
+const money = (n) => `$${n.toLocaleString('en-US')}`;
+const web = services.find((s) => s.id === 'website');
+const design = services.filter((s) => s.tiers && s.id !== 'website');
+const quoted = services.filter((s) => !s.tiers);
+const plan = (t) => managementPlans[t.plan];
+const perYear = { monthly: 12, quarterly: 4, yearly: 1 };
+const then = { monthly: 'then monthly', quarterly: 'then every quarter', yearly: 'then every year' };
+const webRows = [
+  ['Pages', (t) => [t.pages]],
+  ['Time frame', (t) => [`Ready in ${t.days} business days`]],
+  ['Build fee (one time)', (t) => [money(t.price)]],
+  ['Management plan', (t) => [plan(t).name]],
+  ...billingCycles.map((c) => [
+    `Management paid ${c.label.toLowerCase()}${c.save ? ` (${c.save.toLowerCase()})` : ''}`,
+    (t) => [`${money(plan(t)[c.id])}${c.per.replace('/quarter', '/qtr')}`, `${money(t.price + plan(t)[c.id])} at checkout, ${then[c.id]}`, `First year total: ${money(t.price + plan(t)[c.id] * perYear[c.id])}`],
+  ]),
+];
+const sheets = [
+  ['web', 'Websites & Apps'],
+  ['design', 'Design & Print'],
+  ['quote', 'By Quote'],
+  ['jobs', 'Job Seekers'],
+  ['pay', 'Payments & Time Frames'],
+];
+const sheetProps = (id, i) => tabs
+  ? { id: `sheet-${id}`, role: 'tabpanel', 'aria-labelledby': `tab-${id}`, hidden: i !== 0, tabindex: 0 }
+  : {};
+---
+
+<div class:list={['sheets', { tabbed: tabs }]} data-sheets={tabs ? '' : undefined}>
+  {tabs && (
+    <div class="tabs" role="tablist" aria-label="Price sheets">
+      {sheets.map(([id, label], i) => (
+        <button type="button" role="tab" id={`tab-${id}`} aria-controls={`sheet-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{label}</button>
+      ))}
+    </div>
+  )}
+
+  <section class="sheet" {...sheetProps('web', 0)}>
+    <h3>{web.name}</h3>
+    <p>A one-time build fee plus a management plan that keeps the site hosted, secure and updated. Management is required and continues for as long as you are with us.</p>
+    <table>
+      <thead><tr>{web.tiers.map((t) => <th scope="col">{t.name}</th>)}</tr></thead>
+      {webRows.map(([label, cell]) => (
+        <tbody>
+          <tr class="row-label"><th colspan="3" scope="rowgroup">{label}</th></tr>
+          <tr>{web.tiers.map((t) => <td>{cell(t).map((x, i) => (i ? <small>{x}</small> : <strong>{x}</strong>))}</td>)}</tr>
+        </tbody>
+      ))}
+      <tbody>
+        <tr class="row-label"><th colspan="3" scope="rowgroup">What you get</th></tr>
+        <tr>{web.tiers.map((t) => <td><ul>{t.details.map((d) => <li>{d}</li>)}</ul></td>)}</tr>
+      </tbody>
+      <tbody>
+        <tr class="row-label"><th colspan="3" scope="rowgroup">What management covers</th></tr>
+        <tr>{web.tiers.map((t) => <td class="plain">{plan(t).includes}</td>)}</tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sheet" {...sheetProps('design', 1)}>
+    <h3>Design &amp; Print</h3>
+    <p>One price per project, paid in full at checkout by card, Apple Pay or Google Pay.</p>
+    <table>
+      <thead><tr><th scope="col">Essential</th><th scope="col">Plus</th><th scope="col">Premium</th></tr></thead>
+      {design.map((s) => (
+        <tbody>
+          <tr class="row-label"><th colspan="3" scope="rowgroup"><a href={`/services/${s.id}/`}>{s.name}</a>{s.comingSoon && <span class="flag">Coming soon</span>}</th></tr>
+          <tr>{s.tiers.map((t) => <td><strong>{money(t.price)}</strong></td>)}</tr>
+          <tr><td colspan="3" class="plain wide">Covers: {s.includes.join(' · ')}{s.comingSoon && <><br /><b>Not open for orders yet. Register now and we will contact you at launch with a loyalty discount.</b></>}</td></tr>
+        </tbody>
+      ))}
+    </table>
+  </section>
+
+  <section class="sheet" {...sheetProps('quote', 2)}>
+    <h3>Priced by quote</h3>
+    <p>These depend on what you need, so we price them after a short, free conversation. You get the price and time frame in writing before anything starts.</p>
+    <table class="list">
+      <tbody>
+        {quoted.map((s) => <tr><th scope="row"><a href={`/services/${s.id}/`}>{s.name}</a></th><td class="plain">{s.includes.join(' · ')}</td></tr>)}
+      </tbody>
+    </table>
+    <h4>Annual packages</h4>
+    <p>12-month agreements: a 20% deposit to start, then monthly or quarterly payments. Pricing is shared after a conversation.</p>
+    <table class="list">
+      <tbody>{packages.map((p) => <tr><th scope="row">{p.name}</th><td class="plain">{p.for} {p.body}</td></tr>)}</tbody>
+    </table>
+  </section>
+
+  <section class="sheet" {...sheetProps('jobs', 3)}>
+    <h3>Job Seeker levels</h3>
+    <p>Paid levels are 12-month agreements. Pay in full, or choose a deposit with monthly payments, or quarterly payments. You can pay off the balance at any time.</p>
+    <table class="list">
+      <tbody>
+        {levels.map((l) => (
+          <tr>
+            <th scope="row">{l.name}<strong class="fee">{l.fee}</strong></th>
+            <td class="plain">{l.pay && <b>Pay in full, or {l.pay}<br /></b>}{l.gets.join(' · ')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sheet" {...sheetProps('pay', 4)}>
+    <h3>Payment options and time frames</h3>
+    <table class="list">
+      <tbody>
+        <tr><th scope="row">{web.name}</th><td class="plain"><b>Pay:</b> build fee plus management billed monthly, quarterly (save 5%) or yearly (save 15%).<br /><b>Time frame:</b> {web.tiers.map((t) => `${t.name}, ${t.days} business days`).join('; ')}.</td></tr>
+        <tr><th scope="row">Design services</th><td class="plain"><b>Pay:</b> in full at checkout.<br /><b>Time frame:</b> confirmed with you in writing before work starts.</td></tr>
+        <tr><th scope="row">Print Design + Branding</th><td class="plain"><b>Pay:</b> not open yet. Register to be contacted at launch.<br /><b>Time frame:</b> confirmed at launch.</td></tr>
+        <tr><th scope="row">Services by quote</th><td class="plain"><b>Pay:</b> on the schedule in your written agreement.<br /><b>Time frame:</b> set in your written scope.</td></tr>
+        <tr><th scope="row">Annual packages</th><td class="plain"><b>Pay:</b> 20% deposit, then monthly or quarterly.<br /><b>Time frame:</b> 12 months.</td></tr>
+        <tr><th scope="row">Job Seeker levels</th><td class="plain"><b>Pay:</b> in full, 20% deposit plus monthly, or quarterly.<br /><b>Time frame:</b> 12 months. The Free Job Finder has no end date.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+  // Switch sheets by tap, or with the arrow keys.
+  document.querySelectorAll<HTMLElement>('[data-sheets]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const pick = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!.hidden = !on;
+      });
+      const bar = tab.parentElement!;
+      bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+      root.closest('dialog')?.scrollTo({ top: 0 });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(t));
+      t.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        pick(next);
+        next.focus();
+      });
+    });
+  });
+</script>
+
+<style>
+  .sheets { text-align: left; }
+
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    padding: 8px 0 10px;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 3px solid var(--header-orange);
+  }
+
+  .tabs button {
+    flex: none;
+    min-height: 44px;
+    padding: 8px 14px;
+    font: 700 0.86rem var(--font-label);
+    color: var(--espresso);
+    background: var(--paper);
+    border: 2px solid #ecd9c9;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .tabs button[aria-selected='true'] {
+    color: #fff;
+    background: var(--espresso);
+    border-color: var(--espresso);
+  }
+
+  .sheet { padding-top: 16px; }
+  .sheet[hidden] { display: none; }
+  .sheet h3 { margin: 0 0 4px; font-size: 1.25rem; }
+  .sheet h4 { margin: 20px 0 4px; font-size: 1.05rem; }
+  .sheet > p { margin: 0 0 12px; max-width: none; font-size: 0.9rem; line-height: 1.5; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.9rem; }
+
+  thead th {
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+    background: #b5461a;
+  }
+
+  td { padding: 10px 6px; text-align: center; vertical-align: top; border-bottom: 1px solid #f0e2d6; overflow-wrap: break-word; }
+  td + td { border-left: 1px solid #f0e2d6; }
+  td strong { display: block; font-variant-numeric: tabular-nums; }
+  td small { display: block; margin-top: 3px; font-size: 0.78rem; line-height: 1.35; color: #5a4a3e; }
+  .row-label th { padding: 7px 10px; text-align: left; font-size: 0.86rem; background: #fff4ec; }
+  .sheet a { color: inherit; }
+  @media (max-width: 480px) {
+    td { padding-inline: 3px; }
+    td strong { font-size: 0.82rem; }
+    thead th { letter-spacing: 0; }
+  }
+
+  .plain { font-size: 0.82rem; font-weight: 400; line-height: 1.45; color: #5a4a3e; }
+  .wide { text-align: left; padding: 8px 10px; }
+  td ul { margin: 0; padding-left: 1.1em; text-align: left; font-size: 0.8rem; line-height: 1.4; }
+  td li + li { margin-top: 4px; }
+
+  .list th { width: 34%; padding: 10px 8px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid #f0e2d6; }
+  .list td { text-align: left; }
+  .fee { display: block; color: #b5461a; }
+
+  .flag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 9px;
+    font-size: 0.74rem;
+    color: #2f2219;
+    background: #f6d58a;
+    border-radius: 99px;
+  }
+</style>

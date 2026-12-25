@@ -69,7 +69,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
         <h2 id="options-title">{s.tiers ? 'Choose your option' : 'Get a quote'}</h2>
         <p class="lede">
           {s.comingSoon
-            ? 'This service is launching soon.'
+            ? 'Here are the launch prices. Orders open soon.'
             : s.tiers
             ? 'Pick the option that fits and pay securely through Stripe (cards, Apple Pay and Google Pay). After you order, we start with a short conversation to confirm the details.'
             : 'Every project is a little different, so we price this after a short conversation about what you need.'}
@@ -77,10 +77,23 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
       </div>
 
       {s.comingSoon ? (
-        <div class="soon-box">
-          <p class="soon-title">Coming soon</p>
-          <p>{s.name} is not open for orders yet. Call or text us to hear when it launches.</p>
-        </div>
+        <>
+          <ul class="tiers">
+            {s.tiers?.map((t) => (
+              <li class:list={['tier', { popular: t.popular }]}>
+                <h3>{t.name}</h3>
+                <p class="price">{money(t.price)}</p>
+                <p class="tier-note">{t.note}</p>
+                <span class="tier-soon">Coming soon</span>
+              </li>
+            ))}
+          </ul>
+          <div class="soon-box">
+            <p class="soon-title">Get a loyalty discount</p>
+            <p>{s.name} is not open for orders yet. Register now and we will contact you as soon as it launches, with a loyalty discount for signing up early.</p>
+            <button class="btn btn-primary" type="button" data-loyalty-open>Register for the launch</button>
+          </div>
+        </>
       ) : s.tiers ? (
         <ul class:list={['tiers', { plans: s.tiers.some((t) => t.plan) }]}>
           {s.tiers.map((t) => (
@@ -564,7 +577,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
 
   .soon-box {
     max-width: 560px;
-    margin: 0 auto 24px;
+    margin: 22px auto 24px;
     padding: 22px 26px;
     text-align: center;
     background: var(--paper);
@@ -573,10 +586,21 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     box-shadow: 6px 6px 0 var(--espresso);
   }
 
+  .tier-soon {
+    padding: 8px 2px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    text-align: center;
+    background: var(--light-gold);
+    border-radius: 99px;
+  }
+
   .soon-title {
     margin: 0 0 6px;
     font-family: var(--font-comic, var(--font-display));
-    font-size: 2rem;
+    font-size: 1.8rem;
+    line-height: 1.15;
     color: var(--sunset-deep);
   }
 </style>

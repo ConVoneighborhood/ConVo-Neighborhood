@@ -1,0 +1,174 @@
+---
+// The loyalty discount offer for our coming-soon service.
+// It opens after 3 minutes on the site (counted across pages). Closing it hides it for 60 minutes.
+// People who register do not see it again. Any [data-loyalty-open] button opens it right away.
+// To announce the size of the discount, fill in `discount`, for example '10% off'.
+import { site } from '../site.js';
+import { services } from '../content.js';
+import Lottie from './Lottie.astro';
+const discount = '';
+const soon = services.find((s) => s.comingSoon && s.tiers);
+---
+
+{soon && (
+  <dialog class="loyalty" id="loyalty" aria-labelledby="loyalty-title" data-service={soon.name} data-email={site.email} data-sms={site.phoneHref.replace('tel:', '')}>
+    <button class="x" type="button" data-loyalty-close aria-label="Close this offer"><span aria-hidden="true">&times;</span></button>
+    <Lottie name={soon.lottie} class="loyalty-art" loop />
+    <p class="kicker">Coming soon</p>
+    <h2 id="loyalty-title" tabindex="-1" autofocus>{discount ? `${discount} for early neighbors` : 'Loyalty discount for early neighbors'}</h2>
+    <p class="say"><strong>{soon.name}</strong> is almost here, from ${soon.tiers[0].price}. Register now and we will contact you at launch with your loyalty discount.</p>
+    <form novalidate>
+      <label for="loyalty-name">Your name</label>
+      <input id="loyalty-name" name="name" autocomplete="name" />
+      <label for="loyalty-contact">Phone or email</label>
+      <input id="loyalty-contact" name="contact" autocomplete="email" />
+      <p class="err" role="alert" hidden>Please add your name and a phone number or email.</p>
+      <div class="send">
+        <button class="btn btn-primary" type="submit" value="text">Register by text</button>
+        <button class="btn btn-cream" type="submit" value="email">Register by email</button>
+      </div>
+      <p class="fine">This opens a message to us, ready to send. By sending it you agree we may contact you about this launch.</p>
+    </form>
+  </dialog>
+)}
+
+<script>
+  const box = document.getElementById('loyalty') as HTMLDialogElement | null;
+  if (box) {
+    const MIN = 60_000;
+    const FIRST = 3 * MIN;
+    const AGAIN = 60 * MIN;
+    const NEW_VISIT = 30 * MIN; // away longer than this counts as a new visit
+    const mem: Record<string, string> = {};
+    const get = (k: string) => { try { return localStorage.getItem(k) ?? mem[k]; } catch { return mem[k]; } };
+    const put = (k: string, v: string | number) => { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } };
+
+    const visit = () => {
+      const now = Date.now();
+      const last = Number(get('cvn-visit-last') || 0);
+      if (!get('cvn-visit-start') || now - last > NEW_VISIT) put('cvn-visit-start', now);
+      put('cvn-visit-last', now);
+      return Number(get('cvn-visit-start'));
+    };
+    const show = () => {
+      if (box.open) return;
+      put('cvn-loyalty-next', Date.now() + AGAIN);
+      box.showModal();
+    };
+    // Never interrupt someone who is typing, watching a video, or has another box open.
+    const busy = () =>
+      !!document.querySelector('dialog[open], .call-menu:not([hidden]), .site-nav.is-open') ||
+      !!document.activeElement?.matches('input, textarea, select, iframe');
+    const tick = () => {
+      if (document.visibilityState !== 'visible') return;
+      const start = visit();
+      if (box.open || get('cvn-loyalty-done')) return;
+      const due = Math.max(start + FIRST, Number(get('cvn-loyalty-next') || 0));
+      if (Date.now() >= due && !busy()) show();
+    };
+    tick();
+    window.setInterval(tick, 5000);
+
+    document.querySelectorAll('[data-loyalty-open]').forEach((b) => b.addEventListener('click', show));
+    box.querySelector('[data-loyalty-close]')!.addEventListener('click', () => box.close());
+    box.addEventListener('close', () => put('cvn-loyalty-next', Date.now() + AGAIN));
+
+    const form = box.querySelector('form')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const contact = String(data.get('contact') || '').trim();
+      const ok = name && (/^\S+@\S+\.\S+$/.test(contact) || contact.replace(/\D/g, '').length >= 7);
+      form.querySelector<HTMLElement>('.err')!.hidden = !!ok;
+      if (!ok) return;
+      const { service, email, sms } = box.dataset;
+      const body = `Please register me for the ${service} launch and the loyalty discount.\nName: ${name}\nContact: ${contact}`;
+      const way = (e as SubmitEvent).submitter?.getAttribute('value');
+      put('cvn-loyalty-done', 1);
+      box.close();
+      location.href = way === 'email'
+        ? `mailto:${email}?subject=${encodeURIComponent(`Loyalty registration: ${service}`)}&body=${encodeURIComponent(body)}`
+        : `sms:${sms}?&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>
+
+<style>
+  .loyalty {
+    width: min(400px, calc(100vw - 28px));
+    max-height: calc(100dvh - 28px);
+    padding: 18px 20px 16px;
+    text-align: center;
+    color: var(--espresso);
+    background: #fff;
+    border: 4px solid var(--espresso);
+    border-radius: 24px;
+    box-shadow: 8px 8px 0 var(--header-orange);
+  }
+
+  .loyalty::backdrop { background: rgba(47, 34, 25, 0.6); }
+  .loyalty[open] { animation: pop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @keyframes pop-in { from { transform: scale(0.85); opacity: 0; } }
+
+  /* A small X with a full-size tap area. */
+  .x {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--espresso);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .x span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    font-size: 1rem;
+    line-height: 1;
+    background: var(--paper);
+    border-radius: 50%;
+  }
+
+  .loyalty :global(.loyalty-art) { width: 96px; margin: 0 auto; aspect-ratio: 1; }
+
+  .kicker {
+    display: inline-block;
+    margin: 4px 0 8px;
+    padding: 2px 14px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    background: var(--light-gold);
+    border-radius: 99px;
+  }
+
+  .loyalty h2:focus { outline: none; }
+  .loyalty h2 { margin: 0 0 6px; font-size: 1.45rem; }
+  .say { margin: 0 0 12px; font-size: 0.94rem; line-height: 1.45; }
+  form { display: grid; gap: 4px; text-align: left; }
+  label { font-weight: 700; font-size: 0.86rem; }
+
+  input {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--espresso);
+    border: 2px solid #e6d3c4;
+    border-radius: 12px;
+  }
+
+  .err { margin: 0 0 4px; font-size: 0.86rem; font-weight: 700; color: #a32c12; }
+  .send { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .send .btn { min-height: 46px; padding: 0.4em; font-size: 0.86rem; border-width: 3px; border-color: var(--header-orange); }
+  .fine { margin: 8px 0 0; font-size: 0.74rem; line-height: 1.4; text-align: center; color: var(--ink-soft); }
+</style>
