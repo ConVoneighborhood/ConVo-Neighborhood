@@ -46,15 +46,21 @@ hand_l = poly([(0, 700), (200, 700), (200, 1060), (0, 1060)])
 arm_l = poly([(0, 650), (905, 950), (905, 1350), (0, 1350)]) & ~hand_l
 head = poly([(990, 410), (1480, 410), (1480, 960), (990, 960)])
 
+# Neighbouring parts overlap well past each joint, using only pixels safely inside his outline, so no crack
+# opens when an arm swings.
+inner = (cv2.erode(man, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (27, 27))) > 0) & ~head
+elbow, wrist = disc(1880, 810, 190) & inner, disc(150, 1000, 120) & inner
+shoulder_r, shoulder_l = disc(1480, 1090, 230) & inner, disc(900, 1180, 230) & inner
+
 parts = {
-    "forearm-right": forearm_r | disc(1880, 810, 70),
-    "arm-right": upper_r | disc(1480, 1090, 120),
-    "hand-left": hand_l | disc(150, 1000, 45),
-    "arm-left": arm_l | disc(900, 1180, 130),
+    "forearm-right": forearm_r | disc(1880, 810, 70) | elbow,
+    "arm-right": upper_r | disc(1480, 1090, 70) | shoulder_r | elbow,
+    "hand-left": hand_l | disc(150, 1000, 45) | wrist,
+    "arm-left": arm_l | shoulder_l | wrist,
     "head": head,
 }
 taken = forearm_r | upper_r | hand_l | arm_l | head
-parts["body"] = ~taken | disc(1480, 1090, 120) | disc(900, 1180, 130) | (head & (yy > 900))
+parts["body"] = ~taken | shoulder_r | shoulder_l | (head & (yy > 900))
 
 
 def save(name, alpha):

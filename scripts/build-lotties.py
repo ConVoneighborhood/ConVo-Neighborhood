@@ -384,13 +384,13 @@ def svc_website():
     # The man: body breathes, arms swing from the shoulders, hands wave from the wrists/elbows.
     c.part("body", P + "body.png", (1240, 1589), S, E, s=loop([[S / E * 100, S / E * 100], [S / E * 100, S / E * 101.8]]))
     left, lo = c.part("arm-left", P + "arm-left.png", (900, 1180), S, E,
-                      r=loop([0, 5, -3, 6, -2], hover=[(IDLE + 10, 10), (END, 0)]))
+                      r=loop([0, 2.5, -2, 3, -1], hover=[(IDLE + 10, 4), (END, 0)]))
     c.part("hand-left", P + "hand-left.png", (150, 1000), S, E, parent=left, parent_origin=lo,
-           r=loop([0, 20, -8, 22, -6], hover=[(IDLE + 8, 30), (IDLE + 18, -10), (END, 0)]))
+           r=loop([0, 8, -5, 9, -4], hover=[(IDLE + 8, 11), (IDLE + 18, -5), (END, 0)]))
     right, ro = c.part("arm-right", P + "arm-right.png", (1480, 1090), S, E,
-                       r=loop([0, -5, 3, -6, 2], hover=[(IDLE + 10, -9), (END, 0)]))
+                       r=loop([0, -2.5, 2, -3, 1], hover=[(IDLE + 10, -4), (END, 0)]))
     c.part("forearm-right", P + "forearm-right.png", (1880, 810), S, E, parent=right, parent_origin=ro,
-           r=loop([0, 12, -4, 15, 2], hover=[(IDLE + 8, 22), (IDLE + 18, -6), (END, 0)]))
+           r=loop([0, 6, -4, 7, 1], hover=[(IDLE + 8, 9), (IDLE + 18, -4), (END, 0)]))
     c.part("head", P + "head.png", (1240, 960), S, E, r=loop([0, -5, 0, 4, 0]),
            p=loop([list(X(1240, 960)), [X(1240, 960)[0], X(1240, 960)[1] - 6]]))
 
