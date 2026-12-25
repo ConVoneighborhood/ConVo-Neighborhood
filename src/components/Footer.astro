@@ -1,6 +1,7 @@
 ---
 import { site, nav, logo } from '../site.js';
 import PhoneLink from './PhoneLink.astro';
+import SocialLinks from './SocialLinks.astro';
 const year = new Date().getFullYear();
 // Careers lives only here in the footer: it is not in the menu.
 const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', label: 'Virtual Careers' }, { href: '/job-seekers/', label: 'Job Seekers' }];
@@ -33,6 +34,8 @@ const links = [...nav.filter((item) => item.href !== '/'), { href: '/careers/', 
       ))}
     </ul>
   </nav>
+
+  <div class="wrap"><SocialLinks /></div>
 
   <div class="wrap legal">
     <p>© {year} ConVo Neighborhood, a {site.tagline.toLowerCase()}. Branding • Websites &amp; Apps • Consulting • Business Development.</p>

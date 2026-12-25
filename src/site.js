@@ -41,6 +41,18 @@ export const studioPhotos = [
 export const logo = { src: '/images/cvn-coin-256.png', alt: 'ConVo Neighborhood' };
 
 // Hamburger menu, in the order it opens.
+// Our social media. Tumblr is the main one and is shown first and largest.
+// Paste each account's link into href when the account is ready; until then it shows as "coming soon".
+// WhatsApp already works: it opens a chat with our business number.
+export const social = [
+  { id: 'tumblr', label: 'Tumblr', main: true, href: '' },
+  { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/14045795849' },
+  { id: 'instagram', label: 'Instagram', href: '' },
+  { id: 'x', label: 'X (Twitter)', href: '' },
+  { id: 'facebook', label: 'Facebook', href: '' },
+  { id: 'tiktok', label: 'TikTok', href: '' },
+];
+
 export const nav = [
   { href: '/', label: 'Home' },
   { href: '/services/', label: 'Services' },

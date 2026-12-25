@@ -1,0 +1,106 @@
+---
+// Our social media icons (list in src/site.js). Tumblr is the main account and gets the big button.
+import { social } from '../site.js';
+const icons: Record<string, string> = {
+  tumblr: 'M14.56 22c-3.1 0-5.4-1.6-5.4-5.4v-6.1H6.33V7.2c3.1-.8 4.4-3.5 4.56-5.2h3.24v5.5h3.77v3h-3.77v5.6c0 1.7.85 2.3 2.21 2.3h1.93V22h-3.71z',
+  whatsapp: 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z',
+  instagram: 'M12 7.4A4.6 4.6 0 1 0 12 16.6 4.6 4.6 0 0 0 12 7.4zm0 7.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5.9-7.8a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM21.9 8.4c-.1-1.6-.4-3-1.6-4.2-1.2-1.2-2.6-1.5-4.2-1.6-1.7-.1-6.6-.1-8.2 0-1.6.1-3 .4-4.2 1.6S2.2 6.8 2.1 8.4c-.1 1.7-.1 6.6 0 8.2.1 1.6.4 3 1.6 4.2 1.2 1.2 2.6 1.5 4.2 1.6 1.7.1 6.6.1 8.2 0 1.6-.1 3-.4 4.2-1.6 1.2-1.2 1.5-2.6 1.6-4.2.1-1.7.1-6.5 0-8.2zm-2.1 10a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.4.4-5.9.4s-4.6.1-5.9-.4a3.3 3.3 0 0 1-1.9-1.9c-.5-1.3-.4-4.4-.4-5.9s-.1-4.6.4-5.9a3.3 3.3 0 0 1 1.9-1.9c1.3-.5 4.4-.4 5.9-.4s4.6-.1 5.9.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.4.4 5.9s.1 4.6-.4 5.9z',
+  x: 'M17.8 2.5h3.2l-7 8 8.2 11h-6.4l-5-6.6-5.8 6.6H1.8l7.5-8.6L1.4 2.5H8l4.6 6 5.2-6zm-1.1 17h1.8L7.4 4.3H5.5l11.2 15.2z',
+  facebook: 'M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z',
+  tiktok: 'M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.2a6.2 6.2 0 1 0 5.4 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z',
+};
+const main = social.find((s) => s.main);
+const rest = social.filter((s) => !s.main);
+---
+
+<div class="social">
+  <p class="social-title">Follow the Neighborhood</p>
+  {main && (
+    main.href ? (
+      <a class="social-main" href={main.href} target="_blank" rel="noopener me">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[main.id]} /></svg>
+        <span>Follow us on {main.label}</span>
+      </a>
+    ) : (
+      <span class="social-main is-soon" title={`${main.label}: coming soon`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[main.id]} /></svg>
+        <span>{main.label}: coming soon</span>
+      </span>
+    )
+  )}
+  <ul class="social-icons">
+    {rest.map((s) => (
+      <li>
+        {s.href ? (
+          <a href={s.href} target="_blank" rel="noopener me" aria-label={s.label} title={s.label}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.id]} /></svg>
+          </a>
+        ) : (
+          <span class="is-soon" role="img" aria-label={`${s.label}: coming soon`} title={`${s.label}: coming soon`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.id]} /></svg>
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .social {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding-block: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .social-title {
+    margin: 0;
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--light-gold);
+  }
+  .social svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+  .social-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    font-weight: 800;
+    color: #fff !important;
+    background: #36465d; /* Tumblr navy */
+    border: 2px solid var(--light-gold);
+    border-radius: 999px;
+    text-decoration: none !important;
+  }
+  a.social-main:hover { background: #2b3a4f; }
+  .social-icons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .social-icons a,
+  .social-icons span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--espresso) !important;
+    background: var(--light-gold);
+    border-radius: 50%;
+  }
+  .social-icons a:hover { background: #fff; }
+  .social .is-soon { opacity: 0.55; cursor: default; }
+  .social-icons li::before,
+  .social-icons li::after { content: none !important; display: none !important; }
+</style>
