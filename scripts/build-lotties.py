@@ -926,7 +926,9 @@ def sparkle_loop(c, name, x, y, size, color, d, op):
 
 
 def hero_desktop():
-    hero("hero-man", 1100, 520, left=(-330, -150, 440), right=(330, -95, 440), man=(0, 203, 300))
+    # Taller frame so the floating clouds never touch the top edge, and the man's photo (cropped at the chest)
+    # ends exactly on the bottom edge, where the hero section meets the next band.
+    hero("hero-man", 1100, 620, left=(-330, -150, 440), right=(330, -70, 440), man=(0, 310, 300))
 
 
 def service_scenes():

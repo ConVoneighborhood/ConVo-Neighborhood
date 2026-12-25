@@ -100,6 +100,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   .hero {
     overflow: hidden;
     padding-top: clamp(36px, 6vw, 64px);
+    padding-bottom: 0; /* the man's photo stops at the chest, so it sits right on the section's bottom edge */
   }
 
   .hero-inner {
@@ -123,13 +124,13 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   }
 
   .stage :global(.hero-anim.wide) {
-    aspect-ratio: 1100 / 520;
+    aspect-ratio: 1100 / 620;
   }
 
   .consult {
     position: absolute;
     left: 50%;
-    bottom: 6%;
+    bottom: 5%;
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100% - 8px);
