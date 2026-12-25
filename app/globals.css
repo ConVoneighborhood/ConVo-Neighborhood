@@ -363,3 +363,14 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
 .captions .interim { opacity: .7; font-style: italic; }
 .rec-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e33; margin-right: 6px; animation: recblink 1.2s infinite; }
 @keyframes recblink { 50% { opacity: .25; } }
+
+/* Referral program */
+.ref-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ref-code { padding: 10px 16px; font: 900 1.3rem/1 'Roboto', Arial, sans-serif; letter-spacing: .02em; color: #2f2219; background: #f6d58a; border: 3px solid #2f2219; border-radius: 14px; box-shadow: 4px 4px 0 #2f2219; }
+.ref-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ref-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 12px; background: #fff7ef; border-radius: 12px; }
+.ref-link-btns { display: flex; gap: 6px; }
+.ref-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 16px; }
+.ref-stats div { display: grid; padding: 12px; text-align: center; background: #fff; border: 2px solid #f0dcc9; border-radius: 14px; }
+.ref-stats strong { font: 900 1.4rem 'Roboto', Arial, sans-serif; color: #b5461a; }
+.ref-stats span { font-size: .85rem; color: #7d6c5c; }

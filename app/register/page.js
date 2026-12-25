@@ -19,6 +19,16 @@ const TEAM = [
   ['part_owner', 'Part Owner', 'Co-owners of the firm'],
 ];
 
+// Referral code saved by the website when someone arrived with ?ref=… (kept 30 days).
+function savedRef() {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get('ref');
+    if (fromUrl && /^[a-z]+-\d+$/i.test(fromUrl)) return fromUrl.toLowerCase();
+    const v = JSON.parse(localStorage.getItem('cvn_ref') || 'null');
+    return v && v.code && Date.now() - v.at < 30 * 864e5 ? v.code : undefined;
+  } catch { return undefined; }
+}
+
 export default function Register() {
   const [form, setForm] = useState({ professional_name: '', email: '', password: '', account_type: 'neighbor', country: '', region: '' });
   const [showTeam, setShowTeam] = useState(false);
@@ -44,7 +54,7 @@ export default function Register() {
     const supabase = createClient();
     const { data, error } = await supabase.auth.signUp({
       email: form.email, password: form.password,
-      options: { data: { professional_name: form.professional_name, account_type: form.account_type, country: form.country, region: form.region }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { data: { professional_name: form.professional_name, account_type: form.account_type, country: form.country, region: form.region, ref: savedRef() }, emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
     setBusy(false);
     if (error) return setError(error.message);
