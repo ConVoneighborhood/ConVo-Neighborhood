@@ -46,7 +46,16 @@ const SUPABASE_KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
       });
     };
     tag();
-    // Billing choices swap the Buy link, so tag again after any click.
-    document.addEventListener('click', () => setTimeout(tag, 0), true);
+    // Links can change or be created later (billing choices, the checkout page), so also tag a Stripe link
+    // at the moment it is clicked, and everything again right after any click.
+    document.addEventListener('click', (e) => {
+      const a = e.target && e.target.closest && e.target.closest('a[href^="https://buy.stripe.com/"]');
+      if (a) {
+        const u = new URL(a.href);
+        u.searchParams.set('client_reference_id', saved.code);
+        a.href = u.toString();
+      }
+      setTimeout(tag, 0);
+    }, true);
   })();
 </script>
