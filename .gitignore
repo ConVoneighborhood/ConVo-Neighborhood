@@ -3,3 +3,6 @@ dist/
 .astro/
 .vercel/
 .DS_Store
+
+# Stock 3D character cut-outs: keep out of the public repo until their licenses are confirmed
+design/3d-characters/
