@@ -8,7 +8,7 @@ import { site } from '../site.js';
     <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
   </span>
   <span class="fab-text">
-    <span class="fab-label">Call or text</span>
+    <span class="fab-label">Tap to call or text</span>
     <span class="fab-number">{site.phoneDisplay}</span>
   </span>
 </a>
@@ -85,11 +85,25 @@ import { site } from '../site.js';
     100% { transform: scale(1.6); opacity: 0; }
   }
 
-  @media (max-width: 640px) {
+  /* Phones: a slim bar across the bottom edge. Pages get matching space at the bottom
+     (see :global(body) below), so the bar never sits on top of another button. */
+  @media (max-width: 760px) {
     .callfab {
-      left: 10px;
-      bottom: 10px;
-      padding: 5px 14px 5px 5px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+      border-width: 3px 0 0;
+      border-radius: 0;
+      box-shadow: 0 -6px 20px rgba(29, 19, 12, 0.25);
+    }
+
+    .callfab:hover,
+    .callfab:focus-visible {
+      transform: none;
+      box-shadow: 0 -6px 20px rgba(29, 19, 12, 0.25);
     }
 
     .fab-icon {
@@ -98,7 +112,11 @@ import { site } from '../site.js';
     }
 
     .fab-number {
-      font-size: 1.1rem;
+      font-size: 1.25rem;
+    }
+
+    :global(body) {
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
   }
 

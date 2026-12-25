@@ -1,67 +1,87 @@
 ---
-// One shared "how would you like to reach us?" box for every phone link (anything with data-call).
-// Phones and tablets dial straight away. Computers (mouse or trackpad) get this box instead, because a
-// computer can only place a call through an app such as FaceTime (Mac + iPhone), Phone Link (Windows +
-// Android phone), Google Voice or Skype.
+// The "Call or text?" chooser. Every phone button and every "Talk To A Business Consultant!" button
+// (anything with data-call) opens it on the first tap, on iPhone, Android and computers alike:
+//   - Call: opens the phone app to dial us (on a computer: FaceTime, Phone Link, Google Voice or Skype).
+//   - Text: opens the messages app with our number and a short note filled in.
+// Phones see it as a sheet that slides up from the bottom; computers see a box next to the button.
 import { site } from '../site.js';
 ---
 
-<div class="call-menu" id="call-menu" role="dialog" aria-modal="false" aria-labelledby="call-menu-title" hidden>
+<div class="call-scrim" id="call-scrim" hidden></div>
+<div class="call-menu" id="call-menu" role="dialog" aria-modal="true" aria-labelledby="call-menu-title" hidden>
   <button class="call-close" type="button" aria-label="Close">×</button>
-  <p class="call-kicker">Let’s start the conversation</p>
-  <p class="call-number" id="call-menu-title">{site.phoneDisplay}</p>
-  <div class="call-actions">
-    <a class="call-act primary" href={site.phoneHref}>
-      <span aria-hidden="true">📞</span> Call from this computer
+  <p class="call-kicker">Talk to a consultant</p>
+  <p class="call-number" id="call-menu-title">Call or text?</p>
+  <p class="call-sub">{site.phoneDisplay}</p>
+  <div class="call-choice">
+    <a class="choice call" href={site.phoneHref}>
+      <span class="choice-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+      </span>
+      <span class="choice-text">Call</span>
     </a>
-    <button class="call-act" type="button" data-copy={site.phoneIntl}>
-      <span aria-hidden="true">📋</span> <span class="copy-text">Copy the number</span>
-    </button>
-    <a class="call-act" href={site.smsHref}>
-      <span aria-hidden="true">💬</span> Send a text
-    </a>
-    <a class="call-act" href="/contact/?topic=callback">
-      <span aria-hidden="true">↩️</span> Ask us to call you
+    <a class="choice text" href={site.smsHref}>
+      <span class="choice-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2zm3 6v2h2V9H7zm4 0v2h2V9h-2zm4 0v2h2V9h-2z"/></svg>
+      </span>
+      <span class="choice-text">Text</span>
     </a>
   </div>
-  <p class="call-help">
-    Calling from a computer opens FaceTime on a Mac, Phone Link on Windows, or Google Voice or Skype if you use them.
-    On your phone, just tap the number.
+  <div class="call-more">
+    <button class="more" type="button" data-copy={site.phoneIntl}><span class="copy-text">Copy the number</span></button>
+    <a class="more" href="/contact/">Send a message</a>
+    <a class="more" href="/contact/?topic=callback">Ask us to call you</a>
+  </div>
+  <p class="call-help computer-only">
+    On a computer, Call opens FaceTime (Mac), Phone Link (Windows), Google Voice or Skype, and Text opens Messages
+    if your phone is linked. Or copy the number and use your phone.
   </p>
 </div>
 
 <script>
   const menu = document.getElementById('call-menu');
-  if (menu) {
-    // Computers have a precise pointer and hover; phones and tablets do not.
-    const isComputer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const scrim = document.getElementById('call-scrim');
+  if (menu && scrim) {
+    const isPhone = () => window.matchMedia('(max-width: 760px), (hover: none)').matches;
     let opener: HTMLElement | null = null;
 
     const close = () => {
       if (menu.hidden) return;
       menu.hidden = true;
-      opener?.focus();
+      scrim.hidden = true;
+      menu.classList.remove('sheet');
+      document.documentElement.classList.remove('call-open');
+      opener?.focus({ preventScroll: true });
       opener = null;
     };
 
     const open = (from: HTMLElement) => {
       opener = from;
       menu.hidden = false;
-      const r = from.getBoundingClientRect();
-      const w = menu.offsetWidth;
-      const h = menu.offsetHeight;
-      let left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
-      let top = r.bottom + 12;
-      if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 12);
-      menu.style.left = `${left}px`;
-      menu.style.top = `${top}px`;
-      menu.querySelector<HTMLElement>('.call-act')?.focus();
+      if (isPhone()) {
+        // Bottom sheet on phones.
+        menu.classList.add('sheet');
+        menu.style.left = '';
+        menu.style.top = '';
+        scrim.hidden = false;
+        document.documentElement.classList.add('call-open');
+      } else {
+        menu.classList.remove('sheet');
+        const r = from.getBoundingClientRect();
+        const w = menu.offsetWidth;
+        const h = menu.offsetHeight;
+        const left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+        let top = r.bottom + 12;
+        if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 12);
+        menu.style.left = `${left}px`;
+        menu.style.top = `${top}px`;
+      }
+      menu.querySelector<HTMLElement>('.choice')?.focus({ preventScroll: true });
     };
 
     document.addEventListener('click', (e) => {
       const link = (e.target as HTMLElement).closest<HTMLElement>('[data-call]');
       if (link) {
-        if (!isComputer()) return; // phones dial right away
         e.preventDefault();
         if (!menu.hidden && opener === link) close();
         else open(link);
@@ -70,22 +90,28 @@ import { site } from '../site.js';
       if (!menu.hidden && !menu.contains(e.target as Node)) close();
     });
 
+    // Picking Call or Text closes the chooser once the phone or messages app has been asked to open.
+    menu.querySelectorAll('.choice').forEach((a) => a.addEventListener('click', () => setTimeout(close, 300)));
     menu.querySelector('.call-close')?.addEventListener('click', close);
+    scrim.addEventListener('click', close);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') close();
     });
-    window.addEventListener('scroll', close, { passive: true });
-    window.addEventListener('resize', close);
+    window.addEventListener('resize', () => {
+      if (!menu.classList.contains('sheet')) close();
+    });
+    window.addEventListener('scroll', () => {
+      if (!menu.classList.contains('sheet')) close();
+    }, { passive: true });
 
     const copyBtn = menu.querySelector<HTMLButtonElement>('[data-copy]');
     copyBtn?.addEventListener('click', async () => {
-      const text = copyBtn.dataset.copy || '';
       const label = copyBtn.querySelector('.copy-text')!;
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(copyBtn.dataset.copy || '');
         label.textContent = 'Copied!';
       } catch {
-        label.textContent = text;
+        label.textContent = copyBtn.dataset.copy || '';
       }
       setTimeout(() => (label.textContent = 'Copy the number'), 2200);
     });
@@ -93,10 +119,26 @@ import { site } from '../site.js';
 </script>
 
 <style>
+  .call-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+    background: rgba(29, 19, 12, 0.5);
+  }
+
+  .call-scrim[hidden],
+  .call-menu[hidden] {
+    display: none;
+  }
+
+  :global(html.call-open) {
+    overflow: hidden;
+  }
+
   .call-menu {
     position: fixed;
     z-index: 90;
-    width: min(330px, calc(100vw - 24px));
+    width: min(360px, calc(100vw - 24px));
     padding: 20px 20px 16px;
     background: #fff;
     border: 3px solid var(--espresso);
@@ -104,92 +146,155 @@ import { site } from '../site.js';
     box-shadow: 8px 8px 0 var(--espresso);
   }
 
-  .call-menu[hidden] {
+  /* Phones: a sheet that slides up from the bottom of the screen. */
+  .call-menu.sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+    border-width: 3px 0 0;
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -12px 40px rgba(29, 19, 12, 0.35);
+    animation: slide-up 0.22s ease-out;
+  }
+
+  .call-menu.sheet .computer-only {
     display: none;
   }
 
   .call-close {
     position: absolute;
-    top: 8px;
-    right: 10px;
-    width: 34px;
-    height: 34px;
-    font-size: 1.5rem;
+    top: 10px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    font-size: 1.7rem;
     line-height: 1;
     color: var(--espresso);
-    background: transparent;
+    background: var(--paper);
     border: 0;
     border-radius: 50%;
     cursor: pointer;
   }
 
-  .call-close:hover {
-    background: var(--paper);
-  }
-
   .call-kicker {
     margin: 0;
-    font-family: var(--font-label);
-    font-size: 0.72rem;
-    font-weight: 800;
+    font: 800 0.72rem var(--font-label);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--sunset-deep);
   }
 
   .call-number {
-    margin: 4px 0 14px;
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 2rem;
+    margin: 4px 0 0;
+    font-family: var(--font-comic, var(--font-display));
+    font-size: 2.1rem;
     line-height: 1;
     color: var(--espresso);
   }
 
-  .call-actions {
+  .call-sub {
+    margin: 4px 0 14px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--brown-soft);
+  }
+
+  .call-choice {
     display: grid;
-    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
-  .call-act {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 46px;
-    padding: 0 16px;
-    font: 700 0.98rem var(--font-label);
-    color: var(--espresso);
-    text-align: left;
+  .choice {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 16px 8px 14px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.3rem;
     text-decoration: none;
-    background: var(--paper);
-    border: 2px solid transparent;
-    border-radius: 14px;
-    cursor: pointer;
+    border: 3px solid var(--espresso);
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 var(--espresso);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
 
-  .call-act:hover,
-  .call-act:focus-visible {
-    color: var(--espresso);
-    border-color: var(--header-orange);
+  .choice:hover,
+  .choice:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--espresso);
   }
 
-  .call-act.primary {
+  .choice:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--espresso);
+  }
+
+  .choice.call,
+  .choice.call:hover {
     color: #fff;
     background: var(--header-orange);
   }
 
-  .call-act.primary:hover,
-  .call-act.primary:focus-visible {
-    color: #fff;
-    background: var(--sunset-deep);
-    border-color: var(--sunset-deep);
+  .choice.text,
+  .choice.text:hover {
+    color: var(--espresso);
+    background: var(--gold);
+  }
+
+  .choice-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .call-more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 8px;
+    margin-top: 14px;
+  }
+
+  .more {
+    padding: 8px 12px;
+    font: 700 0.9rem var(--font-label);
+    color: var(--espresso);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .more:hover {
+    color: var(--sunset-deep);
+    background: var(--paper);
   }
 
   .call-help {
-    margin: 12px 0 0;
-    font-size: 0.82rem;
+    margin: 10px 0 0;
+    font-size: 0.8rem;
     line-height: 1.45;
     color: var(--brown-soft);
+  }
+
+  @keyframes slide-up {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .call-menu.sheet {
+      animation: none;
+    }
   }
 </style>
