@@ -124,7 +124,7 @@ export default async function Dashboard() {
             <a href="/configure" className="card project-card" style={{ borderTop: '6px solid #b3261e' }}><h3>⚙ Configure</h3><p className="muted">Master control center: every section, all platform data, message everyone, master access.</p></a>
           )}
           {desk && (
-            <div className="card"><h3>{profile.account_type === 'admin_assistant' ? 'Control desk' : 'Command deck'}</h3>
+            <div className="card"><h3>Command deck</h3>
               <p className="stat">{desk.pending}</p><p className="muted">waiting for approval · {desk.members} members</p>
               <p><a className="btn" href="/admin">Open</a></p></div>
           )}

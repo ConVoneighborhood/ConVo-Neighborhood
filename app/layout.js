@@ -59,7 +59,8 @@ export default async function RootLayout({ children }) {
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
                 {isStaff(profile) && <a href="/reviews">Reviews</a>}
-                {isDesk(profile) && <a href="/admin">{profile.account_type === 'admin_assistant' ? 'Control Desk' : 'Command Deck'}</a>}
+                {isDesk(profile) && <a href="/admin">Command Deck</a>}
+                {isDesk(profile) && <a href="/waitlist">📝 Waiting list</a>}
                 {isMaster(profile) && <a href="/configure" style={{ color: '#f6d36b', fontWeight: 700 }}>⚙ Configure</a>}
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>
                 <form action="/auth/signout" method="post" style={{ margin: 0 }}><button className="btn ghost" style={{ padding: '6px 14px', color: '#fbf3e1' }}>Sign out</button></form>

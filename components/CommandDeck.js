@@ -45,7 +45,7 @@ export default function CommandDeck({ people, me, alerts, departments = [] }) {
     <>
       <section className="hero" style={{ background: `linear-gradient(135deg, ${t.color}, #2a1a0c)` }}>
         <p className="pill">{t.look}</p>
-        <h1>{me.account_type === 'admin_assistant' ? 'Control Desk' : 'Command Deck'}</h1>
+        <h1>Command Deck</h1>
         <p style={{ margin: 0 }}>{rows.length} members · {count((p) => p.status === 'pending')} waiting for approval · {count((p) => p.paying)} paying</p>
       </section>
 

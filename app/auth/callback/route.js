@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { typeMatches, wrongTypeMessage } from '@/lib/roles';
 import { SITE_URL } from '@/lib/site';
 
 export async function GET(request) {
@@ -8,7 +7,6 @@ export async function GET(request) {
   const origin = SITE_URL;
   const code = searchParams.get('code');
   const next = searchParams.get('next') || '/dashboard';
-  const type = searchParams.get('type');
   const providerError = searchParams.get('error_description') || searchParams.get('error');
   const fail = (why) => NextResponse.redirect(`${origin}/login?message=${encodeURIComponent('Sign-in did not finish: ' + why)}`);
 
@@ -19,14 +17,11 @@ export async function GET(request) {
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return fail(error.message);
 
-  // Google sign-in from the login page carries the chosen "I am a…": block the wrong account type.
-  if (type) {
-    const { data: profile } = await supabase.from('profiles').select('account_type').eq('id', data.user.id).maybeSingle();
-    if (!typeMatches(profile, type)) {
-      await supabase.auth.signOut();
-      const q = new URLSearchParams({ message: wrongTypeMessage(type), type });
-      return NextResponse.redirect(`${origin}/login?${q}`);
-    }
+  // While accounts are in testing, only the team's accounts may sign in.
+  const { data: open } = await supabase.rpc('cvn_login_open', { p_email: data.user.email });
+  if (!open) {
+    await supabase.auth.signOut();
+    return NextResponse.redirect(`${origin}/login?message=${encodeURIComponent('Accounts are coming soon. Join the waiting list and we will reach out.')}`);
   }
   return NextResponse.redirect(`${origin}${next.startsWith('/') ? next : '/dashboard'}`);
 }
