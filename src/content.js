@@ -389,10 +389,9 @@ export const services = [
   },
   {
     id: 'consultant',
-    image: '/images/characters/consultant-chat.webp',
-    imageFit: 'contain',
     name: 'Hire a Business Consultant',
-    lottie: 'svc-consultant',
+    lottie: 'consultant-man', // the man with the magnifying glass, built by scripts/build-consultant.py
+    lottieLoop: true,
     blurb: 'A consultant in your corner to talk through strategy, growth and next steps.',
     photo: 'photo-professional',
     forWho: 'Owners who want an experienced partner to think through what comes next.',
@@ -408,8 +407,10 @@ export const services = [
     image: '/images/services/broker.webp',
     imageFit: 'cover',
     imagePos: '70% 50%',
-    // Coming soon: no orders or quotes until launch. It has its own landing page: src/pages/services/broker.astro.
+    // Coming soon: no orders or quotes until launch, and nothing on the site links to it (locked).
+    // Its landing page is ready in src/pages/services/broker.astro. Remove `locked` to link to it again.
     comingSoon: true,
+    locked: true,
     landing: true,
     name: 'Hire a Financial Broker',
     lottie: 'svc-broker',
@@ -424,7 +425,7 @@ export const services = [
   },
   {
     id: 'ghostwriter',
-    image: '/images/characters/woman-paper-stacks.webp',
+    image: '/images/services/ghost-my-book.webp',
     imageFit: 'contain',
     // Ghost My Book is its own public brand: every link goes to its website, not a page here.
     external: 'https://ghostmybook.com/',
@@ -442,8 +443,9 @@ export const services = [
   },
   {
     id: 'workshop',
-    image: '/images/characters/woman-office.webp',
-    imageFit: 'contain',
+    image: '/images/events/handshake.webp',
+    imageFit: 'cover',
+    landing: true, // its own page: src/pages/services/workshop.astro
     name: 'Our Workshop (Events)',
     lottie: 'svc-workshop',
     blurb: 'Hands-on workshops and events for founders, creatives and job seekers.',

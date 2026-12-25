@@ -68,7 +68,7 @@ const away = services.filter((s) => s.external);
         ))}
         {soon.map((s) => (
           <div class="svc" id={s.id}>
-            <h3><a href={`/services/${s.id}/`}>{s.name}</a> <span class="flag">Coming soon</span></h3>
+            <h3>{s.locked ? s.name : <a href={`/services/${s.id}/`}>{s.name}</a>} <span class="flag">Coming soon</span></h3>
             {s.tiers ? (
               <>
                 <p>{s.tiers.map((t) => `${t.name} ${money(t.price)}`).join(' · ')}</p>
@@ -77,7 +77,7 @@ const away = services.filter((s) => s.external);
             ) : (
               <>
                 <p>{s.blurb}</p>
-                <a class="chip" href={`/services/${s.id}/#list`}>Join the list</a>
+                {!s.locked && <a class="chip" href={`/services/${s.id}/#list`}>Join the list</a>}
               </>
             )}
           </div>

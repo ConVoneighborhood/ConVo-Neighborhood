@@ -6,7 +6,7 @@ import { services } from '../content.js';
 const pages = [
   '/', '/services/', '/build/', '/how-we-work/', '/neighborhood/', '/job-seekers/', '/insurance/',
   '/support/', '/support/lifestyle/', '/tpotpc/', '/invest/', '/contact/', '/create-key/', '/privacy/', '/terms/',
-  ...services.filter((s) => !s.external).map((s) => `/services/${s.id}/`),
+  ...services.filter((s) => !s.external && !s.locked).map((s) => `/services/${s.id}/`),
 ];
 
 export function GET() {

@@ -87,7 +87,7 @@ const sheetProps = (id, i) => tabs
     <p>These depend on what you need, so we price them after a short, free conversation. You get the price and time frame in writing before anything starts.</p>
     <table class="list">
       <tbody>
-        {quoted.map((s) => <tr><th scope="row"><a href={s.external || `/services/${s.id}/`}>{s.name}</a>{s.comingSoon && <span class="flag">Coming soon</span>}</th><td class="plain">{s.includes.join(' · ')}</td></tr>)}
+        {quoted.map((s) => <tr><th scope="row">{s.locked ? s.name : <a href={s.external || `/services/${s.id}/`}>{s.name}</a>}{s.comingSoon && <span class="flag">Coming soon</span>}</th><td class="plain">{s.includes.join(' · ')}</td></tr>)}
       </tbody>
     </table>
     <h4>Annual packages</h4>

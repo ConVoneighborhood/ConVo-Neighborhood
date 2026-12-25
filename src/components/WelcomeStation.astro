@@ -15,7 +15,7 @@ const channels = services.map((s, i) => {
   const from = prices.length ? `From ${fmt(Math.min(...prices))}` : s.external ? 'On our partner site' : 'Priced after a quick chat';
   return {
     n: String(i + 1).padStart(2, '0'), id: s.id, name: s.name, label: short[s.id] || s.name, service: s,
-    blurb: s.blurb, from, href: s.external || `/services/${s.id}/`, external: !!s.external, soon: !!s.comingSoon,
+    blurb: s.blurb, from, href: s.external || `/services/${s.id}/`, external: !!s.external, soon: !!s.comingSoon, locked: !!s.locked,
   };
 });
 ---
@@ -37,12 +37,12 @@ const channels = services.map((s, i) => {
             <h3>{c.name}</h3>
             <p>{c.blurb}</p>
             <p class="from">{c.soon ? 'Coming soon' : c.from}</p>
-            <div class="slide-btns">
+            {!c.locked && <div class="slide-btns">
               <a class="btn btn-primary" href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
                 {c.external ? 'Visit site' : c.soon ? 'See details' : 'Shop now'}
               </a>
               {!c.external && !c.soon && <a class="btn btn-cream" href="/build/">Add to my order</a>}
-            </div>
+            </div>}
           </div>
         </div>
       ))}

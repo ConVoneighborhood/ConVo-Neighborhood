@@ -19,7 +19,7 @@ const steps = [
 const bring = ['What your business does and how long it has been open', 'How much you are looking for, and what it will pay for', 'Your monthly sales and costs, even if they are rough', 'A business plan, if you have one'];
 ---
 
-<Layout banner={false} title={`${s.name}: coming soon`} description="Coming soon from ConVo Neighborhood: an introduction to a financial broker, help getting your numbers ready, and a clear look at your funding options. Join the list.">
+<Layout banner={false} noindex={!!s.locked} title={`${s.name}: coming soon`} description="Coming soon from ConVo Neighborhood: an introduction to a financial broker, help getting your numbers ready, and a clear look at your funding options. Join the list.">
   <section class="hero">
     <div class="wrap hero-grid">
       <div>

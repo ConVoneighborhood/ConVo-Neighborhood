@@ -1,0 +1,113 @@
+---
+// Our Workshop (Events): a photo-led page. Photos live in public/images/events/.
+import Layout from '../../layouts/Layout.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import PricingDialog from '../../components/PricingDialog.astro';
+import { services } from '../../content.js';
+import { quoteHref } from '../../payments.js';
+import { site } from '../../site.js';
+const s = services.find((x) => x.id === 'workshop')!;
+const kinds = [
+  { img: 'audience', w: 1400, h: 875, alt: 'A full room watching speakers on a stage', title: 'Workshops', text: 'Hands-on sessions on business, branding and careers. Come with a question and leave with work you can use.' },
+  { img: 'conversation', w: 588, h: 330, alt: 'Two men in suits talking by a window at an event', title: 'Networking', text: 'Meet founders, creatives, job seekers and the people who can open the next door.' },
+  { img: 'dinner-toast', w: 588, h: 369, alt: 'Colleagues raising a toast over a shared dinner', title: 'Group events', text: 'Get everyone around one table to celebrate, plan and get to know each other.' },
+  { img: 'table-talk', w: 588, h: 330, alt: 'Three professionals going over notes at a standing table', title: 'Custom workshops', text: 'Tell us what your team or organization needs to learn. We build the day around it.' },
+];
+---
+
+<Layout banner={false} title={s.name} description={`${s.blurb} ${s.forWho}`}>
+  <section class="hero">
+    <img class="hero-photo" src="/images/events/champagne.webp" alt="Professionals talking over champagne at a networking event" width="1238" height="566" fetchpriority="high" />
+    <div class="wrap hero-copy">
+      <div>
+        <a class="crumb" href="/services/">← All services</a>
+        <h1>{s.name}</h1>
+        <p class="lede">Good things happen when the right people are in the room. {s.blurb}</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={quoteHref(s)}>Plan an event with us</a>
+        <a class="btn btn-cream" href="#gather">See what we host</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="gather" aria-labelledby="gather-title">
+    <div class="wrap">
+      <h2 id="gather-title">Ways to gather</h2>
+      <ul class="kinds">
+        {kinds.map((k) => (
+          <li>
+            <img src={`/images/events/${k.img}.webp`} alt={k.alt} width={k.w} height={k.h} loading="lazy" decoding="async" />
+            <h3>{k.title}</h3>
+            <p>{k.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-paper" aria-labelledby="who-title">
+    <div class="wrap two">
+      <img class="side" src="/images/events/handshake.webp" alt="Two women shaking hands at a business event" width="547" height="365" loading="lazy" decoding="async" />
+      <div>
+        <p class="label">Who it’s for</p>
+        <h2 id="who-title">{s.forWho}</h2>
+        <h3>What you get</h3>
+        <ul class="includes">{s.includes.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="watch-title">
+    <div class="wrap two">
+      <div>
+        <p class="label">Watch and learn</p>
+        <h2 id="watch-title">Meet the Neighborhood</h2>
+        <p>A short video on who we are, how we work and what we can do together.</p>
+      </div>
+      <VideoEmbed {...site.introVideo} />
+    </div>
+  </section>
+
+  <section class="section on-paper" id="options" aria-labelledby="options-title">
+    <div class="wrap">
+      <h2 id="options-title">Bring us your event</h2>
+      <p class="lede">Every event is a little different, so we price it after a short conversation. Tell us the date, the place and how many people you expect.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={quoteHref(s)}>Request a quote</a>
+        <a class="btn btn-dark" href="/build/#shop">Add to an order</a>
+        <PricingDialog label="Compare all prices" />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero { background: var(--header-orange); }
+  .hero-photo { display: block; width: 100%; height: clamp(300px, 46vw, 640px); object-fit: cover; object-position: 50% 30%; }
+  .hero-copy { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding-block: clamp(20px, 2.6vw, 36px); }
+  .hero-copy > div:first-child { flex: 1 1 420px; }
+  .crumb { color: #fff; font-weight: 700; text-decoration: none; }
+  .crumb:hover { text-decoration: underline; }
+  .hero h1 { margin: 8px 0 6px; color: #fff; font-size: clamp(2rem, 1.4rem + 2.8vw, 3.4rem); }
+  .hero .lede { margin: 0; color: #fff; max-width: 42rem; }
+
+  .kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3.4vw, 44px); margin: 18px 0 0; padding: 0; list-style: none; }
+  .kinds img, .side { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 24px; box-shadow: var(--pop); }
+  .side { aspect-ratio: 3 / 2; }
+  .kinds h3 { margin: 16px 0 4px; font-size: 1.35rem; }
+  .kinds p { margin: 0; max-width: 46ch; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 4vw, 54px); align-items: center; }
+  .two h2 { margin-top: 0; }
+  .two h3 { margin: 16px 0 8px; font-size: 1.1rem; }
+  .includes { margin: 0; padding-left: 1.2em; }
+  .includes li { margin-bottom: 6px; }
+  #options .btn { border-color: var(--header-orange); }
+  #gather { scroll-margin-top: 100px; }
+
+  @media (max-width: 640px) {
+    .kinds, .two { grid-template-columns: minmax(0, 1fr); }
+    .hero-photo { height: 74vw; object-position: 46% 30%; }
+  }
+</style>

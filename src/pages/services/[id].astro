@@ -10,7 +10,7 @@ import { services as everyService, managementPlans, billingCycles } from '../../
 import { checkoutHref, quoteHref } from '../../payments.js';
 
 export function getStaticPaths() {
-  const services = everyService.filter((s) => !s.external);
+  const services = everyService.filter((s) => !s.external && !s.locked);
   return services.map((s, i) => ({
     params: { id: s.id },
     props: { service: s, prev: services[(i - 1 + services.length) % services.length], next: services[(i + 1) % services.length] },
