@@ -11,7 +11,7 @@ export const site = {
   phoneIntl: '+1 (404) 579-5849',
   phoneHref: 'tel:+14045795849',
   // The text link opens the phone's messages app with a short note filled in (works on iPhone and Android).
-  smsHref: 'sms:+14045795849?&body=' + encodeURIComponent('Hi ConVo Neighborhood! I would like to talk to a consultant.'),
+  smsHref: 'sms:+14045795849?&body=' + encodeURIComponent('Hi ConVo Neighborhood! I am notifying a consultant for service interest purposes.'),
   // Austin is a business mailing address only: we have no walk-in office.
   // Fill in mailingStreet (for example a P.O. Box) when it is ready; it then shows on Contact, Terms and Privacy.
   mailingStreet: '',

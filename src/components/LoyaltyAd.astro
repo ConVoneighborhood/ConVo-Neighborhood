@@ -13,7 +13,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
 {soon && (
   <dialog class="loyalty" id="loyalty" aria-labelledby="loyalty-title" data-service={soon.name} data-email={site.email}>
     <button class="x" type="button" data-loyalty-close aria-label="Close this offer"><span aria-hidden="true">&times;</span></button>
-    <Lottie name={soon.lottie} class="loyalty-art" loop fit="slice" />
+    <Lottie name="print-shop" class="loyalty-art" loop fit="slice" />
     <p class="kicker">Coming soon</p>
     <h2 id="loyalty-title" tabindex="-1" autofocus>{discount ? `${discount} for early neighbors` : 'Loyalty discount for early neighbors'}</h2>
     <p class="say"><strong>{soon.name}</strong> is almost here, from ${soon.tiers[0].price}. Register now and we will contact you at launch with your loyalty discount.</p>
