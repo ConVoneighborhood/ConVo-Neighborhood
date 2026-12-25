@@ -9,6 +9,7 @@ const { tabs = false } = Astro.props;
 const money = (n) => `$${n.toLocaleString('en-US')}`;
 const web = services.find((s) => s.id === 'website');
 const design = services.filter((s) => s.tiers && s.id !== 'website');
+const levelNames = web.tiers.map((t) => t.name);
 const quoted = services.filter((s) => !s.tiers);
 const plan = (t) => managementPlans[t.plan];
 const perYear = { monthly: 12, quarterly: 4, yearly: 1 };
@@ -20,7 +21,7 @@ const webRows = [
   ['Management plan', (t) => [plan(t).name]],
   ...billingCycles.map((c) => [
     `Management paid ${c.label.toLowerCase()}${c.save ? ` (${c.save.toLowerCase()})` : ''}`,
-    (t) => [`${money(plan(t)[c.id])}${c.per.replace('/quarter', '/qtr')}`, `${money(t.price + plan(t)[c.id])} at checkout, ${then[c.id]}`, `First year total: ${money(t.price + plan(t)[c.id] * perYear[c.id])}`],
+    (t) => [`${money(plan(t)[c.id])}${c.per.replace('/quarter', '/qtr').replace('/year', '/yr')}`, `${money(t.price + plan(t)[c.id])} at checkout, ${then[c.id]}`, `First year total: ${money(t.price + plan(t)[c.id] * perYear[c.id])}`],
   ]),
 ];
 const sheets = [
@@ -51,16 +52,16 @@ const sheetProps = (id, i) => tabs
       <thead><tr>{web.tiers.map((t) => <th scope="col">{t.name}</th>)}</tr></thead>
       {webRows.map(([label, cell]) => (
         <tbody>
-          <tr class="row-label"><th colspan="3" scope="rowgroup">{label}</th></tr>
+          <tr class="row-label"><th colspan={web.tiers.length} scope="rowgroup">{label}</th></tr>
           <tr>{web.tiers.map((t) => <td>{cell(t).map((x, i) => (i ? <small>{x}</small> : <strong>{x}</strong>))}</td>)}</tr>
         </tbody>
       ))}
       <tbody>
-        <tr class="row-label"><th colspan="3" scope="rowgroup">What you get</th></tr>
+        <tr class="row-label"><th colspan={web.tiers.length} scope="rowgroup">What you get</th></tr>
         <tr>{web.tiers.map((t) => <td><ul>{t.details.map((d) => <li>{d}</li>)}</ul></td>)}</tr>
       </tbody>
       <tbody>
-        <tr class="row-label"><th colspan="3" scope="rowgroup">What management covers</th></tr>
+        <tr class="row-label"><th colspan={web.tiers.length} scope="rowgroup">What management covers</th></tr>
         <tr>{web.tiers.map((t) => <td class="plain">{plan(t).includes}</td>)}</tr>
       </tbody>
     </table>
@@ -70,12 +71,12 @@ const sheetProps = (id, i) => tabs
     <h3>Design &amp; Print</h3>
     <p>One price per project, paid in full at checkout by card, Apple Pay or Google Pay.</p>
     <table>
-      <thead><tr><th scope="col">Essential</th><th scope="col">Plus</th><th scope="col">Premium</th></tr></thead>
+      <thead><tr>{levelNames.map((n) => <th scope="col">{n}</th>)}</tr></thead>
       {design.map((s) => (
         <tbody>
-          <tr class="row-label"><th colspan="3" scope="rowgroup"><a href={`/services/${s.id}/`}>{s.name}</a>{s.comingSoon && <span class="flag">Coming soon</span>}</th></tr>
-          <tr>{s.tiers.map((t) => <td><strong>{money(t.price)}</strong></td>)}</tr>
-          <tr><td colspan="3" class="plain wide">Covers: {s.includes.join(' · ')}{s.comingSoon && <><br /><b>Not open for orders yet. Register now and we will contact you at launch with a loyalty discount.</b></>}</td></tr>
+          <tr class="row-label"><th colspan={levelNames.length} scope="rowgroup"><a href={`/services/${s.id}/`}>{s.name}</a>{s.comingSoon && <span class="flag">Coming soon</span>}</th></tr>
+          <tr>{levelNames.map((n) => { const t = s.tiers.find((x) => x.name === n); return <td>{t ? <strong>{money(t.price)}</strong> : <span aria-label="Not offered">–</span>}</td>; })}</tr>
+          <tr><td colspan={levelNames.length} class="plain wide">Covers: {s.includes.join(' · ')}{s.comingSoon && <><br /><b>Not open for orders yet. Register now and we will contact you at launch with a loyalty discount.</b></>}</td></tr>
         </tbody>
       ))}
     </table>
@@ -212,8 +213,9 @@ const sheetProps = (id, i) => tabs
   .row-label th { padding: 7px 10px; text-align: left; font-size: 0.86rem; background: #fff4ec; }
   .sheet a { color: inherit; }
   @media (max-width: 480px) {
-    td { padding-inline: 3px; }
-    td strong { font-size: 0.82rem; }
+    td { padding-inline: 3px; hyphens: auto; }
+    td strong { font-size: 0.78rem; }
+    td ul { padding-left: 0.9em; font-size: 0.74rem; }
     thead th { letter-spacing: 0; }
   }
 

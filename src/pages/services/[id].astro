@@ -20,6 +20,7 @@ const { service: s, prev, next } = Astro.props;
 // Each service can name its own video (video: { id, title } or { src, poster, title }); until then our intro video shows.
 const video = s.video || site.introVideo;
 const money = (n) => `$${n.toLocaleString('en-US')}`;
+const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
 ---
 
 <Layout banner={false} title={s.name} description={`${s.blurb} ${s.forWho}`}>
@@ -95,7 +96,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
           </div>
         </>
       ) : s.tiers ? (
-        <ul class:list={['tiers', { plans: s.tiers.some((t) => t.plan) }]}>
+        <ul class:list={['tiers', { plans: s.tiers.some((t) => t.plan), four: s.tiers.length === 4 }]}>
           {s.tiers.map((t) => (
             <li class:list={['tier', { popular: t.popular }]}>
               {t.popular && <span class="badge">Most popular</span>}
@@ -122,7 +123,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
                     <p class="plan-note">Management keeps going for as long as you are with us. It is required with this service.</p>
                   </div>
                   <a class="btn btn-primary" data-buy href={checkoutHref(s, t, 'monthly')}>
-                    Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
+                    {hasLink(t, 'monthly') ? 'Buy now' : 'Order now'}<span class="visually-hidden">: {s.name}, {t.name}</span>
                   </a>
                 </>
               ) : (
@@ -130,7 +131,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
                   <p class="price">{money(t.price)}</p>
                   <p class="tier-note">{t.note}</p>
                   <a class="btn btn-primary" href={checkoutHref(s, t)}>
-                    Buy now<span class="visually-hidden">: {s.name}, {t.name}</span>
+                    {hasLink(t) ? 'Buy now' : 'Order now'}<span class="visually-hidden">: {s.name}, {t.name}</span>
                   </a>
                 </>
               )}
@@ -288,6 +289,17 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     border-radius: 22px;
   }
 
+  .tiers.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  @media (max-width: 1100px) {
+    .tiers.four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   /* Title, price, note, facts, details (takes the slack), plan, button: buttons line up across cards. */
   .plans .tier {
     grid-template-rows: auto auto auto auto 1fr auto auto;
@@ -410,7 +422,8 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     }
 
     /* Packages with a billing plan carry more detail, so they stack at full width. */
-    .tiers.plans {
+    .tiers.plans,
+    .tiers.plans.four {
       grid-template-columns: minmax(0, 1fr);
       gap: 18px;
     }

@@ -119,7 +119,7 @@ const away = services.filter((s) => s.external);
     $('#extra').textContent = String(now?.extra || 0);
 
     const p = now ? priceWebsite(now) : null;
-    const plan = p ? p.plan : managementPlans.care;
+    const plan = p ? p.plan : (managementPlans as any)[(website.tiers![0] as any).plan];
     all('[data-cycle]').forEach((b) => b.setAttribute('aria-checked', String((now?.cycle || 'monthly') === b.dataset.cycle)));
     all('[data-cycle-price]').forEach((x) => (x.textContent = money((plan as any)[x.dataset.cyclePrice!])));
     $('#web-result .empty').hidden = !!p;

@@ -1,7 +1,7 @@
 // The buyer's order: one set of rules used by the builder, the checkout page and the payment function (api/checkout.js).
 // Every price comes from src/content.js (the master price sheet). Nothing here sets a price.
 import { billingCycles, managementPlans, services } from './content.js';
-import { paymentLinks } from './payments.js';
+import { checkoutHref, paymentLinks } from './payments.js';
 
 export const money = (n) => `$${n.toLocaleString('en-US')}`;
 export const website = services.find((s) => s.id === 'website');
@@ -15,15 +15,15 @@ export const pageOptions = [
   ['reviews', 'Reviews'], ['faq', 'FAQ'], ['blog', 'Blog'], ['events', 'Events'], ['team', 'Team'],
   ['shop', 'Shop'], ['careers', 'Careers'], ['press', 'Press'], ['resources', 'Resources'], ['policies', 'Policies'],
 ];
-// Extras, and the lowest website level that includes each one (0 Essential, 1 Plus, 2 Premium), from the price sheet.
+// Extras, and the lowest website level that includes each one (0 Starter, 1 Essential, 2 Plus, 3 Premium), from the price sheet.
 export const featureOptions = [
   ['forms', 'Contact forms', 0], ['seo', 'SEO setup', 0],
-  ['store', 'Online store', 1], ['cms', 'Content manager', 1], ['payments', 'Online payments', 1],
-  ['bookings', 'Booking system', 1], ['automation', 'Email automation', 1], ['connect', 'Connect my tools', 1],
-  ['logins', 'Logins and roles', 2], ['dashboards', 'Dashboards', 2], ['portal', 'Client portal', 2],
-  ['database', 'Database', 2], ['ai', 'AI workflows', 2],
+  ['store', 'Online store', 2], ['cms', 'Content manager', 2], ['payments', 'Online payments', 2],
+  ['bookings', 'Booking system', 2], ['automation', 'Email automation', 2], ['connect', 'Connect my tools', 2],
+  ['logins', 'Logins and roles', 3], ['dashboards', 'Dashboards', 3], ['portal', 'Client portal', 3],
+  ['database', 'Database', 3], ['ai', 'AI workflows', 3],
 ];
-export const pageLimits = [7, 15, Infinity]; // Essential up to 7 pages, Plus up to 15, Premium 16 and up
+export const pageLimits = [3, 7, 15, Infinity]; // Starter up to 3 pages, Essential up to 7, Plus up to 15, Premium 16 and up
 export const MAX_EXTRA = 40;
 
 const known = (list, opts) => [...new Set(Array.isArray(list) ? list : [])].filter((x) => opts.some(([id]) => id === x));
@@ -70,12 +70,15 @@ export function lines(order) {
     out.push({
       key: 'website', id: 'website', name: website.name, level: p.tier.name, today: p.today, recurring: p.recurring, per: p.cycle.per, website: p,
       notes: [`${p.pages} ${p.pages === 1 ? 'page' : 'pages'}: ${names.join(', ') || 'none picked yet'}`, ...(extras.length ? [`Extras: ${extras.join(', ')}`] : []), `Ready in ${p.tier.days} business days`],
-      link: `${paymentLinks[`website/${p.tier.id}/${p.cycle.id}`]}?client_reference_id=${ref}`,
+      // No Stripe link for this level yet: the contact form opens with the service and level filled in.
+      ...(paymentLinks[`website/${p.tier.id}/${p.cycle.id}`]
+        ? { link: `${paymentLinks[`website/${p.tier.id}/${p.cycle.id}`]}?client_reference_id=${ref}` }
+        : { link: checkoutHref(website, p.tier, p.cycle.id), byContact: true }),
     });
   }
   for (const s of designServices) {
     const t = s.tiers.find((x) => x.id === order.design[s.id]);
-    if (t) out.push({ key: `design:${s.id}`, id: s.id, name: s.name, level: t.name, today: t.price, notes: [], link: paymentLinks[`${s.id}/${t.id}`] });
+    if (t) out.push({ key: `design:${s.id}`, id: s.id, name: s.name, level: t.name, today: t.price, notes: [], link: checkoutHref(s, t), byContact: !paymentLinks[`${s.id}/${t.id}`] });
   }
   for (const id of order.quotes) out.push({ key: `quote:${id}`, id, name: services.find((s) => s.id === id).name, quote: true, notes: [] });
   return out;

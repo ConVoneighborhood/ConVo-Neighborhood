@@ -184,6 +184,8 @@ export const terms = [
 // Monthly management plans. Required with Website & App Development (and Social Media Branding and
 // Print Design once those are repriced); an add-on for everything else. Quarterly saves 5%, yearly saves 15%.
 export const managementPlans = {
+  starter: { name: 'Starter Care & Hosting', monthly: 150, quarterly: 428, yearly: 1530,
+    includes: 'Managed hosting, SSL and domain, daily backups and security updates.' },
   care: { name: 'Essential Care & Hosting', monthly: 450, quarterly: 1285, yearly: 4590,
     includes: 'Managed hosting, SSL and domain, daily backups, 24/7 uptime monitoring, security updates.' },
   growth: { name: 'Growth & Optimization', monthly: 1250, quarterly: 3565, yearly: 12750,
@@ -199,8 +201,10 @@ export const billingCycles = [
 
 // Purchasable services. Prices come from the "Our Services" tab of the OCD spreadsheet
 // (Minimum / Mid / High). Services without prices there are quoted after a conversation.
-const tiers = (a, b, c) => [
-  { id: 'essential', name: 'Essential', price: a, note: 'Our starting option.' },
+// A service can also have a Starter level below Essential: pass its price last.
+const tiers = (a, b, c, starter) => [
+  ...(starter ? [{ id: 'starter', name: 'Starter', price: starter, note: 'A simple way to begin.' }] : []),
+  { id: 'essential', name: 'Essential', price: a, note: starter ? 'More room to build your look.' : 'Our starting option.' },
   { id: 'plus', name: 'Plus', price: b, note: 'A step up in scope.', popular: true },
   { id: 'premium', name: 'Premium', price: c, note: 'Our most complete option.' },
 ];
@@ -214,9 +218,12 @@ export const services = [
     // A one-time build fee plus an ongoing management plan the buyer opts into (required for this service).
     // The buyer chooses to pay management monthly, quarterly or yearly.
     tiers: [
-      { id: 'essential', name: 'Essential', price: 3500, pages: '3–7 custom pages', days: 3, plan: 'care',
+      { id: 'starter', name: 'Starter', price: 1500, pages: '1–3 custom pages', days: 3, plan: 'starter',
+        note: 'A simple site to get you online.',
+        details: ['1–3 custom-coded pages', 'Your own design, no templates', 'Basic search engine setup', 'A contact form'] },
+      { id: 'essential', name: 'Essential', price: 3500, pages: '4–7 custom pages', days: 3, plan: 'care',
         note: 'A high-converting launch site.',
-        details: ['3–7 custom-coded pages', 'Your own design, no templates', 'Technical SEO and fast load times', 'Lead capture and contact forms'] },
+        details: ['4–7 custom-coded pages', 'Your own design, no templates', 'Technical SEO and fast load times', 'Lead capture and contact forms'] },
       { id: 'plus', name: 'Plus', price: 9500, pages: '8–15 pages + online store or CMS', days: 6, plan: 'growth', popular: true,
         note: 'A growth and e-commerce platform.',
         details: ['8–15 custom pages', 'Online store or content manager', 'Stripe payments, booking and email automation', 'Custom connections to the tools you use'] },
@@ -240,7 +247,7 @@ export const services = [
     name: 'Logo & Brand Identity',
     lottie: 'svc-logo',
     blurb: 'A logo and visual identity that people remember, with the files to use it everywhere.',
-    tiers: tiers(300, 450, 600),
+    tiers: tiers(300, 450, 600, 150),
     photo: 'photo-equipment',
     forWho: 'New businesses and brands ready to look established.',
     includes: [
@@ -256,7 +263,7 @@ export const services = [
     name: 'Product Design + Branding',
     lottie: 'svc-product',
     blurb: 'Packaging and product branding that looks ready for the shelf, the shop and the screen.',
-    tiers: tiers(600, 1300, 2000),
+    tiers: tiers(600, 1300, 2000, 300),
     photo: 'photo-equipment',
     forWho: 'Makers and sellers getting a product ready for shelves, shops and online stores.',
     includes: [

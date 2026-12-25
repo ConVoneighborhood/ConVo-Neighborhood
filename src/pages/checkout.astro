@@ -109,10 +109,10 @@ import { site } from '../site.js';
     $('#pay-all').hidden = !oneStep;
     $('#pay-all').textContent = `Pay ${money(dueToday(list))}`;
     $('#pay-each').hidden = oneStep;
-    $('#each-note').hidden = pay.length < 2;
-    $('#each-note').textContent = `Each service has its own secure payment. Pay all ${pay.length} to start everything.`;
+    $('#each-note').hidden = pay.length < 2 && !pay.some((l) => l.byContact);
+    $('#each-note').textContent = pay.some((l) => l.byContact) ? 'Each service is ordered on its own. Where there is an Order button, send us the form and we reply with your invoice.' : `Each service has its own secure payment. Pay all ${pay.length} to start everything.`;
     $('#links').replaceChildren(...pay.map((l) => {
-      const a = el('a', 'btn btn-primary wide', `Pay ${money(l.today)}${pay.length > 1 ? ` for ${l.name}` : ''}`) as HTMLAnchorElement;
+      const a = el('a', 'btn btn-primary wide', l.byContact ? `Order ${l.name}, ${l.level}` : `Pay ${money(l.today)}${pay.length > 1 ? ` for ${l.name}` : ''}`) as HTMLAnchorElement;
       a.href = l.link;
       a.target = '_blank';
       a.rel = 'noopener';
