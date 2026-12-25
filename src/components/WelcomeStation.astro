@@ -1,7 +1,7 @@
 ---
 // The Digital Welcome Station: a storefront screen on the home page where people browse and shop every service.
-// Each "channel" plays that service's animation, with its starting price and buttons to shop or build an order.
-import Lottie from './Lottie.astro';
+// Each "channel" shows that service's picture from the Services page (ServiceArt.astro), with its starting price and buttons to shop or build an order.
+import ServiceArt from './ServiceArt.astro';
 import { services } from '../content.js';
 
 const short: Record<string, string> = {
@@ -10,11 +10,11 @@ const short: Record<string, string> = {
   broker: 'Funding', ghostwriter: 'Books', workshop: 'Workshops',
 };
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
-const channels = services.filter((s) => s.lottie).map((s, i) => {
+const channels = services.map((s, i) => {
   const prices = (s.tiers || []).map((t: any) => t.price).filter((p: any) => typeof p === 'number');
   const from = prices.length ? `From ${fmt(Math.min(...prices))}` : s.external ? 'On our partner site' : 'Priced after a quick chat';
   return {
-    n: String(i + 1).padStart(2, '0'), id: s.id, name: s.name, label: short[s.id] || s.name, lottie: s.lottie, loop: s.lottieLoop,
+    n: String(i + 1).padStart(2, '0'), id: s.id, name: s.name, label: short[s.id] || s.name, service: s,
     blurb: s.blurb, from, href: s.external || `/services/${s.id}/`, external: !!s.external, soon: !!s.comingSoon,
   };
 });
@@ -31,7 +31,7 @@ const channels = services.filter((s) => s.lottie).map((s, i) => {
     <div class="screen" aria-live="polite">
       {channels.map((c, i) => (
         <div class="slide" data-slide={i} hidden={i !== 0}>
-          <div class="slide-anim"><Lottie name={c.lottie} class="station-anim" loop={c.loop} fit={c.loop ? 'slice' : 'meet'} /></div>
+          <div class="slide-anim"><ServiceArt s={c.service} class="station-anim" eager={i === 0} /></div>
           <div class="slide-info">
             <span class="ch">CH {c.n}</span>
             <h3>{c.name}</h3>

@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HoodBanner from '../components/HoodBanner.astro';
 import IconBand from '../components/IconBand.astro';
-import KeyFab from '../components/KeyFab.astro';
+import SideButtons from '../components/SideButtons.astro';
 import CallFab from '../components/CallFab.astro';
 import LoyaltyAd from '../components/LoyaltyAd.astro';
 import CallMenu from '../components/CallMenu.astro';
@@ -112,7 +112,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
       <slot />
       {icons && <IconBand />}
     </main>
-    <KeyFab />
+    <SideButtons />
     <CallFab />
     <CallMenu />
     <LoyaltyAd />

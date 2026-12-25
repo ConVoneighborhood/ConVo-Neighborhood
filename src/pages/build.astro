@@ -69,8 +69,17 @@ const away = services.filter((s) => s.external);
         {soon.map((s) => (
           <div class="svc" id={s.id}>
             <h3><a href={`/services/${s.id}/`}>{s.name}</a> <span class="flag">Coming soon</span></h3>
-            <p>{s.tiers.map((t) => `${t.name} ${money(t.price)}`).join(' · ')}</p>
-            <button type="button" class="chip" data-loyalty-open>Register for the launch</button>
+            {s.tiers ? (
+              <>
+                <p>{s.tiers.map((t) => `${t.name} ${money(t.price)}`).join(' · ')}</p>
+                <button type="button" class="chip" data-loyalty-open>Register for the launch</button>
+              </>
+            ) : (
+              <>
+                <p>{s.blurb}</p>
+                <a class="chip" href={`/services/${s.id}/#list`}>Join the list</a>
+              </>
+            )}
           </div>
         ))}
       </div>

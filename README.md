@@ -23,6 +23,8 @@ Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain i
 | Services: details, prices and tiers (one page each at `/services/<id>/`) | `src/content.js` (`services`) |
 | Master pricing list popup | `src/components/PricingDialog.astro` |
 | Floating gold key (sign in / create digital key) | `src/components/KeyFab.astro` |
+| Side buttons: the key, Shop / Keep shopping, and Check out (only while an order is started) | `src/components/SideButtons.astro` |
+| Hire a Financial Broker landing page (coming soon) | `src/pages/services/broker.astro` |
 | Neighborhood banner at the top of every page | `src/components/HoodBanner.astro` |
 | Checkout links for "Buy now" (Stripe Payment Links) | `src/payments.js` |
 | Order builder: page buttons, extras, price rules | `src/order.js`, `src/pages/build.astro` |

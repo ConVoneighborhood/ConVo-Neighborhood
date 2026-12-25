@@ -45,15 +45,9 @@ const hidden = here.startsWith('/portal') || here.startsWith('/create-key');
 </script>
 
 <style>
+  /* SideButtons.astro places the key on the right edge, above Shop and Check out. */
   .keyfab {
-    position: fixed;
-    right: 0;
-    top: 50%;
-    z-index: 60;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    flex-direction: row-reverse;
+    position: relative;
   }
 
   .key-btn {
@@ -89,6 +83,10 @@ const hidden = here.startsWith('/portal') || here.startsWith('/create-key');
   }
 
   .key-menu {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
     display: grid;
     gap: 10px;
     width: min(260px, calc(100vw - 110px));

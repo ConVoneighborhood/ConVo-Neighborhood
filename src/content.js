@@ -405,8 +405,12 @@ export const services = [
   },
   {
     id: 'broker',
-    image: '/images/characters/money-man.webp',
-    imageFit: 'contain',
+    image: '/images/services/broker.webp',
+    imageFit: 'cover',
+    imagePos: '70% 50%',
+    // Coming soon: no orders or quotes until launch. It has its own landing page: src/pages/services/broker.astro.
+    comingSoon: true,
+    landing: true,
     name: 'Hire a Financial Broker',
     lottie: 'svc-broker',
     blurb: 'Connect with a broker to plan funding, investment and the money side of growth.',

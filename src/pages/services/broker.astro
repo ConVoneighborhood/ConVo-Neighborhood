@@ -1,0 +1,118 @@
+---
+// Hire a Financial Broker: a coming-soon landing page with its own sign-up list.
+// To open the service, remove comingSoon and landing from the broker entry in src/content.js and delete this file.
+import Layout from '../../layouts/Layout.astro';
+import SignupForm from '../../components/SignupForm.astro';
+import { services } from '../../content.js';
+const s = services.find((x) => x.id === 'broker')!;
+const helps = [
+  ['Meet a broker', 'We introduce you to a financial broker in our network, matched to what you are working on.'],
+  ['Get your numbers ready', 'We help you organize your sales, costs and plans before the meeting, so you walk in prepared.'],
+  ['Look at your options', 'Go over the kinds of funding worth exploring, and the questions to ask about each one.'],
+];
+const steps = [
+  ['We talk', 'Tell us about your business and what the money is for.'],
+  ['We get you ready', 'We go through your numbers and show you what is missing.'],
+  ['You meet the broker', 'We make the introduction. You ask your questions.'],
+  ['You decide', 'You choose what to do next, at your own pace.'],
+];
+const bring = ['What your business does and how long it has been open', 'How much you are looking for, and what it will pay for', 'Your monthly sales and costs, even if they are rough', 'A business plan, if you have one'];
+---
+
+<Layout banner={false} title={`${s.name}: coming soon`} description="Coming soon from ConVo Neighborhood: an introduction to a financial broker, help getting your numbers ready, and a clear look at your funding options. Join the list.">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <a class="crumb" href="/services/">← All services</a>
+        <p class="soon">Coming soon</p>
+        <h1>{s.name}</h1>
+        <p class="lede">Your business has a plan. Let’s talk about the money. We’ll introduce you to a financial broker and help you show up ready.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#list">Join the list</a>
+          <a class="btn btn-cream" href="#how">See how it works</a>
+        </div>
+      </div>
+      <img class="photo" src={s.image} alt="A financial broker going over paperwork with two business owners at a desk" width="1600" height="1066" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="help-title">
+    <div class="wrap">
+      <p class="label">What you get</p>
+      <h2 id="help-title">Bring someone to the table who speaks money.</h2>
+      <ul class="helps">
+        {helps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-paper" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <p class="label">How it works</p>
+      <h2 id="how-title">Four steps, no pressure.</h2>
+      <ol class="path">
+        {steps.map(([t, d], i) => <li><span class="num" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="list" aria-labelledby="list-title">
+    <div class="wrap list-grid">
+      <div>
+        <p class="label">Be first in line</p>
+        <h2 id="list-title">Join the list</h2>
+        <p>This service is not open yet. Leave your details and we will contact you when it opens.</p>
+        <h3>Start getting these together</h3>
+        <ul class="bring">{bring.map((b) => <li>{b}</li>)}</ul>
+        <p>Need a plan first? <a href="/services/business-plan/">See Business Plans</a>.</p>
+      </div>
+      <div class="card">
+        <SignupForm id="broker-signup" platform={s.name} roleLabel="Where is your business now?"
+          roles={['Just an idea', 'Getting ready to open', 'Open less than 2 years', 'Open 2 years or more']}
+          interestsLabel="What do you want help with?"
+          interests={['Meeting a broker', 'Getting my numbers ready', 'Funding options', 'Finding investors']}
+          button="Join the list" />
+        <p class="fine">Please do not send bank account, card or Social Security numbers.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <p class="fine note">ConVo Neighborhood makes introductions. We are not a lender, a broker-dealer or a financial adviser, and we cannot promise that you will be approved for funding.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero { padding-block: clamp(26px, 4vw, 56px); color: #fff; background: var(--header-orange); }
+  .hero-grid, .list-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(22px, 4vw, 54px); align-items: center; }
+  .list-grid { align-items: start; }
+  .crumb { color: #fff; font-weight: 700; text-decoration: none; }
+  .crumb:hover { text-decoration: underline; }
+  .soon { width: fit-content; margin: 16px 0 10px; padding: 4px 14px; font: 800 0.86rem var(--font-label); color: var(--espresso); background: var(--light-gold); border-radius: 99px; }
+  .hero h1 { margin: 0 0 10px; color: #fff; font-size: clamp(2rem, 1.4rem + 2.8vw, 3.4rem); }
+  .hero .lede { color: #fff; max-width: 34rem; }
+  .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border: 6px solid #fff; border-radius: 28px; box-shadow: var(--pop); }
+
+  .helps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 36px); margin: 18px 0 0; padding: 0; list-style: none; }
+  .helps li { padding-top: 14px; border-top: 5px solid var(--header-orange); }
+  .helps h3, .path h3 { margin: 0 0 6px; }
+  .helps p, .path p { margin: 0; }
+
+  .path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .path li { display: grid; gap: 10px; align-content: start; }
+  .num { display: grid; place-items: center; width: 44px; height: 44px; font: 900 1.2rem var(--font-display); color: var(--espresso); background: var(--gold); border-radius: 50%; }
+
+  .list-grid h3 { margin: 20px 0 8px; font-size: 1.05rem; }
+  .bring { margin: 0 0 14px; padding-left: 1.2em; }
+  .bring li { margin-bottom: 6px; }
+  .card { padding: clamp(18px, 2.6vw, 30px); background: var(--paper); border-radius: var(--radius-card); box-shadow: var(--pop); }
+  .fine { margin: 12px 0 0; font-size: 0.86rem; color: var(--ink-soft); }
+  .note { max-width: none; margin-top: 26px; }
+  #how, #list { scroll-margin-top: 110px; }
+
+  @media (max-width: 760px) {
+    .hero-grid, .list-grid, .helps { grid-template-columns: minmax(0, 1fr); }
+    .photo { border-width: 4px; border-radius: 22px; }
+    .path { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .path li { grid-template-columns: 44px 1fr; }
+  }
+</style>

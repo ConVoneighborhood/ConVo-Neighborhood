@@ -6,7 +6,7 @@ import { checkoutHref, paymentLinks } from './payments.js';
 export const money = (n) => `$${n.toLocaleString('en-US')}`;
 export const website = services.find((s) => s.id === 'website');
 export const designServices = services.filter((s) => s.tiers && s.id !== 'website' && !s.comingSoon);
-export const quoteServices = services.filter((s) => !s.tiers && !s.external);
+export const quoteServices = services.filter((s) => !s.tiers && !s.external && !s.comingSoon);
 
 // Page buttons for the website builder. Add or rename pages here.
 export const pageOptions = [
@@ -101,6 +101,8 @@ export function load() {
 export function save(order) {
   memory = clean(order);
   try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* private mode: kept for this page only */ }
+  // Tells the side buttons (SideButtons.astro) that the order changed.
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cvn-order', { detail: memory }));
   return memory;
 }
 export function remove(order, key) {

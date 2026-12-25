@@ -14,7 +14,7 @@ export function getStaticPaths() {
   return services.map((s, i) => ({
     params: { id: s.id },
     props: { service: s, prev: services[(i - 1 + services.length) % services.length], next: services[(i + 1) % services.length] },
-  }));
+  })).filter((p) => !p.props.service.landing); // services with their own landing page file
 }
 
 const { service: s, prev, next } = Astro.props;
