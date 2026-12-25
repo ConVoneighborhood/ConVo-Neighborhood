@@ -1,0 +1,197 @@
+---
+// TPOTPC (The Prodigy of the Past Chosen): the interfaith, all-cultures platform. Coming soon, with a sign-up.
+// Reached from Support → Ministry support.
+import Layout from '../layouts/Layout.astro';
+import Lottie from '../components/Lottie.astro';
+import SignupForm from '../components/SignupForm.astro';
+
+const voices = ['Christian', 'Catholic', 'Jewish', 'Muslim', 'Hindu', 'Buddhist', 'Sikh', 'Indigenous', 'Spiritual', 'Agnostic', 'Atheist', 'Still searching', 'Everyone'];
+const offers = [
+  { lottie: 'svc-consultant', title: 'Counseling & family therapy', text: 'A calm place for individuals, couples and families to talk things through and heal together.' },
+  { lottie: 'svc-workshop', title: 'Work environments', text: 'Conversations and workshops that help coworkers of every belief and background work well side by side.' },
+  { lottie: 'support', title: 'Faith environments', text: 'Churches, temples, mosques, synagogues, Catholic parishes and chapels, plus spaces for people with no religion at all.' },
+  { lottie: 'svc-ghostwriter', title: 'Community spaces', text: 'Museums, community centers, corporate offices and restaurants: wherever people gather, the conversation can happen.' },
+  { lottie: 'svc-package', title: 'Officiant services', text: 'Weddings, baptisms and other ceremonies, led with care and respect for your traditions.' },
+];
+const spaces = ['Church', 'Temple', 'Mosque', 'Synagogue', 'Catholic parish', 'Chapel', 'Non-religious', 'Museum', 'Community center', 'Corporate office', 'Restaurant', 'Home'];
+---
+
+<Layout banner={false} title="TPOTPC: The Prodigy of the Past Chosen" description="TPOTPC is coming soon from ConVo Neighborhood: a peaceful place for every faith, culture and belief, including none, to have the conversation and learn to live well together. Counseling, family therapy, workplace and community conversations, and officiant services.">
+  <section class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="issue"><span>Coming soon</span><span>All faiths · All cultures · No faith</span></p>
+        <h1>
+          <span class="acro">TPOTPC</span>
+          <span class="full">The Prodigy of the Past Chosen</span>
+        </h1>
+        <p class="lede">
+          A place where we come together in peace to have the conversation, and learn how to exist amongst each other.
+          Every faith, every culture and every belief, including none, has a seat at this table.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#signup">Save my seat</a>
+          <a class="btn btn-cream" href="#offers">What we offer</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <span class="ring" aria-hidden="true"></span>
+        <Lottie name="support" class="hero-anim" />
+        <span class="bubble b1">Peace</span>
+        <span class="bubble b2">Respect</span>
+        <span class="bubble b3">Conversation</span>
+      </div>
+    </div>
+    <div class="marquee" aria-label="Everyone is welcome">
+      <div class="track" aria-hidden="true">
+        {[...voices, ...voices].map((v) => <span>{v}</span>)}
+      </div>
+      <p class="sr">Welcome: {voices.join(', ')}.</p>
+    </div>
+  </section>
+
+  <section class="section table">
+    <div class="wrap narrow">
+      <p class="kicker">The idea</p>
+      <h2>One table. Many traditions.</h2>
+      <p>
+        Jews, Muslims, Christians, Hindus, Buddhists, atheists and whoever you are: TPOTPC is a platform for honest,
+        peaceful conversation across beliefs and cultures. We learn from the past, listen to each other in the present and
+        choose how we live together in the future.
+      </p>
+    </div>
+  </section>
+
+  <section class="section offers-sec" id="offers">
+    <div class="wrap">
+      <p class="kicker">What we offer</p>
+      <h2 class="h2">Support for people, families and places</h2>
+      <ul class="offers">
+        {offers.map((o) => (
+          <li class="offer">
+            <Lottie name={o.lottie} class="offer-anim" />
+            <h3>{o.title}</h3>
+            <p>{o.text}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="spaces">
+        <p class="spaces-title">We come to you</p>
+        <ul>{spaces.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section join" id="signup">
+    <div class="wrap join-grid">
+      <div>
+        <p class="kicker">Coming soon</p>
+        <h2 class="h2">Save your seat at the table.</h2>
+        <p>Sign up and we'll let you know when TPOTPC opens. You can also tell us what you need now: counseling, a workplace conversation or an officiant for your ceremony.</p>
+        <p class="call">Prefer to talk? Call or text <a href="tel:+14045795849" data-call>(404) 579-5849</a>.</p>
+      </div>
+      <div class="join-card">
+        <SignupForm
+          id="tpotpc-signup"
+          platform="TPOTPC (The Prodigy of the Past Chosen)"
+          roleLabel="I'm signing up as"
+          roles={['An individual', 'A family', 'A faith leader or congregation', 'An employer or team', 'A museum, community or business space', 'Planning a wedding or baptism']}
+          interestsLabel="I'm interested in"
+          interests={['Counseling', 'Family therapy', 'Workplace conversations', 'Faith community conversations', 'Community events', 'Wedding officiant', 'Baptism', 'Other ceremonies']}
+          extraLabel="Your faith, culture or belief (optional)"
+          extraPlaceholder="Any, several or none: all are welcome"
+          button="Save my seat"
+        />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(28px, 5vw, 64px);
+    background: linear-gradient(170deg, #fdf6ea 0%, #f7e6cf 55%, #f2d5b0 100%);
+  }
+  .glow {
+    position: absolute;
+    right: -10%;
+    top: -20%;
+    width: 70%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(246, 213, 138, 0.8) 0%, rgba(246, 213, 138, 0) 65%);
+  }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(16px, 4vw, 48px); align-items: center; }
+  .issue { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .issue span { padding: 4px 12px; font-family: var(--font-label); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: var(--brown); border-radius: 999px; }
+  .issue span:first-child { color: var(--espresso); background: var(--light-gold); }
+  h1 { margin: 0 0 14px; }
+  .acro {
+    display: block;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: clamp(3rem, 2rem + 5vw, 6rem);
+    line-height: 1;
+    letter-spacing: 0.06em;
+    background: linear-gradient(180deg, #c99a2e 0%, #8d641b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .full { display: block; margin-top: 6px; font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: clamp(1.25rem, 1rem + 1.2vw, 1.9rem); color: var(--espresso); }
+  .hero .lede { max-width: 36rem; }
+  .hero-art { position: relative; display: grid; place-items: center; }
+  .ring { position: absolute; width: 88%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(141, 100, 27, 0.45); animation: turn 60s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .hero-art :global(.hero-anim) { position: relative; width: min(100%, 380px); }
+  .bubble {
+    position: absolute;
+    padding: 7px 14px;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-style: italic;
+    color: var(--espresso);
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--pop);
+    animation: drift 6s ease-in-out infinite;
+  }
+  .b1 { top: 8%; left: 4%; }
+  .b2 { top: 40%; right: 0; animation-delay: -2s; }
+  .b3 { bottom: 8%; left: 14%; animation-delay: -4s; }
+  @keyframes drift { 50% { transform: translateY(-8px); } }
+  .marquee { position: relative; margin-top: clamp(20px, 3vw, 36px); overflow: hidden; background: var(--espresso); }
+  .track { display: flex; width: max-content; gap: 0; animation: slide 40s linear infinite; }
+  .track span { padding: 12px 22px; font-family: var(--font-serif); font-style: italic; font-weight: 700; color: var(--light-gold); white-space: nowrap; }
+  .track span::after { content: '✦'; margin-left: 44px; color: var(--header-orange); font-style: normal; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  .kicker { margin: 0 0 6px; font-family: var(--font-label); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sunset-deep); }
+  .narrow { max-width: 780px; text-align: center; }
+  .table h2, .h2 { font-family: var(--font-serif); font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem); margin: 0 0 12px; }
+  .table p:last-child { font-size: 1.1rem; margin-inline: auto; }
+
+  .offers-sec { background: #fffaf3; }
+  .offers { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .offer { padding: 16px 18px 20px; background: #fff; border: 1px solid #f0e2d6; border-radius: var(--radius-card); box-shadow: var(--pop); text-align: center; }
+  .offer :global(.offer-anim) { aspect-ratio: 4 / 3; margin-bottom: 6px; }
+  .offer h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .offer p { margin: 0; font-size: 0.95rem; }
+  .spaces { margin-top: 26px; text-align: center; }
+  .spaces-title { margin: 0 0 10px; font-family: var(--font-serif); font-weight: 700; font-style: italic; font-size: 1.3rem; }
+  .spaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .spaces li { padding: 7px 14px; font-weight: 700; color: var(--espresso); background: #fff; border: 2px solid var(--light-gold); border-radius: 999px; }
+
+  .join-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(18px, 4vw, 48px); align-items: center; }
+  .join-card { padding: clamp(18px, 3vw, 30px); background: #fff; border: 2px solid var(--light-gold); border-radius: var(--radius-card); box-shadow: var(--pop); }
+  .join-card :global(input), .join-card :global(select), .join-card :global(textarea), .join-card :global(.check) { border-color: #d9c4ad; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .join-grid { grid-template-columns: 1fr; }
+    .hero-art { order: -1; max-width: 320px; margin-inline: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ring, .bubble, .track { animation: none; } }
+</style>
