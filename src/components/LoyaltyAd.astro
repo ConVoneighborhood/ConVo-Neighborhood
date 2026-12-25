@@ -13,7 +13,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
 {soon && (
   <dialog class="loyalty" id="loyalty" aria-labelledby="loyalty-title" data-service={soon.name} data-email={site.email} data-sms={site.phoneHref.replace('tel:', '')}>
     <button class="x" type="button" data-loyalty-close aria-label="Close this offer"><span aria-hidden="true">&times;</span></button>
-    <Lottie name={soon.lottie} class="loyalty-art" loop />
+    <Lottie name={soon.lottie} class="loyalty-art" loop fit="slice" />
     <p class="kicker">Coming soon</p>
     <h2 id="loyalty-title" tabindex="-1" autofocus>{discount ? `${discount} for early neighbors` : 'Loyalty discount for early neighbors'}</h2>
     <p class="say"><strong>{soon.name}</strong> is almost here, from ${soon.tiers[0].price}. Register now and we will contact you at launch with your loyalty discount.</p>
@@ -115,6 +115,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
   /* A small X with a full-size tap area. */
   .x {
     position: absolute;
+    z-index: 1;
     top: 0;
     right: 0;
     display: grid;
@@ -139,7 +140,15 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
     border-radius: 50%;
   }
 
-  .loyalty :global(.loyalty-art) { width: 96px; margin: 0 auto; aspect-ratio: 1; }
+  /* Full-width moving picture across the top of the offer; shorter on small screens so the form still fits. */
+  .loyalty :global(.loyalty-art) {
+    width: calc(100% + 40px);
+    height: clamp(130px, 26dvh, 210px);
+    margin: -18px -20px 10px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 19px 19px 0 0;
+  }
 
   .kicker {
     display: inline-block;

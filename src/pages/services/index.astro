@@ -28,7 +28,7 @@ import { services, packages } from '../../content.js';
       {services.map((s) => (
         <li>
           <a class="card" href={s.external || `/services/${s.id}/`}>
-            <Lottie name={s.lottie} class="card-anim" />
+            <Lottie name={s.lottie} class="card-anim" loop={s.lottieLoop} fit={s.lottieLoop ? 'slice' : 'meet'} />
             <span class="card-name">{s.name}</span>
             <span class="card-blurb">{s.blurb}</span>
             <span class="card-go">{s.external ? 'Visit website' : s.comingSoon ? 'See prices, coming soon' : <>See options <span aria-hidden="true">→</span></>}</span>

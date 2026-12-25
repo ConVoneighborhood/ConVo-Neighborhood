@@ -64,7 +64,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
         {highlights.map((s) => (
           <li>
             <a class="what-card" href={`/services/${s.id}/`}>
-              <Lottie name={s.lottie} class="what-anim" />
+              <Lottie name={s.lottie} class="what-anim" loop={s.lottieLoop} fit={s.lottieLoop ? 'slice' : 'meet'} />
               <span class="what-name">{s.name}</span>
               <span class="what-go">See options <span aria-hidden="true">→</span></span>
             </a>

@@ -299,7 +299,9 @@ export const services = [
   {
     id: 'print',
     name: 'Print Design + Branding',
-    lottie: 'svc-print',
+    // Photo animation: a plain loop that fills its box, so every page and the loyalty offer play it the same way.
+    lottie: 'print-shop',
+    lottieLoop: true,
     blurb: 'Business cards, flyers, brochures and signs, designed and ready for the printer.',
     // Coming soon: no purchases, quotes or bookings until launch. Its Stripe Payment Links are switched off too.
     comingSoon: true,

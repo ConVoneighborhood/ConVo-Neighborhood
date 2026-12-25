@@ -29,6 +29,7 @@ Live at [convoneighborhood.com](https://convoneighborhood.com) once the domain i
 | Checkout page, and the one-payment function (needs `STRIPE_SECRET_KEY` in Vercel) | `src/pages/checkout.astro`, `api/checkout.js` |
 | Logo and images | `public/images/`, `public/favicon.png` |
 | Lottie animations | `public/lottie/`, built by `scripts/build-lotties.py` from `design/lottie-src/` |
+| Print shop animation (print service and loyalty offer) | `public/lottie/print-shop.json`, built by `scripts/build-print-shop.py` |
 
 ## Run it
 

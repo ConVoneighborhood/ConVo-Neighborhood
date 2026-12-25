@@ -34,7 +34,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
   <section class="section">
     <div class="wrap intro">
       <div class="art">
-        <Lottie name={s.lottie} class="art-anim" />
+        <Lottie name={s.lottie} class="art-anim" loop={s.lottieLoop} fit={s.lottieLoop ? 'slice' : 'meet'} />
       </div>
       <div>
         <p class="label">Who it’s for</p>
