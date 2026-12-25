@@ -7,6 +7,7 @@ import { Broadcast, MasterToggle } from '@/components/ConfigureTools';
 export const dynamic = 'force-dynamic';
 
 const SECTIONS = [
+  ['/admin/inbox', '📥', 'Website inbox', 'Messages and applications from the website forms'],
   ['/admin', '🛡️', 'Command Deck', 'Approvals, member registry, roles, paying'],
   ['/projects', '🏡', 'Projects', 'Every Neighbor project, files, messages'],
   ['/invoices', '🧾', 'Invoices', 'All invoices, send, mark paid'],
