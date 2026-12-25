@@ -2,6 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { ShareLink } from '@/components/MeetingTools';
 import { TranscriptDownload } from '@/components/Transcript';
+import MeetingSummary from '@/components/MeetingSummary';
+import { isMaster } from '@/lib/roles';
 
 export const dynamic = 'force-dynamic';
 const when = (d) => new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -13,11 +15,13 @@ export default async function MeetingDetail({ params }) {
   if (!user) redirect(`/login?next=/meetings/${id}`);
   if (!profile || profile.status !== 'approved') redirect('/dashboard');
   await supabase.rpc('meet_tidy');
-  const [{ data: m }, { data: part }, { data: lines }] = await Promise.all([
+  const [{ data: m }, { data: part }, { data: lines }, { data: saved }] = await Promise.all([
     supabase.from('meetings').select('*').eq('id', id).maybeSingle(),
     supabase.rpc('meet_is_part', { p_meeting: id }),
     supabase.from('meeting_transcript').select('id, speaker, body, said_at').eq('meeting_id', id).order('said_at').limit(5000),
+    supabase.from('meeting_summary').select('*').eq('meeting_id', id).maybeSingle(),
   ]);
+  const isHost = m && (m.host_id === user.id || isMaster(profile));
   if (!m) notFound();
   const L = lines || [];
   const speakers = [...new Set(L.map((l) => l.speaker))];
@@ -33,7 +37,7 @@ export default async function MeetingDetail({ params }) {
     <>
       <p><a href="/meetings">← Meetings</a></p>
       <div className="card">
-        <h1 style={{ marginTop: 0 }}>{m.kind === 'call' ? '📹' : '🗓'} {m.title}</h1>
+        <h1 style={{ marginTop: 0 }}>{m.webinar ? '🎤' : m.kind === 'call' ? '📹' : '🗓'} {m.title}{m.webinar ? ' · Webinar' : ''}</h1>
         <p className="muted" style={{ margin: 0 }}>
           {m.status === 'live' ? <span className="pill bad">● Live now</span> : m.status === 'ended' ? <span className="pill">Ended{mins ? ` · lasted ${mins} min` : ''}</span> : m.status === 'cancelled' ? <span className="pill lock">Cancelled</span> : <span className="pill">Booked</span>}
           {' '}{m.scheduled_for ? when(m.scheduled_for) : ''}
@@ -46,6 +50,8 @@ export default async function MeetingDetail({ params }) {
           {m.transcript_url && <a className="btn ghost" href={m.transcript_url} target="_blank" rel="noopener noreferrer">📄 Recording</a>}
         </p>
       </div>
+
+      {part && <MeetingSummary meeting={{ id: m.id, title: m.title }} lines={L} saved={saved} isHost={isHost} />}
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>

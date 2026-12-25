@@ -60,6 +60,17 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const fileRef = useRef(null);
   const metaRef = useRef({});
   const [mic, setMic] = useState(true);
+  // Webinar mode: the host and the people the host invites on stage talk; everyone else watches, raises a hand or asks questions.
+  const [webinar, setWebinar] = useState(!!meeting.webinar);
+  const [onStage, setOnStage] = useState(!meeting.webinar || isHost);
+  const [stageMap, setStageMap] = useState({}); // peerId -> true when on stage
+  const [hands, setHands] = useState({}); // peerId -> { name, userId }
+  const [peerUsers, setPeerUsers] = useState({}); // peerId -> userId
+  const [myHand, setMyHand] = useState(false);
+  const [invited, setInvited] = useState(false);
+  const [questions, setQuestions] = useState([]); // [{ id, name, text }]
+  const webinarRef = useRef(!!meeting.webinar);
+  const onStageRef = useRef(!meeting.webinar || isHost);
   const [cam, setCam] = useState(true);
   const [sharing, setSharing] = useState(false);
   const [note, setNote] = useState('');
@@ -123,7 +134,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     const stream = localRef.current;
     const audio = stream?.getAudioTracks()[0];
     const video = stream?.getVideoTracks()[0];
-    if (audio) pc.addTrack(audio, stream); else pc.addTransceiver('audio', { direction: 'recvonly' });
+    // Keep a sending audio slot even without a microphone, so someone invited on stage can start talking without reconnecting.
+    if (audio) entry.audioSender = pc.addTrack(audio, stream);
+    else entry.audioSender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
     // Always keep a video slot, so screen sharing works even without a camera.
     if (video) entry.videoSender = pc.addTrack(video, stream);
     else entry.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
@@ -181,7 +194,10 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   async function join() {
     setNote('');
     let stream = null;
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
+    if (webinarRef.current && !onStageRef.current) {
+      setMic(false); setCam(false);
+      setNote('You joined the webinar to watch and listen. Press ✋ Raise hand to ask to speak, or ❓ Ask a question.');
+    } else try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch {
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); setCam(false); setNote('No camera found or allowed, so you joined with audio only.'); }
       catch { setMic(false); setCam(false); setNote('Camera and microphone are blocked, so you joined to watch and listen. Allow them in your browser and rejoin to talk.'); }
@@ -196,28 +212,43 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     ch.on('broadcast', { event: 'signal' }, ({ payload }) => onSignal(payload))
       .on('broadcast', { event: 'end' }, () => { setNote('The host ended the meeting.'); leave(true); })
       .on('broadcast', { event: 'caption' }, ({ payload }) => addCaption(payload?.name, payload?.text))
+      .on('broadcast', { event: 'stage' }, ({ payload }) => {
+        if (payload?.userId !== me.id) return;
+        if (payload.on) { setInvited(true); setMyHand(false); updateMeta({ hand: false }); setNote('The host invited you to speak. Press 🎤 Go on stage when you are ready.'); }
+        else { setInvited(false); leaveStage(); setNote('You are back in the audience.'); }
+      })
+      .on('broadcast', { event: 'webinar' }, ({ payload }) => {
+        const on = !!payload?.on; webinarRef.current = on; setWebinar(on);
+        if (on && !isHost && onStageRef.current) { leaveStage(); setNote('The host started webinar mode. Raise your hand to speak.'); }
+        if (!on) { setNote('Webinar mode is off: everyone can talk. Press 🎤 Go on stage to turn on your camera and microphone.'); setInvited(true); }
+      })
+      .on('broadcast', { event: 'question' }, ({ payload }) => addQuestion(payload?.name, payload?.text))
       .on('broadcast', { event: 'transcribe-off' }, () => { offAt.current = Date.now(); setRoomTranscribing(false); updateMeta({ transcribe: false }); })
       .on('presence', { event: 'sync' }, () => {
         const state = ch.presenceState();
         const peers = Object.keys(state).filter((k) => k !== myPeer);
-        const names = {}, sh = {};
+        const names = {}, sh = {}, stg = {}, hs = {}, pu = {};
         let pres = null;
         let tr = !!metaRef.current.transcribe;
         const justOff = Date.now() - offAt.current < 4000;
         peers.forEach((k) => {
           const meta = state[k]?.[state[k].length - 1] || {};
           names[k] = meta.name || 'Guest';
+          pu[k] = meta.userId;
+          if (meta.stage !== false) stg[k] = true;
+          if (meta.hand) hs[k] = { name: meta.name || 'Guest', userId: meta.userId };
           if (meta.screen) screenPeers.current.add(k);
           if (meta.sharing) sh[k] = true;
           if (meta.transcribe && !justOff) tr = true;
           if (meta.presenting?.items?.length) pres = { peer: k, byName: meta.name || 'Someone', ...meta.presenting };
         });
+        setStageMap(stg); setHands(hs); setPeerUsers(pu);
         namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres); setRoomTranscribing(tr);
         peers.filter((p) => !screenPeers.current.has(p)).forEach((p) => getPeer(p)); // screen shares call us
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
       .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id }; await ch.track(metaRef.current); setJoined(true); }
+        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id, stage: onStageRef.current }; await ch.track(metaRef.current); setJoined(true); }
         if (status === 'CHANNEL_ERROR') setNote('Could not connect to the meeting room. Check your connection and try again.');
       });
   }
@@ -300,6 +331,43 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
 
   function toggleMic() { const t = localRef.current?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; setMic(t.enabled); } }
   function toggleCam() { const t = localRef.current?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; setCam(t.enabled); } }
+  function addQuestion(name, text) {
+    if (!text) return;
+    setQuestions((q) => [...q.slice(-7), { id: Math.random().toString(36).slice(2), name: name || 'Someone', text }]);
+  }
+  async function askQuestion() {
+    const text = (window.prompt('Your question for the speakers:') || '').trim().slice(0, 500);
+    if (!text) return;
+    addQuestion(me.name, text);
+    chRef.current?.send({ type: 'broadcast', event: 'question', payload: { name: me.name, text } });
+    await supabase.from('meeting_transcript').insert({ meeting_id: meeting.id, speaker: `${me.name} (question)`, body: text });
+  }
+  function toggleHand() { const on = !myHand; setMyHand(on); updateMeta({ hand: on }); }
+  async function goOnStage() {
+    let stream = null;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch { try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote('Your camera and microphone are blocked. Allow them in your browser, then try again.'); return; } }
+    localRef.current = stream; setLocal(stream);
+    const a = stream.getAudioTracks()[0] || null, v = stream.getVideoTracks()[0] || null;
+    pcs.current.forEach((e) => { e.audioSender?.replaceTrack(a); if (!screenRef.current) e.videoSender?.replaceTrack(v); });
+    setMic(!!a); setCam(!!v); setInvited(false); setNote('');
+    onStageRef.current = true; setOnStage(true); updateMeta({ stage: true, hand: false }); setMyHand(false);
+  }
+  function leaveStage() {
+    if (isHost && webinarRef.current) return;
+    localRef.current?.getTracks().forEach((t) => t.stop());
+    pcs.current.forEach((e) => { e.audioSender?.replaceTrack(null); if (!screenRef.current) e.videoSender?.replaceTrack(null); });
+    localRef.current = null; setLocal(null); setMic(false); setCam(false);
+    onStageRef.current = false; setOnStage(false); updateMeta({ stage: false });
+  }
+  const setStage = (peer, on) => chRef.current?.send({ type: 'broadcast', event: 'stage', payload: { userId: peerUsers[peer] || hands[peer]?.userId, on } });
+  async function toggleWebinar() {
+    const on = !webinar;
+    const { error } = await supabase.rpc('meet_set_webinar', { p_meeting: meeting.id, p_on: on });
+    if (error) { setNote(error.message); return; }
+    webinarRef.current = on; setWebinar(on);
+    chRef.current?.send({ type: 'broadcast', event: 'webinar', payload: { on } });
+  }
   const updateMeta = (patch) => { metaRef.current = { ...metaRef.current, ...patch }; return chRef.current?.track(metaRef.current); };
   const announce = (on) => updateMeta({ sharing: on });
 
@@ -363,12 +431,13 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   }
 
   const count = Object.keys(roster).length + (joined ? 1 : 0);
-  const tiles = Object.keys(roster);
+  const tiles = Object.keys(roster).filter((p) => !webinar || stageMap[p]);
+  const audience = webinar ? Object.keys(roster).filter((p) => !stageMap[p]).length + (onStage ? 0 : 1) : 0;
 
   return (
     <div className={`room ${Object.keys(sharers).length || sharing ? 'wide' : ''}`}>
       <div className="room-head">
-        <div><b>📹 {meeting.title}</b><div className="muted" style={{ fontSize: '.85rem' }}>{joined ? `${count} in the room` : meeting.status === 'ended' ? 'This meeting has ended' : 'Ready when you are'}</div></div>
+        <div><b>📹 {meeting.title}</b><div className="muted" style={{ fontSize: '.85rem' }}>{joined ? `${count} in the room${webinar ? ` · 🎤 Webinar · ${audience} watching` : ''}` : meeting.status === 'ended' ? 'This meeting has ended' : 'Ready when you are'}</div></div>
         <div className="row-actions">
           {meeting.status !== 'ended' && <ShareLink id={meeting.id} title={meeting.title} small />}
           <a className="btn ghost sm" href={`/meetings/${meeting.id}`} target="_blank" rel="noopener noreferrer">📝 Transcript</a>
@@ -385,8 +454,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       ) : !joined ? (
         <div className="card" style={{ textAlign: 'center' }}>
           <p>Your browser will ask to use your camera and microphone.</p>
-          <button className="btn" onClick={join}>Join {meeting.kind === 'call' ? 'call' : 'meeting'}</button>
-          <p className="muted" style={{ fontSize: '.85rem' }}>Works best with up to about 6 people. Use Chrome, Edge, Safari or Firefox.</p>
+          <button className="btn" onClick={join}>Join {webinar ? 'webinar' : meeting.kind === 'call' ? 'call' : 'meeting'}</button>
+          {webinar && !isHost && <p className="muted" style={{ fontSize: '.85rem' }}>This is a webinar: you join to watch and listen. You can raise your hand to speak or ask questions.</p>}
+          <p className="muted" style={{ fontSize: '.85rem' }}>{webinar ? 'Webinars work best with a few speakers and up to about 25 viewers.' : 'Works best with up to about 6 people.'} Use Chrome, Edge, Safari or Firefox.</p>
         </div>
       ) : (
         <>
@@ -404,7 +474,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
               );
             }
             const spot = tiles.find((p) => sharers[p]);
-            const mine = <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} />;
+            const mine = onStage || sharing ? <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} /> : null;
             const tile = (p, big) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} screen={!!sharers[p]} big={big} />;
             if (spot) {
               return (
@@ -414,7 +484,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
                 </>
               );
             }
-            return <div className={`grid-video n${Math.min(tiles.length + 1, 6)}`}>{mine}{tiles.map((p) => tile(p))}</div>;
+            return <div className={`grid-video n${Math.min(tiles.length + (mine ? 1 : 0), 6) || 1}`}>{mine}{tiles.map((p) => tile(p))}{!mine && !tiles.length && <div className="tile"><div className="tile-off">🎤</div><span className="tile-name">Waiting for the speakers…</span></div>}</div>;
           })()}
           {roomTranscribing && showCaptions && (captions.length > 0 || interim) && (
             <div className="captions" aria-live="polite">
@@ -430,19 +500,50 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
           )}
           {sharing && <p className="room-tip">🖥 You are sharing your screen. Everyone sees it large. For the sharpest text, share one window or tab and make your text a little bigger (Ctrl/Cmd +).</p>}
           {!tiles.length && <p className="room-tip">Waiting for others to join… Press 🔗 Share link above and send it to the people you want here.</p>}
+          {webinar && isHost && Object.keys(hands).length > 0 && (
+            <div className="room-tip" role="status"><b>✋ Raised hands:</b>{' '}
+              {Object.entries(hands).map(([p, h]) => <span key={p} style={{ marginRight: 8 }}>{h.name} <button type="button" className="btn sm" onClick={() => setStage(p, true)}>Let speak</button></span>)}
+            </div>
+          )}
+          {webinar && isHost && tiles.some((p) => peerUsers[p] && peerUsers[p] !== me.id) && (
+            <p className="room-tip"><b>On stage:</b>{' '}
+              {tiles.map((p) => <span key={p} style={{ marginRight: 8 }}>{roster[p]} <button type="button" className="btn ghost sm" onClick={() => setStage(p, false)}>Back to audience</button></span>)}
+            </p>
+          )}
+          {questions.length > 0 && (
+            <div className="room-tip" aria-live="polite"><b>❓ Questions</b>
+              {questions.map((q) => <div key={q.id}><b>{q.name}:</b> {q.text}</div>)}
+            </div>
+          )}
+          {invited && !onStage && <p className="room-tip"><button type="button" className="btn" onClick={goOnStage}>🎤 Go on stage</button> Your camera and microphone turn on and everyone can see and hear you.</p>}
           <div className="room-controls" role="toolbar" aria-label="Call controls">
-            <button className={`ctl ${mic ? '' : 'off'}`} onClick={toggleMic} disabled={!localRef.current?.getAudioTracks().length} aria-pressed={!mic}>
+            {onStage && <button className={`ctl ${mic ? '' : 'off'}`} onClick={toggleMic} disabled={!localRef.current?.getAudioTracks().length} aria-pressed={!mic}>
               <span className="ctl-ico">{mic ? '🎙' : '🔇'}</span><span>{mic ? 'Mute' : 'Unmute'}</span>
-            </button>
-            <button className={`ctl ${cam ? '' : 'off'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length} aria-pressed={!cam}>
+            </button>}
+            {onStage && <button className={`ctl ${cam ? '' : 'off'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length} aria-pressed={!cam}>
               <span className="ctl-ico">{cam ? '📷' : '🚫'}</span><span>{cam ? 'Camera off' : 'Camera on'}</span>
-            </button>
+            </button>}
+            {webinar && !onStage && (
+              <button className={`ctl ${myHand ? 'on' : ''}`} onClick={toggleHand} aria-pressed={myHand}>
+                <span className="ctl-ico">✋</span><span>{myHand ? 'Lower hand' : 'Raise hand'}</span>
+              </button>
+            )}
+            {webinar && onStage && !isHost && (
+              <button className="ctl" onClick={leaveStage}><span className="ctl-ico">🪑</span><span>Leave stage</span></button>
+            )}
+            {webinar && <button className="ctl" onClick={askQuestion}><span className="ctl-ico">❓</span><span>Ask a question</span></button>}
+            {isHost && (
+              <button className={`ctl ${webinar ? 'on' : ''}`} onClick={toggleWebinar} aria-pressed={webinar}
+                title="Webinar mode: only you and the people you invite on stage can talk; everyone else watches, raises a hand or asks questions">
+                <span className="ctl-ico">🎤</span><span>{webinar ? 'Webinar on' : 'Webinar mode'}</span>
+              </button>
+            )}
             {nativeShare && (
               <button className={`ctl ${nativeSharing ? 'on' : ''}`} onClick={toggleNativeShare} aria-pressed={nativeSharing}>
                 <span className="ctl-ico">{nativeSharing ? '⏹' : '📱'}</span><span>{nativeSharing ? 'Stop sharing' : 'Share screen'}</span>
               </button>
             )}
-            {!nativeShare && (typeof navigator === 'undefined' || navigator.mediaDevices?.getDisplayMedia) && (
+            {onStage && !nativeShare && (typeof navigator === 'undefined' || navigator.mediaDevices?.getDisplayMedia) && (
               <button className={`ctl ${sharing ? 'on' : ''}`} onClick={toggleShare} aria-pressed={sharing}>
                 <span className="ctl-ico">{sharing ? '⏹' : '🖥'}</span><span>{sharing ? 'Stop sharing' : 'Share screen'}</span>
               </button>

@@ -90,6 +90,8 @@ export function ScheduleMeeting({ contacts }) {
         <div><label>Length</label><select value={f.minutes} onChange={(e) => setF({ ...f, minutes: Number(e.target.value) })}>{[15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} min</option>)}</select></div>
       </div>
       <label>Agenda</label><textarea rows={2} value={f.agenda} onChange={(e) => setF({ ...f, agenda: e.target.value })} />
+      <label className="choice" style={{ margin: '8px 0' }}><input type="checkbox" checked={!!f.webinar} onChange={(e) => setF({ ...f, webinar: e.target.checked })} />
+        <span><b>🎤 Webinar or conference</b> <span className="muted">— only you and the people you invite on stage talk; everyone else watches, raises a hand or asks questions</span></span></label>
       <label>Invite members ({pick.length}) <span className="muted" style={{ fontWeight: 400 }}>— optional, you can also share the link</span></label>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people…" aria-label="Search people to invite" />
       <div className="pick-list">
@@ -100,7 +102,8 @@ export function ScheduleMeeting({ contacts }) {
           if (!f.title.trim() || !f.when) return setWarn('Add a title and a date & time.');
           setWarn('');
           const r = await act((s) => s.rpc('meet_schedule', { p_title: f.title, p_agenda: f.agenda, p_when: new Date(f.when).toISOString(), p_minutes: f.minutes, p_invitees: pick }));
-          if (r) { setMade({ id: r.data, title: f.title.trim(), invited: pick.length > 0 }); setF({ title: '', agenda: '', when: '', minutes: 30 }); setPick([]); setOpen(false); }
+          if (r && f.webinar) await act((s) => s.rpc('meet_set_webinar', { p_meeting: r.data, p_on: true }));
+          if (r) { setMade({ id: r.data, title: f.title.trim(), invited: pick.length > 0 }); setF({ title: '', agenda: '', when: '', minutes: 30, webinar: false }); setPick([]); setOpen(false); }
         }}>Book meeting</button>
         <button className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
       </p>

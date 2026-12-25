@@ -18,7 +18,7 @@ export default async function Meet({ params }) {
   const turnUrls = String(v?.value?.turn_url || '').split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   if (turnUrls.length) ice.push({ urls: turnUrls, username: v.value.turn_username || undefined, credential: v.value.turn_credential || undefined });
   return (
-    <VideoRoom meeting={{ id: meeting.id, title: meeting.title, kind: meeting.kind, status: meeting.status }} me={{ id: user.id, name: profile.professional_name || 'Member' }}
+    <VideoRoom meeting={{ id: meeting.id, title: meeting.title, kind: meeting.kind, status: meeting.status, webinar: !!meeting.webinar }} me={{ id: user.id, name: profile.professional_name || 'Member' }}
       iceServers={ice} isHost={meeting.host_id === user.id || isDesk(profile)} chatHref={meeting.conversation_id ? `/messages?c=${meeting.conversation_id}` : null} hasRelay={turnUrls.length > 0} />
   );
 }
