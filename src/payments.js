@@ -24,6 +24,7 @@ export const paymentLinks = {
 };
 
 export function checkoutHref(service, tier) {
+  if (service.comingSoon) return '/contact/';
   const link = paymentLinks[`${service.id}/${tier.id}`];
   if (link) return link;
   const q = new URLSearchParams({ topic: 'order', service: service.name, tier: `${tier.name} ($${tier.price.toLocaleString('en-US')})` });

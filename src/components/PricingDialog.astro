@@ -27,7 +27,7 @@ const pdf = '/convo-neighborhood-pricing.pdf';
         {services.map((s) => (
           <tr>
             <th scope="row"><a href={`/services/${s.id}/`}>{s.name}</a></th>
-            {s.tiers ? s.tiers.map((t) => <td>{money(t.price)}</td>) : <td colspan="3" class="quote">Quote</td>}
+            {s.comingSoon ? <td colspan="3" class="quote">Coming soon</td> : s.tiers ? s.tiers.map((t) => <td>{money(t.price)}</td>) : <td colspan="3" class="quote">Quote</td>}
           </tr>
         ))}
       </tbody>

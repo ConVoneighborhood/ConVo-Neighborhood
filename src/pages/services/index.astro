@@ -30,7 +30,7 @@ import { services, packages } from '../../content.js';
             <Lottie name={s.lottie} class="card-anim" />
             <span class="card-name">{s.name}</span>
             <span class="card-blurb">{s.blurb}</span>
-            <span class="card-go">See options <span aria-hidden="true">→</span></span>
+            <span class="card-go">{s.comingSoon ? 'Coming soon' : <>See options <span aria-hidden="true">→</span></>}</span>
           </a>
         </li>
       ))}

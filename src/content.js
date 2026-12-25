@@ -272,6 +272,8 @@ export const services = [
     name: 'Print Design + Branding',
     lottie: 'svc-print',
     blurb: 'Business cards, flyers, brochures and signs, designed and ready for the printer.',
+    // Coming soon: no purchases, quotes or bookings until launch. Its Stripe Payment Links are switched off too.
+    comingSoon: true,
     tiers: tiers(100, 300, 500),
     photo: 'photo-equipment',
     forWho: 'Anyone handing something to a customer: cards, flyers, menus, signs.',
