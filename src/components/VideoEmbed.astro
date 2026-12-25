@@ -1,16 +1,19 @@
 ---
-// A YouTube video that loads only when someone presses play (keeps the page fast and sets no YouTube
-// cookies until then). Uses youtube-nocookie.com.
+// A video that loads only when someone presses play, which keeps the page fast.
+// Give it `src` and `poster` for a file on this site, or `id` for a YouTube video (youtube-nocookie.com,
+// so no YouTube cookies until then).
 interface Props {
-  id: string;
+  id?: string;
+  src?: string;
+  poster?: string;
   title: string;
 }
-const { id, title } = Astro.props;
+const { id, src, poster, title } = Astro.props;
 ---
 
-<div class="video" data-video={id} data-title={title}>
+<div class="video" data-video={id} data-src={src} data-poster={poster} data-title={title}>
   <button class="play" type="button" aria-label={`Play video: ${title}`}>
-    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" onerror="this.remove()" />
+    <img src={src ? poster : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height={src ? 270 : 360} onerror="this.remove()" />
     <span class="play-icon" aria-hidden="true">
       <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#EC6D36" /><path d="M45 24 27 14v20z" fill="#fff" /></svg>
     </span>
@@ -18,8 +21,20 @@ const { id, title } = Astro.props;
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.video[data-video]').forEach((box) => {
+  document.querySelectorAll<HTMLElement>('.video').forEach((box) => {
     box.querySelector('button')!.addEventListener('click', () => {
+      if (box.dataset.src) {
+        const v = document.createElement('video');
+        v.src = box.dataset.src;
+        v.poster = box.dataset.poster || '';
+        v.controls = true;
+        v.playsInline = true;
+        v.setAttribute('aria-label', box.dataset.title || 'Video');
+        box.replaceChildren(v);
+        v.focus();
+        v.play().catch(() => {});
+        return;
+      }
       const frame = document.createElement('iframe');
       frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.video}?autoplay=1&rel=0`;
       frame.title = box.dataset.title || 'Video';
@@ -76,7 +91,8 @@ const { id, title } = Astro.props;
     transform: scale(1.1);
   }
 
-  .video :global(iframe) {
+  .video :global(iframe),
+  .video :global(video) {
     position: absolute;
     inset: 0;
     width: 100%;

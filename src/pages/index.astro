@@ -41,8 +41,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
         </p>
       </div>
       <div class="intro-video">
-        <VideoEmbed id={site.introVideo.id} title={site.introVideo.title} />
-        {site.introVideo.placeholder && <p class="video-note">Our own video is on the way. This is a sample for now.</p>}
+        <VideoEmbed {...site.introVideo} />
       </div>
       <div class="intro-more">
         <ul class="intro-list">

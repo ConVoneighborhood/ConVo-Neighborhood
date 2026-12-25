@@ -22,9 +22,10 @@ export const site = {
   services: ['Branding', 'Website & App Development', 'Consulting', 'Business Development'],
   // A Box of Businesses (ABOB), our public brand. Listed in the business plan; confirm before launch.
   abobUrl: 'https://aboxofbusinesses.com',
-  // Home page intro video. A placeholder until our own YouTube channel has videos: swap in the ID
-  // (the part after "v=" in a YouTube link) and the title.
-  introVideo: { id: 'aqz-KE-bpKQ', title: 'Meet ConVo Neighborhood', placeholder: true },
+  // Our intro video, hosted on this site (public/video/). It plays on the home page and on every service page
+  // that has no video of its own. To use YouTube instead, replace src and poster with
+  // id: 'the part after "v=" in the YouTube link'.
+  introVideo: { src: '/video/meet-convo-neighborhood.mp4', poster: '/video/meet-convo-neighborhood.jpg', title: 'Meet ConVo Neighborhood' },
 };
 
 // The four developer photos, animated (public/lottie/photo-*.json), used as brand imagery around the site.

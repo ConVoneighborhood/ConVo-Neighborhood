@@ -17,8 +17,8 @@ export function getStaticPaths() {
 }
 
 const { service: s, prev, next } = Astro.props;
-// Each service can name its own YouTube video (video: { id }); until then the sample video shows.
-const video = s.video || { ...site.introVideo, title: `How ${s.name} works at ConVo Neighborhood` };
+// Each service can name its own video (video: { id, title } or { src, poster, title }); until then our intro video shows.
+const video = s.video || site.introVideo;
 const money = (n) => `$${n.toLocaleString('en-US')}`;
 ---
 
@@ -58,8 +58,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
         </p>
       </div>
       <div>
-        <VideoEmbed id={video.id} title={video.title} />
-        {video.placeholder && <p class="video-note">Our own video for this service is on the way. This is a sample for now.</p>}
+        <VideoEmbed {...video} />
       </div>
     </div>
   </section>
