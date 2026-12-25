@@ -61,7 +61,7 @@ const areas = [
 
 <style>
   .intro {
-    padding-block: clamp(36px, 5vw, 64px);
+    padding-block: clamp(18px, 2.4vw, 32px);
     text-align: center;
   }
 
@@ -71,11 +71,17 @@ const areas = [
   }
 
   .intro-inner :global(.intro-anim) {
-    width: 200px;
+    width: 130px;
   }
 
   .intro h1 {
     color: #fff;
+    margin-bottom: 0.2em;
+  }
+
+  .intro .lede {
+    color: #fff;
+    margin: 0;
   }
 
   .areas {
@@ -108,7 +114,7 @@ const areas = [
   }
 
   .area :global(.area-anim) {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
   }
 
   .area h2 {
@@ -121,7 +127,7 @@ const areas = [
   }
 
   .call {
-    margin-top: 32px;
+    margin-top: 22px;
     text-align: center;
     max-width: none;
   }

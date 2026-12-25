@@ -34,6 +34,11 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
           steady load of projects every week, a title, training, a team that knows your name, a ladder to climb and pay
           that grows as you do.
         </p>
+      </div>
+      <figure class="photo">
+        <Lottie name="photo-typing" class="photo-anim" loop fit="slice" />
+      </figure>
+      <div class="split-more">
         <p>
           <strong>We just don’t follow traditional trends.</strong> We created this firm to redesign the traditional
           workplace: keep what works about a full-time career and drop what doesn’t.
@@ -46,16 +51,13 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
           <li><strong>Clear terms.</strong> Every contractor signs an agreement that spells out the work and the pay.</li>
         </ul>
       </div>
-      <figure class="photo">
-        <Lottie name="photo-typing" class="photo-anim" loop fit="slice" />
-      </figure>
     </div>
   </section>
 
   <section class="section on-orange why" aria-labelledby="why-title">
     <div class="wrap">
       <h2 id="why-title">Why we built it this way</h2>
-      <ul class="why-grid row-scroll">
+      <ul class="why-grid">
         <li><strong>Career and entrepreneurship, together.</strong> You learn how a business really runs while you build your career.</li>
         <li><strong>Respect for traditional work.</strong> We keep its structure and its security, and we keep moving it forward.</li>
         <li><strong>Your goals matter here.</strong> We care about your dreams, not just your deliverables.</li>
@@ -103,6 +105,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
   <section class="section on-dark ladder-section" aria-labelledby="ladder-title">
     <div class="wrap ladder-grid">
       <div class="ladder-intro">
+        <div>
         <p class="eyebrow">The CVN ladder</p>
         <h2 id="ladder-title">{cap(words[ladder.length])} rungs, from your first day to ownership</h2>
         <p>
@@ -114,6 +117,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
           can also be a Senior Coordinator, and later a Director.
         </p>
         <p>Coming from another field? You can change tracks, train up and step back in at the rank you held.</p>
+        </div>
         <figure class="photo">
           <Lottie name="photo-tech" class="photo-anim" loop fit="slice" />
         </figure>
@@ -152,15 +156,24 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
   .split {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: clamp(28px, 5vw, 64px);
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(14px, 2.4vw, 28px) clamp(16px, 5vw, 64px);
     align-items: center;
+  }
+
+  .split-more {
+    grid-column: 1 / -1;
+  }
+
+  .split-more p {
+    max-width: none;
   }
 
   .facts {
     display: grid;
-    gap: 10px;
-    margin: 22px 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 8px 40px;
+    margin: 0;
     padding-left: 1.1em;
   }
 
@@ -173,7 +186,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
   }
 
   .photo :global(.photo-anim) {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
   }
 
   /* Why */
@@ -183,15 +196,15 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
   .why-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 1.4vw, 16px);
     list-style: none;
-    margin: 26px 0 0;
+    margin: 16px 0 0;
     padding: 0;
   }
 
   .why-grid li {
-    padding: 20px;
+    padding: clamp(12px, 1.6vw, 18px);
     color: var(--espresso);
     background: #fff;
     border-radius: 18px;
@@ -207,7 +220,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
   }
 
   .quote {
-    margin: 30px auto 0;
+    margin: 20px auto 0;
     text-align: center;
     font-family: var(--font-serif);
     font-style: italic;
@@ -227,10 +240,10 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
   /* Invest */
   .invest-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(8px, 1.2vw, 14px);
     list-style: none;
-    margin: 24px 0 0;
+    margin: 16px 0 0;
     padding: 0;
   }
 
@@ -239,7 +252,9 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
     display: grid;
     align-content: start;
     gap: 6px;
-    padding: 20px;
+    padding: clamp(12px, 1.4vw, 16px);
+    font-size: 0.92rem;
+    line-height: 1.45;
     background: #fff;
     border: 1px solid #f0e2d6;
     border-left: 6px solid var(--header-orange);
@@ -291,13 +306,17 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
   .ladder-grid {
     display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: clamp(28px, 5vw, 64px);
-    align-items: start;
+    gap: clamp(16px, 2.4vw, 28px);
+  }
+
+  .ladder-intro {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 0 clamp(16px, 5vw, 64px);
+    align-items: center;
   }
 
   .ladder-intro .photo {
-    margin-top: 24px;
     border-color: rgba(255, 255, 255, 0.85);
   }
 
@@ -307,18 +326,19 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
   .ladder {
     position: relative;
-    display: grid;
-    gap: 10px;
+    columns: 2;
+    column-gap: clamp(16px, 3vw, 36px);
     list-style: none;
     margin: 0;
     padding: 0 0 0 0;
   }
 
-  .ladder::before {
+  /* The rail runs behind each numbered rung, down both columns. */
+  .ladder li::before {
     content: '';
     position: absolute;
-    top: 18px;
-    bottom: 18px;
+    top: 0;
+    bottom: 0;
     left: 19px;
     width: 4px;
     background: var(--light-gold);
@@ -327,6 +347,8 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
   .ladder li {
     position: relative;
+    break-inside: avoid;
+    padding-bottom: 10px;
     display: grid;
     grid-template-columns: 42px 1fr;
     gap: 14px;
@@ -334,6 +356,7 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
   }
 
   .rung {
+    position: relative;
     display: grid;
     place-items: center;
     width: 42px;
@@ -388,10 +411,44 @@ const cap = (w) => w[0].toUpperCase() + w.slice(1);
     font-size: 1.05rem;
   }
 
+  @media (min-width: 641px) and (max-width: 1000px) {
+    .invest-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 640px) {
-    .split,
-    .ladder-grid {
-      gap: 12px;
+    .why-grid,
+    .invest-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .why-grid li,
+    .invest {
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .why-grid strong,
+    .invest strong {
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+
+    .invest {
+      border-left-width: 4px;
+    }
+
+    .invest :global(.soon) {
+      font-size: 0.68rem;
+    }
+
+    .ladder-intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ladder {
+      columns: 1;
     }
   }
 </style>

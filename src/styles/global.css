@@ -35,7 +35,9 @@
 
   --gutter: clamp(16px, 5vw, 64px);
   --measure: 62ch;
-  --max: 1200px;
+  --max: 1120px;
+  /* One vertical rhythm for every page: the space above and below each section. */
+  --section: clamp(32px, 4.6vw, 60px);
 }
 
 *,
@@ -139,12 +141,12 @@ p {
 }
 
 .section {
-  padding-block: clamp(64px, 9vw, 120px);
+  padding-block: var(--section);
 }
 
 .section-head {
   max-width: 44rem;
-  margin-bottom: clamp(32px, 5vw, 56px);
+  margin-bottom: clamp(18px, 2.4vw, 28px);
 }
 
 .on-dark {
@@ -240,8 +242,8 @@ p {
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 20px;
-  margin-top: 32px;
+  gap: 12px 16px;
+  margin-top: 22px;
 }
 
 /* Sticker card */
@@ -294,7 +296,8 @@ p {
   }
 }
 
-/* Phones keep the desktop layout: same columns, scaled down. */
+/* Phones and computers share one layout: same order, same groupings. Phones only drop columns
+   where the text would get too narrow to read. */
 @media (max-width: 640px) {
   body {
     font-size: 0.9rem;
@@ -313,27 +316,12 @@ p {
     font-size: 1rem;
   }
 
-  .section {
-    padding-block: 44px;
+  .btn {
+    min-height: 46px;
+    font-size: 0.95rem;
+    padding: 0.6em 1.3em;
   }
 
-  /* A row of text-heavy cards becomes a swipeable row instead of stacking. */
-  .row-scroll {
-    grid-template-columns: none !important;
-    grid-auto-flow: column;
-    grid-auto-columns: min(72%, 260px);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    padding-bottom: 12px;
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    scroll-padding-inline: var(--gutter);
-  }
-
-  .row-scroll > * {
-    scroll-snap-align: start;
-  }
 }
 
 /* Never split words with hyphens. Titles run straight across in even lines. */

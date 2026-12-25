@@ -42,7 +42,7 @@ const topics = [
         </a>
         <a class="way sticker" href={`mailto:${site.email}`}>
           <span class="way-label">Email</span>
-          <span class="way-value email">{site.email}</span>
+          <span class="way-value email">{site.email.split('@')[0]}<wbr />@{site.email.split('@')[1]}</span>
         </a>
         <div class="way sticker static">
           <span class="way-label">Where we work</span>
@@ -147,20 +147,20 @@ const topics = [
 <style>
   .contact-grid {
     display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
-    gap: clamp(28px, 5vw, 64px);
-    align-items: start;
+    gap: clamp(16px, 2.4vw, 28px);
   }
 
   .ways {
     display: grid;
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.6vw, 18px);
   }
 
   .way {
     display: grid;
+    align-content: start;
     gap: 4px;
-    padding: 22px 26px;
+    padding: 16px;
     background: var(--cream);
     color: var(--espresso);
     text-decoration: none;
@@ -175,30 +175,35 @@ const topics = [
 
   .way-label {
     font-family: var(--font-label);
-    font-size: 0.95rem;
-    letter-spacing: 0.12em;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--sunset-deep);
   }
 
   .way-value {
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 1.1rem + 1vw, 1.7rem);
-    line-height: 1.2;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   .way-note {
-    font-size: 0.92rem;
+    font-size: 0.82rem;
     color: var(--brown-soft);
   }
 
   .way-value.email {
-    font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.3rem);
-    overflow-wrap: anywhere;
+    font-size: clamp(0.82rem, 0.72rem + 0.3vw, 0.98rem);
+    line-height: 1.5;
   }
 
   .form {
-    padding: clamp(24px, 4vw, 44px);
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+    padding: clamp(18px, 3vw, 34px);
     background: var(--paper);
   }
 
@@ -260,28 +265,17 @@ const topics = [
     border-radius: 12px;
   }
 
-  @media (max-width: 640px) {
-    .contact-grid {
-      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-      gap: 10px;
+  @media (max-width: 860px) {
+    .ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .way {
-      padding: 12px 10px;
+      padding: 12px;
     }
 
-    .way-label {
-      font-size: 0.62rem;
-    }
-
-    .way-value,
-    .way-value.email {
-      font-size: 0.72rem;
-      overflow-wrap: anywhere;
-    }
-
-    .form {
-      padding: 16px 12px;
+    .way-value {
+      font-size: 1rem;
     }
   }
 </style>

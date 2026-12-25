@@ -39,6 +39,12 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
           worldwide. We take business ideas from a conversation to a brand, website and app people remember, and we
           stay with you while it grows.
         </p>
+      </div>
+      <div class="intro-video">
+        <VideoEmbed id={site.introVideo.id} title={site.introVideo.title} />
+        {site.introVideo.placeholder && <p class="video-note">Our own video is on the way. This is a sample for now.</p>}
+      </div>
+      <div class="intro-more">
         <ul class="intro-list">
           <li><strong>Branding</strong> logos, products, apparel, print and social media.</li>
           <li><strong>Websites &amp; apps</strong> business websites, web apps, online stores and client portals.</li>
@@ -46,10 +52,6 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
           <li><strong>Business development</strong> workshops, partnerships and the people to help you scale.</li>
         </ul>
         <a class="btn btn-primary" href="/how-we-work/">See how we work</a>
-      </div>
-      <div class="intro-video">
-        <VideoEmbed id={site.introVideo.id} title={site.introVideo.title} />
-        {site.introVideo.placeholder && <p class="video-note">Our own video is on the way. This is a sample for now.</p>}
       </div>
     </div>
   </section>
@@ -149,8 +151,8 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   /* Intro video */
   .intro-grid {
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: clamp(28px, 5vw, 64px);
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(14px, 2.4vw, 28px) clamp(28px, 5vw, 64px);
     align-items: center;
   }
 
@@ -170,9 +172,29 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
 
   .intro-list {
     display: grid;
-    gap: 8px;
-    margin: 18px 0 26px;
-    padding-left: 1.1em;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 1.4vw, 16px);
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+  }
+
+  .intro-more {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .intro-list li {
+    padding: 14px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-align: left;
+    background: var(--paper);
+    border-radius: 14px;
+  }
+
+  .intro-list li::first-letter {
+    text-transform: uppercase;
   }
 
   .intro-list strong {
@@ -207,7 +229,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     grid-template-columns: repeat(3, 1fr);
     gap: clamp(16px, 3vw, 32px);
     list-style: none;
-    margin: clamp(28px, 4vw, 48px) 0 0;
+    margin: clamp(16px, 2.4vw, 28px) 0 0;
     padding: 0;
   }
 
@@ -232,7 +254,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   }
 
   .what-card :global(.what-anim) {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
   }
 
   .what-name {
@@ -247,7 +269,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   }
 
   .all {
-    margin-top: 36px;
+    margin-top: 24px;
     border-color: var(--header-orange);
   }
 
@@ -266,7 +288,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     grid-template-columns: repeat(4, 1fr);
     gap: clamp(14px, 2vw, 24px);
     list-style: none;
-    margin: 28px 0 0;
+    margin: 18px 0 0;
     padding: 0;
   }
 
@@ -288,7 +310,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   }
 
   .studio-card :global(.studio-anim) {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
   }
 
   .studio-text {
@@ -322,27 +344,20 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
     }
 
     .intro-grid {
-      grid-template-columns: 1fr 1.1fr;
-      gap: 14px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .intro-copy p,
-    .intro-list {
-      font-size: 0.8rem;
+    .intro-copy p:last-child {
+      margin-bottom: 0;
     }
 
     .intro-list {
-      margin: 10px 0 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .intro .btn {
-      font-size: 0.75rem;
-      padding: 0.5em 1em;
-    }
-
-    .video-note {
-      font-size: 0.7rem;
+    .intro-list li {
+      padding: 12px;
+      font-size: 0.84rem;
     }
 
     .what-grid,

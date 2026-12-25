@@ -1,0 +1,119 @@
+---
+// A brand logo that drifts slowly around its own panel and bounces softly off the edges.
+// Two movements run at once (side to side, up and down) at different speeds, so the path keeps changing.
+// With reduced motion turned on, the logo rests in the middle.
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** For logos that are wider than they are tall. */
+  wide?: boolean;
+  /** Starts at a different point, so two logos side by side never move in step. */
+  late?: boolean;
+}
+const { src, alt, width, height, wide = false, late = false } = Astro.props;
+---
+
+<div class:list={['stage', { wide, late }]}>
+  <div class="x">
+    <div class="y">
+      <img src={src} alt={alt} width={width} height={height} />
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 300px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #fff 0%, var(--paper) 100%);
+    border-radius: 16px;
+  }
+
+  .x,
+  .y {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The logo fills 70% of the panel, which leaves 15% on each side to travel. */
+  img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+  }
+
+  .wide img {
+    width: 78%;
+  }
+
+  .x {
+    animation: drift-x 9s cubic-bezier(0.4, 0.15, 0.6, 0.85) infinite alternate;
+  }
+
+  .y {
+    animation: drift-y 5.6s cubic-bezier(0.4, 0.1, 0.7, 0.9) infinite alternate;
+  }
+
+  .late .x {
+    animation-duration: 10.5s;
+    animation-delay: -4s;
+    animation-direction: alternate-reverse;
+  }
+
+  .late .y {
+    animation-duration: 6.4s;
+    animation-delay: -2.5s;
+  }
+
+  .wide .x {
+    --reach: 10%;
+  }
+
+  @keyframes drift-x {
+    from { transform: translateX(calc(-1 * var(--reach, 14%))) rotate(-2deg); }
+    to { transform: translateX(var(--reach, 14%)) rotate(2deg); }
+  }
+
+  @keyframes drift-y {
+    from { transform: translateY(calc(-1 * var(--rise, 13%))); }
+    to { transform: translateY(var(--rise, 13%)); }
+  }
+
+  /* Phones: a square panel, so the logo is bigger and still has room to move. */
+  @media (max-width: 640px) {
+    .stage {
+      aspect-ratio: 1;
+    }
+
+    img {
+      width: 74%;
+    }
+
+    .wide img {
+      width: 84%;
+    }
+
+    .wide .x {
+      --reach: 7%;
+    }
+
+    .wide .y {
+      --rise: 20%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .x,
+    .y {
+      animation: none !important;
+    }
+  }
+</style>

@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CallToAction from '../components/CallToAction.astro';
+import BouncingLogo from '../components/BouncingLogo.astro';
 import Lottie from '../components/Lottie.astro';
 import { terms } from '../content.js';
 import { site } from '../site.js';
@@ -25,6 +26,11 @@ import { site } from '../site.js';
           Our mission is to help people and organizations turn ideas into opportunities through business consulting,
           creative work, technology, education and professional resources.
         </p>
+      </div>
+      <figure class="story-photo">
+        <Lottie name="photo-professional" class="story-anim" loop fit="slice" />
+      </figure>
+      <div class="story-more">
         <p>
           ConVo Neighborhood started as a creative, entrepreneurial idea and grew into a firm with specialized departments.
           Most new businesses need a planner, a designer, a developer and a marketer, and few can afford to hire each one
@@ -35,9 +41,6 @@ import { site } from '../site.js';
           resources, knowledge, services and relationships they need to start and grow.
         </p>
       </div>
-      <figure class="story-photo">
-        <Lottie name="photo-professional" class="story-anim" loop fit="slice" />
-      </figure>
     </div>
   </section>
 
@@ -47,7 +50,7 @@ import { site } from '../site.js';
         <h2 id="words-title">Everyone here has a name.</h2>
         <p class="lede">These are the words we use for the people in our neighborhood.</p>
       </div>
-      <dl class="terms row-scroll">
+      <dl class="terms">
         {terms.map((t) => (
           <div class="term">
             <dt>{t.word}</dt>
@@ -70,11 +73,13 @@ import { site } from '../site.js';
       </div>
       <ul class="platforms">
         <li class="sticker platform">
+          <BouncingLogo src="/images/a-box-of-businesses-logo.webp" alt="A Box of Businesses logo" width={419} height={390} />
           <h3>A Box of Businesses</h3>
           <p>A home for business opportunities, company information and business development resources.</p>
           <p class="status">Coming soon</p>
         </li>
         <li class="sticker platform">
+          <BouncingLogo src="/images/another-showroom-logo.webp" alt="Another Showroom logo" width={453} height={313} wide late />
           <h3>Another Showroom</h3>
           <p>A stage for brand presentations, creative showcases and promotional business content.</p>
           <p class="status">Coming soon</p>
@@ -85,17 +90,13 @@ import { site } from '../site.js';
 
   <section class="section on-paper" aria-labelledby="join-title">
     <div class="wrap join">
-      <div>
         <p class="label">Join the Neighborhood</p>
         <h2 id="join-title">Become a Resident or a Kinfolk.</h2>
-      </div>
-      <div>
         <p class="lede">
           We work with independent designers, developers, writers, marketers and consultants, and with partners and brand
           ambassadors who want to grow with us.
         </p>
         <a class="btn btn-dark" href="/contact/?topic=join">Tell us about yourself</a>
-      </div>
     </div>
   </section>
 
@@ -106,9 +107,24 @@ import { site } from '../site.js';
 <style>
   .story {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: clamp(32px, 6vw, 80px);
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(14px, 2.4vw, 28px) clamp(16px, 5vw, 64px);
     align-items: center;
+  }
+
+  .story-more {
+    grid-column: 1 / -1;
+    columns: 2 340px;
+    column-gap: 48px;
+  }
+
+  .story-more p {
+    break-inside: avoid;
+    max-width: none;
+  }
+
+  .story .lede {
+    margin-bottom: 0;
   }
 
   .story-photo {
@@ -120,14 +136,14 @@ import { site } from '../site.js';
   }
 
   .story-photo :global(.story-anim) {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
   }
 
   .terms {
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.6vw, 20px);
   }
 
   .term {
@@ -135,14 +151,14 @@ import { site } from '../site.js';
     border: var(--outline);
     border-radius: 24px;
     box-shadow: var(--pop);
-    padding: 26px 26px 28px;
+    padding: clamp(12px, 2vw, 24px) clamp(9px, 2vw, 24px);
   }
 
   .term dt {
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--sunset-deep);
-    font-size: 2rem;
+    font-size: clamp(1.05rem, 0.7rem + 1.7vw, 1.8rem);
     line-height: 1.1;
     margin-bottom: 6px;
   }
@@ -157,23 +173,36 @@ import { site } from '../site.js';
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(20px, 3vw, 36px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 2.4vw, 28px);
   }
 
   .platform {
-    padding: 30px 30px 26px;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: center;
+    padding: clamp(8px, 1.4vw, 16px) clamp(8px, 1.4vw, 16px) clamp(16px, 2vw, 24px);
+    text-align: center;
     background: var(--cream);
   }
 
+  .platform h3 {
+    margin: 14px 0 6px;
+    font-size: clamp(1.05rem, 0.8rem + 1.2vw, 1.6rem);
+  }
+
   .platform p {
+    max-width: 40ch;
+    margin-bottom: 12px;
+    padding-inline: 4px;
     color: var(--ink-soft);
   }
 
   .status {
     display: inline-block;
-    margin: 4px 0 0;
-    padding: 4px 14px;
+    margin: 0 !important;
+    padding: 4px 14px !important;
+    white-space: nowrap;
     font-family: var(--font-label);
     font-size: 0.9rem;
     font-weight: 700;
@@ -185,17 +214,28 @@ import { site } from '../site.js';
 
   .join {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(24px, 6vw, 80px);
-    align-items: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .join .label {
+    margin-bottom: 6px;
   }
 
   .join .lede {
-    margin-bottom: 24px;
+    margin-bottom: 18px;
   }
 
   .spacer {
-    height: clamp(64px, 9vw, 120px);
+    height: var(--section);
+  }
+
+  @media (max-width: 640px) {
+    .term dd,
+    .platform p {
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
   }
 
 </style>

@@ -82,7 +82,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
           <p>{s.name} is not open for orders yet. Call or text us to hear when it launches.</p>
         </div>
       ) : s.tiers ? (
-        <ul class="tiers row-scroll">
+        <ul class="tiers">
           {s.tiers.map((t) => (
             <li class:list={['tier', { popular: t.popular }]}>
               {t.popular && <span class="badge">Most popular</span>}
@@ -207,7 +207,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
   .studio-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: clamp(28px, 5vw, 64px);
+    gap: clamp(24px, 4vw, 52px);
     align-items: center;
   }
 
@@ -255,7 +255,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
 
   .tiers {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     list-style: none;
     margin: 0;
@@ -331,7 +331,7 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px 24px;
-    padding-block: 0 clamp(48px, 7vw, 88px);
+    padding-block: 0 clamp(24px, 3vw, 40px);
   }
 
   .more a {
@@ -347,7 +347,55 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
   @media (max-width: 640px) {
     .intro,
     .studio-grid {
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
+    }
+
+    .art {
+      width: min(100%, 300px);
+      margin-inline: auto;
+    }
+
+    /* Prices stay side by side so they are easy to compare. */
+    .tiers {
+      gap: 8px;
+    }
+
+    .tier {
+      grid-template-rows: auto auto 1fr auto;
+      padding: 16px 8px 10px;
+      text-align: center;
+      border-radius: 16px;
+    }
+
+    .tier h3 {
+      font-size: 0.95rem;
+    }
+
+    .price {
+      font-size: 1.5rem;
+    }
+
+    .tier-note {
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .tier .btn {
+      min-height: 44px;
+      padding: 0.4em 0.3em;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .badge {
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.56rem;
+      padding: 2px 7px;
+      white-space: nowrap;
     }
   }
 
@@ -376,15 +424,11 @@ const money = (n) => `$${n.toLocaleString('en-US')}`;
 
   @media (max-width: 640px) {
     .watch-grid {
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .watch-grid p {
-      font-size: 0.8rem;
-    }
-
-    .watch-grid .video-note {
-      font-size: 0.7rem;
+    .watch-grid p:last-child {
+      margin-bottom: 0;
     }
   }
 

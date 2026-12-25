@@ -47,7 +47,7 @@ import { services, packages } from '../../content.js';
           for pricing and we will match a package to where you are.
         </p>
       </div>
-      <ul class="pkgs row-scroll">
+      <ul class="pkgs">
         {packages.map((p) => (
           <li class="pkg">
             <h3>{p.name}</h3>
@@ -96,6 +96,11 @@ import { services, packages } from '../../content.js';
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
+  /* A last card on its own sits in the middle. */
+  .grid li:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+
   .card:hover {
     color: var(--espresso);
     transform: translateY(-4px);
@@ -103,7 +108,7 @@ import { services, packages } from '../../content.js';
   }
 
   .card :global(.card-anim) {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
   }
 
   .card-name {
@@ -136,7 +141,7 @@ import { services, packages } from '../../content.js';
   }
 
   .pkg {
-    padding: 26px;
+    padding: clamp(14px, 2vw, 24px);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--radius-card);
@@ -150,8 +155,12 @@ import { services, packages } from '../../content.js';
     font-weight: 700;
   }
 
+  .pkg p:last-child {
+    margin-bottom: 0;
+  }
+
   .cta-gap {
-    height: clamp(48px, 7vw, 96px);
+    height: var(--section);
   }
 
   /* Phones: the same three columns as the home page, with the short description left out so names stay readable. */
@@ -175,6 +184,19 @@ import { services, packages } from '../../content.js';
 
     .card-go {
       font-size: 0.72rem;
+    }
+
+    .pkgs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .pkg h3 {
+      font-size: 1.15rem;
+    }
+
+    .pkg p {
+      margin-bottom: 4px;
     }
   }
 
