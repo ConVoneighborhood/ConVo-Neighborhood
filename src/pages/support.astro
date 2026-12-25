@@ -6,14 +6,17 @@ import { site } from '../site.js';
 const areas = [
   {
     id: 'business',
-    lottie: 'svc-consultant',
+    image: '/images/characters/woman-desk.webp',
+    fit: 'contain',
     title: 'Business support',
     body: 'Questions about your plan, brand, website or an order with us? Our team will help you sort it out.',
     topic: 'support-business',
   },
   {
     id: 'lifestyle',
-    lottie: 'svc-workshop',
+    image: '/images/services/lifestyle-car.webp',
+    fit: 'cover',
+    href: '/support/lifestyle/',
     title: 'Lifestyle support',
     body: 'Help with the life side of building something: balance, routines, money habits and finding your next step.',
     topic: 'support-lifestyle',
@@ -44,8 +47,12 @@ const areas = [
     <ul class="wrap areas">
       {areas.map((a) => (
         <li id={a.id}>
-          <a class="area" href={`/contact/?topic=${a.topic}`}>
-            <Lottie name={a.lottie} class="area-anim" />
+          <a class="area" href={a.href || `/contact/?topic=${a.topic}`}>
+            {a.image ? (
+              <span class:list={['area-anim', 'area-img', `fit-${a.fit}`]}><img src={a.image} alt="" loading="lazy" /></span>
+            ) : (
+              <Lottie name={a.lottie} class="area-anim" />
+            )}
             <h2>{a.title}</h2>
             <p>{a.body}</p>
             <span class="btn btn-primary">Get {a.title.toLowerCase()}</span>
@@ -115,7 +122,20 @@ const areas = [
 
   .area :global(.area-anim) {
     aspect-ratio: 3 / 2;
+    width: 100%;
   }
+
+  .area-img {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 8px;
+    border-radius: 14px;
+  }
+  .area-img img { display: block; width: 100%; height: 100%; transition: transform 0.4s ease; }
+  .area-img.fit-cover img { object-fit: cover; }
+  .area-img.fit-contain { background: radial-gradient(circle at 50% 60%, #fff6e8 0%, #f6e3cf 100%); }
+  .area-img.fit-contain img { object-fit: contain; padding-top: 6%; filter: drop-shadow(0 10px 14px rgba(47, 34, 25, 0.25)); }
+  .area:hover .area-img img { transform: scale(1.04); }
 
   .area h2 {
     font-size: 1.5rem;

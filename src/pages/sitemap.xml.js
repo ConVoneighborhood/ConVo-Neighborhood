@@ -5,7 +5,7 @@ import { services } from '../content.js';
 
 const pages = [
   '/', '/services/', '/build/', '/how-we-work/', '/neighborhood/', '/job-seekers/', '/insurance/',
-  '/support/', '/contact/', '/create-key/', '/privacy/', '/terms/',
+  '/support/', '/support/lifestyle/', '/contact/', '/create-key/', '/privacy/', '/terms/',
   ...services.filter((s) => !s.external).map((s) => `/services/${s.id}/`),
 ];
 

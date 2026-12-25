@@ -15,33 +15,27 @@ const rest = social.filter((s) => !s.main);
 
 <div class="social">
   <p class="social-title">Follow the Neighborhood</p>
-  {main && (
-    main.href ? (
-      <a class="social-main" href={main.href} target="_blank" rel="noopener me">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[main.id]} /></svg>
-        <span>Follow us on {main.label}</span>
-      </a>
-    ) : (
-      <span class="social-main is-soon" title={`${main.label}: coming soon`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[main.id]} /></svg>
-        <span>{main.label}: coming soon</span>
-      </span>
-    )
-  )}
   <ul class="social-icons">
-    {rest.map((s) => (
-      <li>
-        {s.href ? (
-          <a href={s.href} target="_blank" rel="noopener me" aria-label={s.label} title={s.label}>
+    {[...(main ? [main] : []), ...rest].map((s) => {
+      const inner = (
+        <>
+          <span class:list={['tile', `tile-${s.id}`]}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.id]} /></svg>
-          </a>
-        ) : (
-          <span class="is-soon" role="img" aria-label={`${s.label}: coming soon`} title={`${s.label}: coming soon`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.id]} /></svg>
+            {!s.href && <span class="soon-badge">Soon</span>}
           </span>
-        )}
-      </li>
-    ))}
+          <span class="tile-label">{s.main ? `${s.label} · main` : s.label}</span>
+        </>
+      );
+      return (
+        <li class:list={{ main: s.main }}>
+          {s.href ? (
+            <a href={s.href} target="_blank" rel="noopener me" aria-label={`${s.label}${s.main ? ' (our main account)' : ''}`}>{inner}</a>
+          ) : (
+            <span class="is-soon" role="img" aria-label={`${s.label}: coming soon`} title={`${s.label}: coming soon`}>{inner}</span>
+          )}
+        </li>
+      );
+    })}
   </ul>
 </div>
 
@@ -49,8 +43,8 @@ const rest = social.filter((s) => !s.main);
   .social {
     display: grid;
     justify-items: center;
-    gap: 10px;
-    padding-block: 18px;
+    gap: 14px;
+    padding-block: 22px;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
   .social-title {
@@ -62,24 +56,6 @@ const rest = social.filter((s) => !s.main);
     text-transform: uppercase;
     color: var(--light-gold);
   }
-  .social svg {
-    width: 22px;
-    height: 22px;
-    fill: currentColor;
-  }
-  .social-main {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 22px;
-    font-weight: 800;
-    color: #fff !important;
-    background: #36465d; /* Tumblr navy */
-    border: 2px solid var(--light-gold);
-    border-radius: 999px;
-    text-decoration: none !important;
-  }
-  a.social-main:hover { background: #2b3a4f; }
   .social-icons {
     list-style: none;
     margin: 0;
@@ -87,20 +63,86 @@ const rest = social.filter((s) => !s.main);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
+    align-items: flex-end;
+    gap: 16px 18px;
   }
-  .social-icons a,
-  .social-icons span {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--espresso) !important;
-    background: var(--light-gold);
-    border-radius: 50%;
-  }
-  .social-icons a:hover { background: #fff; }
-  .social .is-soon { opacity: 0.55; cursor: default; }
   .social-icons li::before,
   .social-icons li::after { content: none !important; display: none !important; }
+  .social-icons a,
+  .social-icons .is-soon {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    color: #f6ece4 !important;
+    text-decoration: none !important;
+  }
+  /* Soft 3D matte tile: rounded square, gentle gradient, top highlight, raised shadow. */
+  .tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    color: #fffaf4;
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.45),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.14),
+      0 8px 14px rgba(0, 0, 0, 0.32),
+      0 2px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 3px 3px 50% 3px;
+    border-radius: 13px 13px 40% 40%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .tile svg {
+    width: 54%;
+    height: 54%;
+    fill: currentColor;
+    filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.22));
+  }
+  .main .tile { width: 72px; height: 72px; border-radius: 20px; }
+  .main .tile::after { border-radius: 17px 17px 40% 40%; }
+  .tile-tumblr { background: linear-gradient(160deg, #5d7698 0%, #36465d 70%); }
+  .tile-whatsapp { background: linear-gradient(160deg, #7be3a0 0%, #29b866 75%); }
+  .tile-instagram { background: linear-gradient(150deg, #ffd27a 0%, #f77e4a 35%, #e0447a 65%, #a046c4 100%); }
+  .tile-x { background: linear-gradient(160deg, #5a5a5a 0%, #1d1d1d 70%); }
+  .tile-facebook { background: linear-gradient(160deg, #9cc6ec 0%, #4c8fd6 75%); }
+  .tile-tiktok { background: linear-gradient(160deg, #4b4b4b 0%, #1e1e1e 70%); }
+  .tile-tiktok svg { filter: drop-shadow(2px 2px 0 #e8505b) drop-shadow(-1px -1px 0 #5ad7e0); }
+  .tile-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .main .tile-label { color: var(--light-gold); }
+  a:hover .tile,
+  a:focus-visible .tile {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.5),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.14),
+      0 12px 20px rgba(0, 0, 0, 0.36),
+      0 3px 5px rgba(0, 0, 0, 0.25);
+  }
+  .soon-badge {
+    position: absolute;
+    top: -7px;
+    right: -9px;
+    padding: 1px 6px;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--espresso);
+    background: var(--light-gold);
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  .is-soon { cursor: default; }
 </style>

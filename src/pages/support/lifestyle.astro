@@ -1,0 +1,95 @@
+---
+// Lifestyle support: its own page, with the classic car as the header photo.
+import Layout from '../../layouts/Layout.astro';
+import { site } from '../../site.js';
+const helps = [
+  ['Balance', 'Building something big without losing yourself, your health or your people.'],
+  ['Routines', 'Simple daily and weekly habits that keep your business and your life moving.'],
+  ['Money habits', 'Budgeting, saving and spending like the owner you are becoming.'],
+  ['Your next step', 'A clear, honest next move, whether that is a launch, a job or a fresh start.'],
+];
+---
+
+<Layout banner={false} title="Lifestyle support" description="Lifestyle support from ConVo Neighborhood: balance, routines, money habits and finding your next step.">
+  <section class="hero">
+    <img class="hero-img" src="/images/services/lifestyle-car.webp" alt="A classic green convertible parked by the trees" fetchpriority="high" />
+    <div class="hero-shade"></div>
+    <div class="wrap hero-copy">
+      <p class="label">Support</p>
+      <h1>Lifestyle support</h1>
+      <p class="lede">The life side of building something. Take the scenic route, with someone riding alongside you.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="helps">
+        {helps.map(([t, b]) => (
+          <li><h2>{t}</h2><p>{b}</p></li>
+        ))}
+      </ul>
+      <div class="btn-row center">
+        <a class="btn btn-primary" href="/contact/?topic=support-lifestyle">Get lifestyle support</a>
+        <a class="btn btn-cream" href={site.phoneHref} data-call>Call or text {site.phoneDisplay}</a>
+      </div>
+      <p class="back"><a href="/support/">← All support</a></p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(320px, 52vw, 560px);
+    overflow: hidden;
+    background: #2f2219;
+  }
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 60%;
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(47, 34, 25, 0) 35%, rgba(47, 34, 25, 0.78) 100%);
+  }
+  .hero-copy {
+    position: relative;
+    padding-block: 28px clamp(24px, 4vw, 48px);
+    color: #fff;
+  }
+  .hero-copy .label {
+    display: inline-block;
+    padding: 4px 14px;
+    color: #fff;
+    background: var(--header-orange);
+    border-radius: var(--radius-pill);
+  }
+  .hero-copy h1 { color: #fff; margin: 0.2em 0; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+  .hero-copy .lede { color: #fff; max-width: 40rem; margin: 0; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+  .helps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+  }
+  .helps li {
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid #f0e2d6;
+    border-radius: var(--radius-card);
+    box-shadow: var(--pop);
+  }
+  .helps h2 { font-size: 1.3rem; margin: 0 0 6px; }
+  .helps p { margin: 0; }
+  .center { justify-content: center; }
+  .back { text-align: center; max-width: none; margin-top: 18px; }
+</style>

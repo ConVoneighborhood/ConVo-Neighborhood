@@ -1,9 +1,10 @@
 ---
+import ServiceArt from '../components/ServiceArt.astro';
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
 import IconBand from '../components/IconBand.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
-import Character from '../components/Character.astro';
+import WelcomeStation from '../components/WelcomeStation.astro';
 import { site, studioPhotos } from '../site.js';
 import { services } from '../content.js';
 
@@ -33,7 +34,6 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
   <section class="section intro" aria-labelledby="intro-title">
     <div class="wrap intro-grid">
       <div class="intro-copy">
-        <Character name="woman-charts" class="intro-character" />
         <p class="eyebrow">Who we are</p>
         <h2 id="intro-title">Welcome to the Neighborhood</h2>
         <p>
@@ -44,6 +44,11 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
       </div>
       <div class="intro-video">
         <VideoEmbed {...site.introVideo} />
+      </div>
+      <div class="intro-station">
+        <p class="eyebrow">Shop the Neighborhood</p>
+        <h3 class="station-title">Step up to our Digital Welcome Station</h3>
+        <WelcomeStation />
       </div>
       <div class="intro-more">
         <ul class="intro-list">
@@ -65,7 +70,7 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
         {highlights.map((s) => (
           <li>
             <a class="what-card" href={`/services/${s.id}/`}>
-              <Lottie name={s.lottie} class="what-anim" loop={s.lottieLoop} fit={s.lottieLoop ? 'slice' : 'meet'} />
+              <ServiceArt s={s} class="what-anim" />
               <span class="what-name">{s.name}</span>
               <span class="what-go">See options <span aria-hidden="true">→</span></span>
             </a>
@@ -170,6 +175,17 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
 
   .intro h2 {
     margin-top: 0;
+  }
+
+  .intro-station {
+    grid-column: 1 / -1;
+    margin-block: clamp(8px, 2vw, 20px) clamp(14px, 3vw, 30px);
+    padding-inline: 10px;
+  }
+
+  .station-title {
+    margin: 0 0 22px;
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
   }
 
   .intro-copy :global(.intro-character) {

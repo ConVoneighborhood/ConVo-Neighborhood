@@ -1,4 +1,5 @@
 ---
+import ServiceArt from '../../components/ServiceArt.astro';
 import Layout from '../../layouts/Layout.astro';
 import HoodBanner from '../../components/HoodBanner.astro';
 import Lottie from '../../components/Lottie.astro';
@@ -35,7 +36,7 @@ const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
   <section class="section">
     <div class="wrap intro">
       <div class="art">
-        <Lottie name={s.lottie} class="art-anim" loop={s.lottieLoop} fit={s.lottieLoop ? 'slice' : 'meet'} />
+        <ServiceArt s={s} class="art-anim" />
       </div>
       <div>
         <p class="label">Who it’s for</p>

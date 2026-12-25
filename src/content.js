@@ -212,6 +212,9 @@ const tiers = (a, b, c, starter) => [
 export const services = [
   {
     id: 'website',
+    image: '/images/services/website.webp',
+    imageFit: 'cover',
+    imagePos: '50% 30%',
     name: 'Website & App Development',
     lottie: 'svc-website',
     blurb: 'Websites and web apps that work as hard as you do: designed, built, launched and looked after.',
@@ -244,6 +247,8 @@ export const services = [
   },
   {
     id: 'logo',
+    image: '/images/services/logo.webp',
+    imageFit: 'cover',
     name: 'Logo & Brand Identity',
     lottie: 'svc-logo',
     blurb: 'A logo and visual identity that people remember, with the files to use it everywhere.',
@@ -260,6 +265,8 @@ export const services = [
   },
   {
     id: 'product',
+    image: '/images/services/product.webp',
+    imageFit: 'cover',
     name: 'Product Design + Branding',
     lottie: 'svc-product',
     blurb: 'Packaging and product branding that looks ready for the shelf, the shop and the screen.',
@@ -275,6 +282,9 @@ export const services = [
   },
   {
     id: 'apparel',
+    image: '/images/services/apparel.webp',
+    imageFit: 'cover',
+    imagePos: '50% 40%',
     name: 'Apparel Design + Mock-Up',
     lottie: 'svc-apparel',
     blurb: 'Shirts, hats and merch designs with realistic mock-ups, ready to print or sell.',
@@ -290,6 +300,8 @@ export const services = [
   },
   {
     id: 'social',
+    image: '/images/services/social.webp',
+    imageFit: 'cover',
     name: 'Social Media Branding',
     lottie: 'svc-social',
     blurb: 'Profiles, banners and post templates that make every account look like one brand.',
@@ -305,6 +317,9 @@ export const services = [
   },
   {
     id: 'print',
+    image: '/images/services/print.webp',
+    imageFit: 'cover',
+    imagePos: '30% 50%',
     name: 'Print Design + Branding',
     lottie: 'svc-print', // the loyalty offer keeps its own print shop animation (LoyaltyAd.astro)
     blurb: 'Business cards, flyers, brochures and signs, designed and ready for the printer.',
@@ -322,6 +337,8 @@ export const services = [
   },
   {
     id: 'business-plan',
+    image: '/images/services/business-plan.webp',
+    imageFit: 'cover',
     name: 'Business Plans',
     lottie: 'svc-business-plan',
     blurb: 'Original, branded business plans with the research, numbers and strategy to back them up.',
@@ -337,6 +354,9 @@ export const services = [
   },
   {
     id: 'branding-package',
+    image: '/images/services/package.webp',
+    imageFit: 'cover',
+    imagePos: '50% 15%',
     name: 'Business & Branding Package',
     lottie: 'svc-package',
     blurb: 'Your business plan, brand and launch materials together, packaged and ready to show.',
@@ -352,6 +372,9 @@ export const services = [
   },
   {
     id: 'contracts',
+    image: '/images/services/contracts.webp',
+    imageFit: 'cover',
+    imagePos: '60% 50%',
     name: 'Custom Contracts',
     lottie: 'svc-contracts',
     blurb: 'Agreements written for how your business actually works.',
@@ -366,6 +389,8 @@ export const services = [
   },
   {
     id: 'consultant',
+    image: '/images/characters/consultant-chat.webp',
+    imageFit: 'contain',
     name: 'Hire a Business Consultant',
     lottie: 'svc-consultant',
     blurb: 'A consultant in your corner to talk through strategy, growth and next steps.',
@@ -380,6 +405,8 @@ export const services = [
   },
   {
     id: 'broker',
+    image: '/images/characters/money-man.webp',
+    imageFit: 'contain',
     name: 'Hire a Financial Broker',
     lottie: 'svc-broker',
     blurb: 'Connect with a broker to plan funding, investment and the money side of growth.',
@@ -393,6 +420,8 @@ export const services = [
   },
   {
     id: 'ghostwriter',
+    image: '/images/characters/woman-paper-stacks.webp',
+    imageFit: 'contain',
     // Ghost My Book is its own public brand: every link goes to its website, not a page here.
     external: 'https://ghostmybook.com/',
     name: 'Ghost Writer: Ghost My Book',
@@ -409,6 +438,8 @@ export const services = [
   },
   {
     id: 'workshop',
+    image: '/images/characters/woman-office.webp',
+    imageFit: 'contain',
     name: 'Our Workshop (Events)',
     lottie: 'svc-workshop',
     blurb: 'Hands-on workshops and events for founders, creatives and job seekers.',
