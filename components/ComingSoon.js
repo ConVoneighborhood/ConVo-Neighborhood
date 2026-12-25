@@ -37,22 +37,27 @@ export default function ComingSoon({ source = 'portal' }) {
     <div className="soon-sign">
       <div className="soon-board" role="img" aria-label="Coming soon: login feature">
         <span className="soon-bolt" aria-hidden="true">🔑</span>
-        <span className="soon-big">COMING SOON</span>
-        <span className="soon-small">Login feature</span>
+        <span className="soon-text"><span className="soon-big">COMING SOON</span><span className="soon-small">Login feature</span></span>
       </div>
       <p className="soon-lede">
-        We are still testing accounts with our team. Leave your email and we will reach out as soon as your digital key is ready.
+        We are testing accounts with our team. Join the list and we will reach out as soon as your digital key is ready.
       </p>
       {done ? (
         <p className="success" role="status"><b>You&rsquo;re on the list!</b> We&rsquo;ll email {f.email} when accounts open.</p>
       ) : (
         <form onSubmit={onSubmit}>
-          <label htmlFor="wl-interest">I would like to join as a…</label>
-          <select id="wl-interest" required value={f.interest} onChange={set('interest')}>
-            <option value="" disabled>Choose one</option>
-            {JOIN_AS.map(([v, t, d]) => <option key={v} value={v}>{t}: {d}</option>)}
-          </select>
-          {chosen && <p className="type-about"><b>{chosen[1]}:</b> {chosen[2]}</p>}
+          <fieldset className="join-as">
+            <legend>I would like to join as a…</legend>
+            <div className="join-grid">
+              {JOIN_AS.map(([v, t, , short]) => (
+                <label key={v} className="join-opt">
+                  <input type="radio" name="wl-interest" value={v} required checked={f.interest === v} onChange={set('interest')} />
+                  <span><b>{t}</b><small>{short}</small></span>
+                </label>
+              ))}
+            </div>
+            {chosen && <p className="join-about">{chosen[2]}</p>}
+          </fieldset>
           <label htmlFor="wl-name">Your name</label>
           <input id="wl-name" autoComplete="name" value={f.name} onChange={set('name')} maxLength={120} />
           <label htmlFor="wl-email">Email</label>
@@ -60,14 +65,13 @@ export default function ComingSoon({ source = 'portal' }) {
           <label htmlFor="wl-note">What are you looking for? (optional)</label>
           <textarea id="wl-note" rows={2} value={f.note} onChange={set('note')} maxLength={1000} />
           {error && <p className="error">{error}</p>}
-          <p><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Keep me posted'}</button></p>
+          <button className="btn soon-go" disabled={busy}>{busy ? 'Saving…' : 'Keep me posted'}</button>
         </form>
       )}
-      <p className="soon-apply">
-        Looking for work? <a href="/careers/">Apply for a job now</a>
-      </p>
-      <p className="muted" style={{ fontSize: '.85rem' }}>
-        You can still <a href="/services/">buy our services</a> today, or call or text <a href="tel:+14045795849">(404) 579-5849</a>.
+      <p className="soon-links">
+        <a href="/careers/">Apply for a job</a>
+        <a href="/services/">Buy our services</a>
+        <a href="tel:+14045795849">Call or text us</a>
       </p>
     </div>
   );

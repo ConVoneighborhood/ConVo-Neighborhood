@@ -28,7 +28,7 @@ export default function LoginForm({ next, message, type: startType, provider }) 
     if (!open) {
       await supabase.auth.signOut();
       setBusy(false);
-      return setError('Accounts are coming soon. Join the waiting list above and we will reach out.');
+      return setError('Accounts are coming soon. Join the waiting list and we will reach out.');
     }
     window.location.href = next;
   }
@@ -42,16 +42,19 @@ export default function LoginForm({ next, message, type: startType, provider }) 
   useEffect(() => { if (provider === 'google' && type && !message) google(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [teamOpen, setTeamOpen] = useState(!!message);
-  useEffect(() => { if (window.location.hash === '#team') setTeamOpen(true); }, []);
+  useEffect(() => { if (window.location.hash === '#team') setTeamOpen(true); }, []); // /login#team opens the team side
   const friendly = message && /database error|saving new user/i.test(message)
     ? 'Accounts are coming soon. Join the waiting list and we will reach out.' : message;
 
   return (
-    <AuthPanel lottie="neighborhood-portal" title="Neighborhood Portal" heading="Sign in"
+    <AuthPanel lottie="digital-key" title="Neighborhood Portal" heading={teamOpen ? 'Team sign-in' : 'Get your digital key'}
       lede="Your own portal for projects, partnerships and work with ConVo Neighborhood.">
-      <ComingSoon source="login" />
-      <details id="team" className="team-signin" open={teamOpen} onToggle={(e) => setTeamOpen(e.currentTarget.open)}>
-        <summary>ConVo team sign-in</summary>
+      <div className="auth-switch" role="group" aria-label="Choose how to continue">
+        <button type="button" aria-pressed={!teamOpen} onClick={() => setTeamOpen(false)}>Waiting list</button>
+        <button type="button" aria-pressed={teamOpen} onClick={() => setTeamOpen(true)}>Team sign-in</button>
+      </div>
+      <div hidden={teamOpen}><ComingSoon source="login" /></div>
+      <div id="team" hidden={!teamOpen}>
         {friendly && <p className={friendly.startsWith('Sign-in did not finish') || friendly.startsWith('Accounts') ? 'error' : 'success'}>{friendly}</p>}
         <GoogleButton onClick={google} />
         <p className="or-line">or</p>
@@ -61,9 +64,9 @@ export default function LoginForm({ next, message, type: startType, provider }) 
           <label htmlFor="password">Password</label>
           <PasswordField id="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <p className="error">{error}</p>}
-          <p><button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in with email'}</button></p>
+          <button className="btn soon-go" disabled={busy}>{busy ? 'Signing in…' : 'Sign in with email'}</button>
         </form>
-      </details>
+      </div>
     </AuthPanel>
   );
 }

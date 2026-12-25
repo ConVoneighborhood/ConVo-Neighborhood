@@ -67,10 +67,10 @@ export default async function RootLayout({ children }) {
                 <form action="/auth/signout" method="post" style={{ margin: 0 }}><button className="btn ghost" style={{ padding: '6px 14px', color: '#fbf3e1' }}>Sign out</button></form>
               </nav>
             ) : (
-              <nav className="topnav" aria-label="Website">
+              <nav className="topnav topnav-guest" aria-label="Website">
                 <a href="/services/">Services</a>
                 <a href="/contact/">Contact</a>
-                <a href="tel:+14045795849" style={{ fontWeight: 900 }}>📞 (404) 579-5849</a>
+                <a href="tel:+14045795849" className="nav-call" aria-label="Call or text (404) 579-5849">📞 <span>(404) 579-5849</span></a>
                 <a href="/login">Log in</a>
                 <a href="/register" className="btn" style={{ padding: '6px 16px' }}>Create digital key</a>
               </nav>

@@ -6,7 +6,7 @@ import ComingSoon from '@/components/ComingSoon';
 export const metadata = { title: 'Create digital key: coming soon' };
 export default function Register() {
   return (
-    <AuthPanel lottie="digital-key" title="Create digital key" heading="Accounts are coming soon"
+    <AuthPanel lottie="digital-key" title="Create digital key" heading="Join the waiting list"
       lede="Your digital key will open your door to the Neighborhood.">
       <ComingSoon source="register" />
       <p className="auth-alt">On the ConVo team? <a href="/login#team">Team sign-in</a></p>
