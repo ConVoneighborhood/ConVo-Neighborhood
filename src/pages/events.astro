@@ -1,12 +1,15 @@
 ---
-// Our Workshop (Events): a photo-led page. Photos live in public/images/events/.
-import Layout from '../../layouts/Layout.astro';
-import VideoEmbed from '../../components/VideoEmbed.astro';
-import PricingDialog from '../../components/PricingDialog.astro';
-import { services } from '../../content.js';
-import { quoteHref } from '../../payments.js';
-import { site } from '../../site.js';
-const s = services.find((x) => x.id === 'workshop')!;
+// Our Workshop (Events): in the top menu, not one of the services we sell. A photo-led page. Photos live in public/images/events/.
+import Layout from '../layouts/Layout.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import { site } from '../site.js';
+const s = {
+  name: 'Our Workshop (Events)',
+  blurb: 'Hands-on workshops and events for founders, creatives and job seekers.',
+  forWho: 'Founders, creatives and job seekers who learn best in the room.',
+  includes: ['Hands-on workshops on business, branding and careers', 'Group events and networking', 'Custom workshops for your team or organization'],
+};
+const askHref = '/contact/?topic=events';
 const kinds = [
   { img: 'audience', w: 1400, h: 875, alt: 'A full room watching speakers on a stage', title: 'Workshops', text: 'Hands-on sessions on business, branding and careers. Come with a question and leave with work you can use.' },
   { img: 'conversation', w: 588, h: 330, alt: 'Two men in suits talking by a window at an event', title: 'Networking', text: 'Meet founders, creatives, job seekers and the people who can open the next door.' },
@@ -20,12 +23,11 @@ const kinds = [
     <img class="hero-photo" src="/images/events/champagne.webp" alt="Professionals talking over champagne at a networking event" width="1238" height="566" fetchpriority="high" />
     <div class="wrap hero-copy">
       <div>
-        <a class="crumb" href="/services/">← All services</a>
         <h1>{s.name}</h1>
         <p class="lede">Good things happen when the right people are in the room. {s.blurb}</p>
       </div>
       <div class="btn-row">
-        <a class="btn btn-primary" href={quoteHref(s)}>Plan an event with us</a>
+        <a class="btn btn-primary" href={askHref}>Plan an event with us</a>
         <a class="btn btn-cream" href="#gather">See what we host</a>
       </div>
     </div>
@@ -52,7 +54,7 @@ const kinds = [
       <div>
         <p class="label">Who it’s for</p>
         <h2 id="who-title">{s.forWho}</h2>
-        <h3>What you get</h3>
+        <h3>What happens here</h3>
         <ul class="includes">{s.includes.map((x) => <li>{x}</li>)}</ul>
       </div>
     </div>
@@ -72,11 +74,9 @@ const kinds = [
   <section class="section on-paper" id="options" aria-labelledby="options-title">
     <div class="wrap">
       <h2 id="options-title">Bring us your event</h2>
-      <p class="lede">Every event is a little different, so we price it after a short conversation. Tell us the date, the place and how many people you expect.</p>
+      <p class="lede">Every event is a little different, so it starts with a conversation. Tell us the date, the place and how many people you expect.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href={quoteHref(s)}>Request a quote</a>
-        <a class="btn btn-dark" href="/build/#shop">Add to an order</a>
-        <PricingDialog label="Compare all prices" />
+        <a class="btn btn-primary" href={askHref}>Tell us about your event</a>
       </div>
     </div>
   </section>
@@ -87,8 +87,6 @@ const kinds = [
   .hero-photo { display: block; width: 100%; height: clamp(300px, 46vw, 640px); object-fit: cover; object-position: 50% 30%; }
   .hero-copy { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding-block: clamp(20px, 2.6vw, 36px); }
   .hero-copy > div:first-child { flex: 1 1 420px; }
-  .crumb { color: #fff; font-weight: 700; text-decoration: none; }
-  .crumb:hover { text-decoration: underline; }
   .hero h1 { margin: 8px 0 6px; color: #fff; font-size: clamp(2rem, 1.4rem + 2.8vw, 3.4rem); }
   .hero .lede { margin: 0; color: #fff; max-width: 42rem; }
 

@@ -60,6 +60,7 @@ export const nav = [
   { href: '/neighborhood/', label: 'The Digital Neighborhood' },
   { href: '/careers/', label: 'Professionals' },
   { href: '/neighborhood/#join', label: 'Kinfolk' },
+  { href: '/events/', label: 'Our Workshop (Events)' },
 ];
 
 // Every page stays reachable from the bottom of the site.
@@ -69,6 +70,7 @@ export const footerNav = [
   { href: '/checkout/', label: 'Check Out' },
   { href: '/how-we-work/', label: 'How We Work' },
   { href: '/neighborhood/', label: 'The Digital Neighborhood' },
+  { href: '/events/', label: 'Our Workshop (Events)' },
   { href: '/login', label: 'Neighborhood Portal' },
   { href: '/register', label: 'Create Digital Key' },
   { href: '/support/', label: 'Support' },

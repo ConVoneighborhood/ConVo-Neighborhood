@@ -441,20 +441,4 @@ export const services = [
       'Guidance on publishing your finished book',
     ],
   },
-  {
-    id: 'workshop',
-    image: '/images/events/handshake.webp',
-    imageFit: 'cover',
-    landing: true, // its own page: src/pages/services/workshop.astro
-    name: 'Our Workshop (Events)',
-    lottie: 'svc-workshop',
-    blurb: 'Hands-on workshops and events for founders, creatives and job seekers.',
-    photo: 'photo-tech',
-    forWho: 'Founders, creatives and job seekers who learn best in the room.',
-    includes: [
-      'Hands-on workshops on business, branding and careers',
-      'Group events and networking',
-      'Custom workshops for your team or organization',
-    ],
-  },
 ];

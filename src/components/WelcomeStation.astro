@@ -7,7 +7,7 @@ import { services } from '../content.js';
 const short: Record<string, string> = {
   website: 'Websites', logo: 'Logos', product: 'Products', apparel: 'Apparel', social: 'Social', print: 'Print',
   'business-plan': 'Plans', 'branding-package': 'Packages', contracts: 'Contracts', consultant: 'Consultant',
-  broker: 'Funding', ghostwriter: 'Books', workshop: 'Workshops',
+  broker: 'Funding', ghostwriter: 'Books',
 };
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 const channels = services.map((s, i) => {
