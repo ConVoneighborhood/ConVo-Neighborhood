@@ -25,7 +25,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 
   <nav id="site-nav" class="site-nav" aria-label="Main">
     <ul>
-      {nav.filter((item) => !item.golden).map((item) => (
+      {nav.map((item) => (
         <li>
           <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
             {item.label}
@@ -34,13 +34,31 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
       ))}
     </ul>
     <a class="btn btn-primary" href="/contact/" data-call>Talk To A Business Consultant!</a>
-    {nav.filter((item) => item.golden).map((item) => (
-      <a class="golden-ticket" href={item.href} aria-current={path === item.href ? 'page' : undefined}>
-        <span class="gt-star" aria-hidden="true">✦</span>
-        <span class="gt-text">{item.label}</span>
-        <span class="gt-star" aria-hidden="true">✦</span>
-      </a>
-    ))}
+    <a class="wrench" href="/build/" aria-current={path === '/build/' ? 'page' : undefined}>
+      <svg viewBox="0 0 300 70" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="wr-steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fbfcfd" /><stop offset=".28" stop-color="#cfd5da" /><stop offset=".5" stop-color="#eef1f3" /><stop offset=".74" stop-color="#a9b1b8" /><stop offset="1" stop-color="#7e878f" />
+          </linearGradient>
+          <linearGradient id="wr-panel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c3cad0" /><stop offset=".5" stop-color="#e9edf0" /><stop offset="1" stop-color="#d3d9de" />
+          </linearGradient>
+          <linearGradient id="wr-glint"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".9" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+          <!-- Open jaw on the left, handle, ring with a hex hole on the right. -->
+          <path id="wr-shape" fill-rule="evenodd" d="M4 17 C12 4 30 -1 45 6 C52 9 57 13 63 13 H236 C243 13 246 9 252 6 A32 32 0 1 1 252 64 C246 61 243 57 236 57 H63 C57 57 52 61 45 64 C30 71 12 66 4 53 L27 50 L37 35 L27 20 Z M250 35 L258.5 20.3 H275.5 L284 35 L275.5 49.7 H258.5 Z" />
+          <clipPath id="wr-clip"><use href="#wr-shape" clip-rule="evenodd" /></clipPath>
+        </defs>
+        <use href="#wr-shape" fill="url(#wr-steel)" stroke="#68717a" stroke-width="1.5" />
+        <rect x="56" y="19" width="184" height="32" rx="9" fill="url(#wr-panel)" stroke="#8d969e" stroke-width="1.2" />
+        <g clip-path="url(#wr-clip)"><rect class="glint" x="-70" y="-10" width="54" height="90" fill="url(#wr-glint)" /></g>
+      </svg>
+      <span>Build Your Order</span>
+    </a>
+    <a class="golden-ticket" href="/checkout/" aria-current={path === '/checkout/' ? 'page' : undefined}>
+      <span class="gt-star" aria-hidden="true">✦</span>
+      <span class="gt-text">Check Out</span>
+      <span class="gt-star" aria-hidden="true">✦</span>
+    </a>
   </nav>
 </header>
 <div class="header-strip" aria-hidden="true"></div>
@@ -53,8 +71,10 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       navEl.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('menu-open', open); // the side buttons step aside (SideButtons.astro)
     };
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    navEl.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
         setOpen(false);
@@ -255,6 +275,46 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   .site-nav ul a[aria-current='page'] {
     color: var(--sunset-deep);
   }
+
+  /* "Build Your Order" is a silver wrench with the words set into its handle. */
+  .site-nav a.wrench {
+    position: relative;
+    display: block;
+    margin-top: 14px;
+    text-decoration: none;
+    filter: drop-shadow(0 5px 7px rgba(47, 34, 25, 0.28));
+    transition: transform 0.15s ease;
+  }
+
+  .wrench svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .wrench span {
+    position: absolute;
+    inset: 0 20% 0 18.7%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 0.98rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #2b3238;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .site-nav a.wrench:hover,
+  .site-nav a.wrench:focus-visible {
+    transform: rotate(-2deg) scale(1.02);
+  }
+
+  .glint { animation: wrench-glint 3.6s ease-in-out infinite; }
+  @keyframes wrench-glint { 0%, 50% { transform: translateX(0); } 100% { transform: translateX(400px); } }
+  @media (prefers-reduced-motion: reduce) { .glint { animation: none; } }
 
   /* "Check Out" is a golden ticket: gold foil with notched ticket edges, a dashed inner border and a moving shine. */
   .site-nav a.golden-ticket {

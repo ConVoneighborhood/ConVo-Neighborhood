@@ -63,6 +63,7 @@ const known = { d: designServices.map((s) => s.id), q: quoteServices.map((s) => 
     pointer-events: none;
   }
   .siderail > :global(*) { pointer-events: auto; }
+  :global(.menu-open) .siderail { visibility: hidden; }
 
   /* Same tab as the digital key. */
   .side-btn {

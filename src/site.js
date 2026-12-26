@@ -40,7 +40,6 @@ export const studioPhotos = [
 // cvn-coin-256.png is the same artwork at a lighter file size; cvn-coin.png is the original.
 export const logo = { src: '/images/cvn-coin-256.png', alt: 'ConVo Neighborhood' };
 
-// Hamburger menu, in the order it opens.
 // Our social media. Tumblr is the main one and is shown first and largest.
 // Paste each account's link into href when the account is ready; until then it shows as "coming soon".
 // WhatsApp already works: it opens a chat with our business number.
@@ -53,13 +52,23 @@ export const social = [
   { id: 'tiktok', label: 'TikTok', href: '' },
 ];
 
+// Hamburger menu, in the order it opens. Build Your Order (the silver wrench) and Check Out
+// (the golden ticket) are buttons under the list, in src/components/Header.astro.
 export const nav = [
   { href: '/', label: 'Home' },
+  { href: '/how-we-work/', label: 'How We Work' },
+  { href: '/neighborhood/', label: 'The Digital Neighborhood' },
+  { href: '/careers/', label: 'Professionals' },
+  { href: '/neighborhood/#join', label: 'Kinfolk' },
+];
+
+// Every page stays reachable from the bottom of the site.
+export const footerNav = [
   { href: '/services/', label: 'Services' },
   { href: '/build/', label: 'Build Your Order' },
-  { href: '/checkout/', label: 'Check Out', golden: true },
+  { href: '/checkout/', label: 'Check Out' },
   { href: '/how-we-work/', label: 'How We Work' },
-  { href: '/neighborhood/', label: 'The Neighborhood' },
+  { href: '/neighborhood/', label: 'The Digital Neighborhood' },
   { href: '/login', label: 'Neighborhood Portal' },
   { href: '/register', label: 'Create Digital Key' },
   { href: '/support/', label: 'Support' },
