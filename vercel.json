@@ -242,6 +242,34 @@
     {
       "source": "/workspace/:path*",
       "destination": "https://convo-neighborhood-portal.vercel.app/workspace/:path*"
+    },
+    {
+      "source": "/checklists",
+      "destination": "https://convo-neighborhood-portal.vercel.app/checklists"
+    },
+    {
+      "source": "/checklists/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/checklists/:path*"
+    },
+    {
+      "source": "/typing",
+      "destination": "https://convo-neighborhood-portal.vercel.app/typing"
+    },
+    {
+      "source": "/typing/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/typing/:path*"
+    },
+    {
+      "source": "/claude",
+      "destination": "https://convo-neighborhood-portal.vercel.app/claude"
+    },
+    {
+      "source": "/claude/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/claude/:path*"
+    },
+    {
+      "source": "/api/claude",
+      "destination": "https://convo-neighborhood-portal.vercel.app/api/claude"
     }
   ],
   "redirects": [
