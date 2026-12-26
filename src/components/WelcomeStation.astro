@@ -10,11 +10,11 @@ const short: Record<string, string> = {
   broker: 'Funding', ghostwriter: 'Books',
 };
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
-const channels = services.map((s, i) => {
+const channels = services.map((s) => {
   const prices = (s.tiers || []).map((t: any) => t.price).filter((p: any) => typeof p === 'number');
   const from = prices.length ? `From ${fmt(Math.min(...prices))}` : s.external ? 'On our partner site' : 'Priced after a quick chat';
   return {
-    n: String(i + 1).padStart(2, '0'), id: s.id, name: s.name, label: short[s.id] || s.name, service: s,
+    id: s.id, name: s.name, label: short[s.id] || s.name, service: s,
     blurb: s.blurb, from, href: s.external || `/services/${s.id}/`, external: !!s.external, soon: !!s.comingSoon, locked: !!s.locked,
   };
 });
@@ -33,7 +33,6 @@ const channels = services.map((s, i) => {
         <div class="slide" data-slide={i} hidden={i !== 0}>
           <div class="slide-anim"><ServiceArt s={c.service} class="station-anim" eager={i === 0} /></div>
           <div class="slide-info">
-            <span class="ch">CH {c.n}</span>
             <h3>{c.name}</h3>
             <p>{c.blurb}</p>
             <p class="from">{c.soon ? 'Coming soon' : c.from}</p>
@@ -52,7 +51,7 @@ const channels = services.map((s, i) => {
     <div class="dial" role="tablist" aria-label="Browse services">
       {channels.map((c, i) => (
         <button type="button" role="tab" class="chip" data-go={i} aria-selected={i === 0 ? 'true' : 'false'}>
-          <span class="chip-n">{c.n}</span>{c.label}
+          {c.label}
         </button>
       ))}
     </div>
@@ -60,7 +59,7 @@ const channels = services.map((s, i) => {
 
   <div class="station-foot">
     <button type="button" class="ctl" data-prev aria-label="Previous service">‹</button>
-    <span class="foot-text"><span class="foot-hint">Tap a channel to shop · </span><a href="/services/">See every service</a></span>
+    <span class="foot-text"><span class="foot-hint">Tap a service to shop · </span><a href="/services/">See every service</a></span>
     <button type="button" class="ctl" data-next aria-label="Next service">›</button>
   </div>
 </div>
@@ -178,17 +177,6 @@ const channels = services.map((s, i) => {
     overflow: hidden;
   }
   .slide-info { color: var(--espresso); }
-  .ch {
-    display: inline-block;
-    padding: 2px 9px;
-    font-family: var(--font-label);
-    font-weight: 800;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    color: #fff;
-    background: var(--header-orange);
-    border-radius: 999px;
-  }
   .slide-info h3 { margin: 8px 0 6px; font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); line-height: 1.15; }
   .slide-info p { margin: 0 0 8px; }
   .from {
@@ -231,7 +219,6 @@ const channels = services.map((s, i) => {
     scroll-snap-align: center;
     transition: background 0.2s ease, color 0.2s ease;
   }
-  .chip-n { font-size: 0.7rem; opacity: 0.7; }
   .chip:hover { background: rgba(255, 255, 255, 0.16); }
   .chip[aria-selected='true'] {
     color: #2f2219;

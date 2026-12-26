@@ -235,6 +235,11 @@
       "permanent": false
     },
     {
+      "source": "/services/workshop/",
+      "destination": "/events/",
+      "permanent": false
+    },
+    {
       "source": "/services/ghostwriter",
       "destination": "https://ghostmybook.com/",
       "permanent": false
