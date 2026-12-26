@@ -254,12 +254,13 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     position: absolute;
     top: 100%;
     right: max(var(--gutter), calc((100vw - var(--max)) / 2));
-    width: min(340px, calc(100vw - 32px));
-    padding: 18px 22px 24px;
-    /* The links scroll when the screen is short; the three buttons stay in view under them. */
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100dvh - 90px);
+    /* The whole menu shows at once: links in two columns (down the left, then the right), buttons under them.
+       Scrolling is only a fallback for tiny windows. */
+    width: min(460px, calc(100vw - 16px));
+    padding: 12px 24px 18px;
+    max-height: calc(100dvh - 86px);
+    overflow-y: auto;
+    --tool: min(290px, 100%); /* width of the key and the wrench */
     background: #fff;
     border-radius: 0 0 22px 22px;
     box-shadow: 0 18px 40px rgba(47, 34, 25, 0.22);
@@ -269,41 +270,30 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
   }
 
-  @media (max-height: 520px) {
-    .site-nav { display: block; overflow-y: auto; }
-    .site-nav ul { overflow: visible; }
-  }
-
   .site-nav.is-open {
     transform: none;
     opacity: 1;
     visibility: visible;
   }
 
-  .site-nav > a { flex: none; }
-
   .site-nav ul {
-    flex: 0 1 auto;
-    min-height: 90px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* Soft shadow at the top or bottom edge while there are more links to scroll to. */
-    background:
-      linear-gradient(#fff 40%, #fff0) top / 100% 36px no-repeat local,
-      linear-gradient(#fff0, #fff 60%) bottom / 100% 36px no-repeat local,
-      linear-gradient(rgba(47, 34, 25, 0.22), transparent) top / 100% 12px no-repeat scroll,
-      linear-gradient(transparent, rgba(47, 34, 25, 0.22)) bottom / 100% 12px no-repeat scroll;
+    display: grid;
+    grid-template-rows: repeat(5, auto);
+    grid-auto-flow: column;
+    grid-template-columns: auto auto;
+    column-gap: 18px;
     list-style: none;
-    margin: 0 0 16px;
+    margin: 0 0 14px;
     padding: 0;
   }
 
   .site-nav ul a {
     display: block;
-    padding: 10px 4px;
+    padding: 8px 2px;
     font-family: var(--font-label);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 0.98rem;
+    white-space: nowrap;
     color: var(--espresso);
     text-decoration: none;
     border-bottom: 1px solid #f3e6dc;
@@ -318,7 +308,9 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   .site-nav a.old-key {
     position: relative;
     display: block;
-    margin-top: 14px;
+    width: var(--tool);
+    margin: 10px auto 0;
+    container-type: inline-size;
     text-decoration: none;
     filter: drop-shadow(0 5px 6px rgba(47, 34, 25, 0.3));
     transition: transform 0.15s ease;
@@ -337,7 +329,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     place-items: center;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 0.86rem;
+    font-size: 4.65cqw; /* grows and shrinks with the key */
     letter-spacing: 0.01em;
     line-height: 1;
     text-transform: uppercase;
@@ -354,7 +346,9 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   .site-nav a.wrench {
     position: relative;
     display: block;
-    margin-top: 14px;
+    width: var(--tool);
+    margin: 10px auto 0;
+    container-type: inline-size;
     text-decoration: none;
     filter: drop-shadow(0 5px 7px rgba(47, 34, 25, 0.28));
     transition: transform 0.15s ease;
@@ -373,7 +367,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     place-items: center;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 0.98rem;
+    font-size: 5.25cqw;
     letter-spacing: 0.03em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -397,8 +391,8 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin: 14px 0 0;
-    padding: 13px 18px;
+    margin: 10px 0 0;
+    padding: 11px 18px;
     text-decoration: none;
     overflow: hidden;
     font-family: var(--font-display);
@@ -475,10 +469,26 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     }
   }
 
+  /* Phones. The call bar at the bottom steps aside while the menu is open (CallFab.astro). */
   @media (max-width: 760px) {
-    .site-nav { max-height: calc(100dvh - 186px - env(safe-area-inset-bottom)); padding: 8px 22px 16px; }
-    .site-nav ul { margin-bottom: 12px; }
-    .site-nav ul a { padding-block: 7px; }
-    .site-nav a.old-key, .site-nav a.wrench, .site-nav a.golden-ticket { margin-top: 8px; }
+    .site-nav { right: 8px; padding: 8px 14px 14px; max-height: calc(100dvh - 122px); }
+    .site-nav ul { column-gap: 10px; }
+    .site-nav ul a { font-size: clamp(0.7rem, 3.6vw, 0.98rem); }
+  }
+
+  /* Short screens: a little tighter. */
+  @media (max-height: 620px) {
+    .site-nav { padding-block: 4px 10px; --tool: min(236px, 100%); }
+    .site-nav ul { margin-bottom: 8px; }
+    .site-nav ul a { padding-block: 6px; line-height: 1.35; }
+    .site-nav a.old-key, .site-nav a.wrench { margin-top: 7px; }
+    .site-nav a.golden-ticket { margin-top: 7px; padding-block: 8px; }
+    .site-nav .btn { padding-block: 8px; }
+  }
+
+  /* A phone turned sideways: links on the left, buttons on the right. */
+  @media (max-height: 480px) and (min-width: 600px) {
+    .site-nav { display: grid; grid-template-columns: 1fr 236px; column-gap: 22px; align-content: start; width: min(720px, calc(100vw - 16px)); }
+    .site-nav ul { grid-row: 1 / span 4; }
   }
 </style>
