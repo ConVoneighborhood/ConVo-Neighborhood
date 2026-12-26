@@ -237,6 +237,9 @@ export default async function Dashboard() {
           )}
           <a href="/messages" className="card project-card" style={{ borderTop: '6px solid #2f6fd1' }}><h3>💬 Messages & meetings</h3><p className="muted">Chat, video call and meet with the Neighborhood, right here.</p></a>
           {team && <a href="/cafe" className="card project-card" style={{ borderTop: '6px solid #6b3f1d' }}><h3>☕ Study Hall Cafe</h3><p className="muted">Every CVN book, live voice rooms, and a room with a board for each department.</p></a>}
+          {desk && <a href="/checklists" className="card project-card" style={{ borderTop: '6px solid #b3261e' }}><h3>☑️ Checklists</h3><p className="muted">Handbooks for every group, the marketing analyst list and our social platforms.</p></a>}
+          {team && <a href="/claude" className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>✨ Claude desk</h3><p className="muted">Write, plan and code with Claude beside your Google files.</p></a>}
+          {team && <a href="/typing" className="card project-card" style={{ borderTop: '6px solid #3f8f4a' }}><h3>⌨️ Typing Room</h3><p className="muted">Practice, then turn in your typing certificate.</p></a>}
           <a href="/shop" className="card project-card" style={{ borderTop: '6px solid #e8701a' }}><h3>🛍 Services</h3><p className="muted">Everything CVN offers is open to you. Request what you need.</p></a>
           <a href="/business" className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🏪 Business Packaging</h3><p className="muted">Think for the future: build your own business or side hustle with CVN.</p></a>
           <div className="card"><h3>Notifications</h3><p className="muted">Approvals, messages and updates.</p><p><a className="btn ghost" href="/notifications">View</a></p></div>

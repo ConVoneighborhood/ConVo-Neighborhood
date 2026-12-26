@@ -61,6 +61,9 @@ export default async function RootLayout({ children }) {
                 {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
                 {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Cafe</a>}
                 {team && <a href="/workspace">Google desk</a>}
+                {team && <a href="/claude">Claude desk</a>}
+                {team && <a href="/typing">Typing Room</a>}
+                {isDesk(profile) && <a href="/checklists">Checklists</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {profile.status === 'approved' && (['neighbor', 'job_seeker', 'resident', 'kinfolk'].includes(profile.account_type) || isDesk(profile)) && <a href="/referrals">🎟 Referrals</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}

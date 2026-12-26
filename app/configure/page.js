@@ -22,6 +22,9 @@ const SECTIONS = [
   ['/messages', '💬', 'Messages', 'Chat, groups and video calls'],
   ['/meetings', '🗓', 'Meetings', 'Scheduled video meetings'],
   ['/shop', '🛍', 'Services (member view)', 'What members see and request'],
+  ['/checklists', '☑️', 'Checklists', 'Handbooks for every group, marketing analyst, social platforms'],
+  ['/typing', '⌨️', 'Typing Room', 'Practice, free typing sites, certificates to review'],
+  ['/claude', '✨', 'Claude desk', 'Build with Claude beside your Google files'],
   ['/notifications', '🔔', 'Notifications', 'Your alerts'],
 ];
 
@@ -43,6 +46,7 @@ export default async function Configure() {
     ['/configure/boards', '🖥', 'Board Station', 'Branding board and office portals for the team'],
     ['/configure/rules', '📏', 'Rules & thresholds', 'SE check-ins, onboarding pass mark, rapport'],
     ['/configure/integrations', '🔌', 'Integrations', 'Supabase, Google, Vercel, Stripe, profitize.ai…'],
+    ['/configure/claude', '✨', 'Claude desk', 'Turn it on, daily limits, usage'],
     ['/configure/activity', '🧾', 'Activity log', 'Who changed what, and when'],
   ];
   const counts = Object.fromEntries((tables || []).map((t) => [t.table_name, t.row_count]));
