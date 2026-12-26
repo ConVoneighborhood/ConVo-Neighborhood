@@ -52,7 +52,7 @@ export const social = [
   { id: 'tiktok', label: 'TikTok', href: '' },
 ];
 
-// Hamburger menu, in the order it opens. Create Digital Key (the antique key), Build Your Order (the silver wrench) and Check Out
+// Hamburger menu, in the order it opens. Create Digital Key (our gold key), Build Your Order (the silver wrench) and Check Out
 // (the golden ticket) are buttons under the list, in src/components/Header.astro.
 export const nav = [
   { href: '/', label: 'Home' },

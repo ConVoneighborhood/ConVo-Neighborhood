@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HoodBanner from '../components/HoodBanner.astro';
 import IconBand from '../components/IconBand.astro';
+import KeyInvite from '../components/KeyInvite.astro';
 import SideButtons from '../components/SideButtons.astro';
 import CallFab from '../components/CallFab.astro';
 import LoyaltyAd from '../components/LoyaltyAd.astro';
@@ -21,12 +22,15 @@ interface Props {
   noindex?: boolean;
   /** The big icon band above the footer. The home page shows it under the hero instead. */
   icons?: boolean;
+  /** The "create your digital key" invitation near the end of the page (words per page: KeyInvite.astro). */
+  keyInvite?: boolean;
 }
 const {
   title,
   banner = true,
   noindex = false,
   icons = true,
+  keyInvite = true,
   description = 'ConVo Neighborhood is a brand and digital consultancy: branding, website and app development, consulting and business development for contractors, brand ambassadors and partners worldwide.',
 } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}: Branding, Websites & Apps, Consulting`;
@@ -110,6 +114,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <main id="main">
       {banner && <HoodBanner />}
       <slot />
+      {keyInvite && <KeyInvite />}
       {icons && <IconBand />}
     </main>
     <SideButtons />

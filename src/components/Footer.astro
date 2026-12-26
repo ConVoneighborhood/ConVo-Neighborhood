@@ -30,7 +30,7 @@ const links = [...footerNav, { href: '/careers/', label: 'Virtual Careers' }, { 
   <nav class="wrap links" aria-label="Footer">
     <ul>
       {links.map((item) => (
-        <li><a href={item.href} class:list={{ careers: item.href === '/careers/' }}>{item.label}</a></li>
+        <li><a href={item.href} class:list={{ careers: item.href === '/careers/' }}>{item.href === '/register' && <img class="mini-key" src="/images/side/digital-key.webp" alt="" width="22" height="23" loading="lazy" />}{item.label}</a></li>
       ))}
     </ul>
   </nav>
@@ -44,6 +44,8 @@ const links = [...footerNav, { href: '/careers/', label: 'Virtual Careers' }, { 
 </footer>
 
 <style>
+  .mini-key { display: inline-block; width: 22px; height: auto; margin-right: 6px; vertical-align: -5px; }
+
   .site-footer {
     padding-bottom: 96px; /* room for the floating call button on computers */
     border-top: 14px solid var(--header-orange);

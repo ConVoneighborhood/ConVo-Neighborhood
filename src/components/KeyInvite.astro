@@ -1,0 +1,73 @@
+---
+// "Create your digital key": the gold key inviting people to register, on most pages of the site.
+// The words change with the page. Digital keys are not open to everyone yet (/register is a waiting list),
+// so everything here says what a key WILL do. When keys open, update `soon` and the wording.
+import Lottie from './Lottie.astro';
+
+const soon = 'Digital keys are opening soon. Register now to save your spot.';
+type Words = [title: string, body: string];
+const tools = 'It will open our self-help tools for your business, your venture and your career.';
+const words: Record<string, Words> = {
+  '/': ['One key will open the whole Neighborhood.', `Investing in your business, your next venture or your career? Your digital key is how you become part of it. ${tools}`],
+  '/services/': ['Every client needs a key.', 'Your digital key will be the place to follow your projects, see your invoices and message your team.'],
+  '/build/': ['Building an order? Get your key too.', 'Your digital key will be the place to follow your projects, see your invoices and message your team.'],
+  '/how-we-work/': ['The conversation starts here. Your key keeps it going.', `After we talk, your digital key will keep you connected to the work. ${tools}`],
+  '/neighborhood/': ['Everyone in the Neighborhood gets a key.', 'Neighbors, Kinfolk, Residents and Job Seekers will each have a digital key that opens the right doors for them.'],
+  '/job-seekers/': ['Your next job has a key.', 'Your digital key will open your career plan, vision board, coaching sessions and application tracker.'],
+  '/careers/': ['Professionals carry a key.', 'Your digital key will be your way into the Neighborhood: your training, your team and your work in one place.'],
+  '/events/': ['Keep growing after the event.', `The room is where it starts. Your digital key is how you stay part of it. ${tools}`],
+  '/support/': ['Help yourself, any time.', `Our team is here when you need us. Between conversations, your digital key will help you move forward. ${tools}`],
+  '/contact/': ['While you’re here, get your key.', `Your digital key is how you become part of the Neighborhood. ${tools}`],
+};
+const fallback: Words = ['Get your key to the Neighborhood.', `Your digital key is how you become part of it. ${tools}`];
+
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+// Legal pages, the price list, checkout and the ministry page stay focused on their own job.
+const skip = ['/privacy/', '/terms/', '/pricing/', '/checkout/', '/404/', '/404.html/', '/portal/', '/create-key/', '/tpotpc/'].includes(path);
+const [title, body] = words[path] ?? (path.startsWith('/services/') ? words['/services/'] : path.startsWith('/careers/') ? words['/careers/'] : fallback);
+---
+
+{!skip && (
+  <section class="key-invite" aria-labelledby="key-invite-title">
+    <div class="wrap">
+      <div class="panel">
+        <a class="art" href="/register" tabindex="-1" aria-hidden="true"><Lottie name="digital-key" class="key-lottie" /></a>
+        <div class="copy">
+          <h2 id="key-invite-title">{title}</h2>
+          <p>{body}</p>
+          <div class="act">
+            <a class="btn btn-primary" href="/register">Create your digital key</a>
+            <span class="soon">{soon}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .key-invite { padding-block: clamp(22px, 3.4vw, 46px); background: #fff; }
+  .panel {
+    display: grid;
+    grid-template-columns: clamp(150px, 20vw, 230px) 1fr;
+    align-items: center;
+    gap: clamp(14px, 3vw, 44px);
+    padding: clamp(18px, 2.6vw, 34px) clamp(18px, 3.4vw, 48px);
+    color: #fff;
+    background: linear-gradient(160deg, #4a3425, var(--espresso) 70%);
+    border-radius: 28px;
+    box-shadow: inset 0 0 0 2px rgba(246, 213, 138, 0.45);
+  }
+  .art { display: block; aspect-ratio: 1; background: radial-gradient(circle, rgba(246, 213, 138, 0.38), rgba(246, 213, 138, 0) 68%); }
+  .art :global(.key-lottie) { width: 100%; height: 100%; }
+  .copy h2 { margin: 0 0 8px; color: var(--light-gold); }
+  .copy p { margin: 0; max-width: 56ch; color: #fff; }
+  .act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px; }
+  .soon { flex: 1 1 220px; font-size: 0.92rem; color: #f3e1d2; }
+
+  @media (max-width: 640px) {
+    .panel { grid-template-columns: 1fr; justify-items: center; gap: 4px; text-align: center; padding-inline: 36px; /* clear of the side buttons */ }
+    .art { width: 132px; }
+    .act { justify-content: center; }
+  }
+</style>

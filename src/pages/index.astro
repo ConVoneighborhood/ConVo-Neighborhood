@@ -1,6 +1,7 @@
 ---
 import ServiceArt from '../components/ServiceArt.astro';
 import Layout from '../layouts/Layout.astro';
+import KeyInvite from '../components/KeyInvite.astro';
 import Lottie from '../components/Lottie.astro';
 import IconBand from '../components/IconBand.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
@@ -11,7 +12,7 @@ import { services } from '../content.js';
 const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].includes(s.id));
 ---
 
-<Layout icons={false}>
+<Layout icons={false} keyInvite={false}>
   <section class="hero on-orange" aria-labelledby="hero-title">
     <div class="wrap hero-inner">
       <h1 id="hero-title">
@@ -61,6 +62,8 @@ const highlights = services.filter((s) => ['website', 'logo', 'business-plan'].i
       </div>
     </div>
   </section>
+
+  <KeyInvite />
 
   <section class="section what" aria-labelledby="what-title">
     <div class="wrap">
