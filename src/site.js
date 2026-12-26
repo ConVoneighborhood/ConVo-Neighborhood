@@ -56,11 +56,16 @@ export const social = [
 // (the golden ticket) are buttons under the list, in src/components/Header.astro.
 export const nav = [
   { href: '/', label: 'Home' },
+  { href: '/services/', label: 'Services' },
   { href: '/how-we-work/', label: 'How We Work' },
   { href: '/neighborhood/', label: 'The Digital Neighborhood' },
   { href: '/careers/', label: 'Professionals' },
   { href: '/neighborhood/#join', label: 'Kinfolk' },
   { href: '/events/', label: 'Our Workshop (Events)' },
+  { href: '/login', label: 'Neighborhood Portal' },
+  { href: '/register', label: 'Create Digital Key' },
+  { href: '/support/', label: 'Support' },
+  { href: '/contact/', label: 'Contact' },
 ];
 
 // Every page stays reachable from the bottom of the site.
