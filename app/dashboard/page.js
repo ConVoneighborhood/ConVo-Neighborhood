@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { label, theme, isStaff, isDesk, isMaster, STATUS_TEXT } from '@/lib/roles';
 import { STAGES } from '@/lib/career';
+import GoogleDesk from '@/components/GoogleDesk';
+import { deskData } from '@/lib/googleDesk';
 import { PROJECT_STATUS, money, day, when, pillFor } from '@/lib/projects';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +31,8 @@ export default async function Dashboard() {
     const { data } = await supabase.from('profiles').select('status,account_type,paying');
     desk = { pending: (data || []).filter((p) => p.status === 'pending').length, members: (data || []).length };
   }
+  const { data: team } = ok ? await supabase.rpc('cafe_team') : { data: false };
+  const google = team ? await deskData(supabase) : null;
   let porch = null;
   if (ok && !isDesk(profile) && ['neighbor'].includes(profile.account_type)) {
     const [{ data: pr }, { data: inv }, { data: msgs }] = await Promise.all([
@@ -232,11 +236,13 @@ export default async function Dashboard() {
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>
           )}
           <a href="/messages" className="card project-card" style={{ borderTop: '6px solid #2f6fd1' }}><h3>💬 Messages & meetings</h3><p className="muted">Chat, video call and meet with the Neighborhood, right here.</p></a>
+          {team && <a href="/cafe" className="card project-card" style={{ borderTop: '6px solid #6b3f1d' }}><h3>☕ Study Hall Cafe</h3><p className="muted">Every CVN book, live voice rooms, and a room with a board for each department.</p></a>}
           <a href="/shop" className="card project-card" style={{ borderTop: '6px solid #e8701a' }}><h3>🛍 Services</h3><p className="muted">Everything CVN offers is open to you. Request what you need.</p></a>
           <a href="/business" className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🏪 Business Packaging</h3><p className="muted">Think for the future: build your own business or side hustle with CVN.</p></a>
           <div className="card"><h3>Notifications</h3><p className="muted">Approvals, messages and updates.</p><p><a className="btn ghost" href="/notifications">View</a></p></div>
         </div>
       )}
+      {google && <GoogleDesk {...google} desk={isDesk(profile)} />}
     </>
   );
 }

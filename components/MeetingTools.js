@@ -90,6 +90,9 @@ export function ScheduleMeeting({ contacts }) {
         <div><label>Length</label><select value={f.minutes} onChange={(e) => setF({ ...f, minutes: Number(e.target.value) })}>{[15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} min</option>)}</select></div>
       </div>
       <label>Agenda</label><textarea rows={2} value={f.agenda} onChange={(e) => setF({ ...f, agenda: e.target.value })} />
+      <label>What kind of meeting?</label>
+      <div className="row-actions" role="group" aria-label="Kind of meeting">{[['Team meeting', false], ['Client meeting', false], ['Seminar', true], ['Conference', true]].map(([n, w]) => (
+        <button key={n} type="button" className={`btn sm ${f.type === n ? '' : 'ghost'}`} aria-pressed={f.type === n} onClick={() => setF((x) => ({ ...x, type: n, webinar: w, title: !x.title.trim() || x.title === x.type ? n : x.title }))}>{n}</button>))}</div>
       <label className="choice" style={{ margin: '8px 0' }}><input type="checkbox" checked={!!f.webinar} onChange={(e) => setF({ ...f, webinar: e.target.checked })} />
         <span><b>🎤 Webinar or conference</b> <span className="muted">— only you and the people you invite on stage talk; everyone else watches, raises a hand or asks questions</span></span></label>
       <label>Invite members ({pick.length}) <span className="muted" style={{ fontWeight: 400 }}>— optional, you can also share the link</span></label>

@@ -331,6 +331,30 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
 
   function toggleMic() { const t = localRef.current?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; setMic(t.enabled); } }
   function toggleCam() { const t = localRef.current?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; setCam(t.enabled); } }
+  // Phones and tablets: switch between the front and back camera.
+  const [facing, setFacing] = useState('user');
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  async function flipCam() {
+    const old = localRef.current?.getVideoTracks()[0]; if (!old || screenRef.current) return;
+    const next = facing === 'user' ? 'environment' : 'user';
+    old.stop(); // iPhones only allow one camera at a time
+    const open = (f) => navigator.mediaDevices.getUserMedia({ video: { facingMode: f, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    let s = null, now = next;
+    try { s = await open(next); } catch { now = facing; try { s = await open(facing); } catch { /* no camera left */ } }
+    if (!s) { localRef.current.removeTrack(old); setCam(false); setNote('The camera stopped. Leave and rejoin to turn it back on.'); return; }
+    const t = s.getVideoTracks()[0]; t.enabled = cam;
+    const stream = new MediaStream([...localRef.current.getAudioTracks(), t]);
+    localRef.current = stream; setLocal(stream); setFacing(now);
+    pcs.current.forEach((e) => { e.videoSender?.replaceTrack(t); });
+  }
+  // Keep the phone's screen on during a meeting.
+  useEffect(() => {
+    if (!joined || !navigator.wakeLock) return undefined;
+    let lock = null;
+    const hold = () => { if (!document.hidden) navigator.wakeLock.request('screen').then((l) => { lock = l; }, () => {}); };
+    hold(); document.addEventListener('visibilitychange', hold);
+    return () => { document.removeEventListener('visibilitychange', hold); lock?.release?.().catch(() => {}); };
+  }, [joined]);
   function addQuestion(name, text) {
     if (!text) return;
     setQuestions((q) => [...q.slice(-7), { id: Math.random().toString(36).slice(2), name: name || 'Someone', text }]);
@@ -456,7 +480,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
           <p>Your browser will ask to use your camera and microphone.</p>
           <button className="btn" onClick={join}>Join {webinar ? 'webinar' : meeting.kind === 'call' ? 'call' : 'meeting'}</button>
           {webinar && !isHost && <p className="muted" style={{ fontSize: '.85rem' }}>This is a webinar: you join to watch and listen. You can raise your hand to speak or ask questions.</p>}
-          <p className="muted" style={{ fontSize: '.85rem' }}>{webinar ? 'Webinars work best with a few speakers and up to about 25 viewers.' : 'Works best with up to about 6 people.'} Use Chrome, Edge, Safari or Firefox.</p>
+          <p className="muted" style={{ fontSize: '.85rem' }}>{webinar ? 'Webinars work best with a few speakers and up to about 25 viewers.' : 'Works best with up to about 6 people.'} Use Chrome, Edge, Safari or Firefox. On an iPhone use Safari, and on Android use Chrome.</p>
         </div>
       ) : (
         <>
@@ -467,14 +491,14 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
                 <>
                   <PresentView supabase={supabase} pres={pres} mine={!!myPres} onIndex={presentIndex} onStop={stopPresenting} onAdd={() => fileRef.current?.click()} />
                   <div className="filmstrip">
-                    <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} />
+                    <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing && facing === 'user'} off={!cam && !sharing} screen={sharing} />
                     {tiles.map((p) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} screen={!!sharers[p]} />)}
                   </div>
                 </>
               );
             }
             const spot = tiles.find((p) => sharers[p]);
-            const mine = onStage || sharing ? <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing} off={!cam && !sharing} screen={sharing} /> : null;
+            const mine = onStage || sharing ? <Tile key="me" stream={local} name={`${me.name} (you)`} muted mirror={!sharing && facing === 'user'} off={!cam && !sharing} screen={sharing} /> : null;
             const tile = (p, big) => <Tile key={p} stream={remotes[p]?.stream} version={remotes[p]?.v} state={states[p]} name={roster[p]} screen={!!sharers[p]} big={big} />;
             if (spot) {
               return (
@@ -523,6 +547,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
             {onStage && <button className={`ctl ${cam ? '' : 'off'}`} onClick={toggleCam} disabled={!localRef.current?.getVideoTracks().length} aria-pressed={!cam}>
               <span className="ctl-ico">{cam ? '📷' : '🚫'}</span><span>{cam ? 'Camera off' : 'Camera on'}</span>
             </button>}
+            {touch && onStage && cam && !sharing && (
+              <button className="ctl" onClick={flipCam}><span className="ctl-ico">🔄</span><span>Flip camera</span></button>
+            )}
             {webinar && !onStage && (
               <button className={`ctl ${myHand ? 'on' : ''}`} onClick={toggleHand} aria-pressed={myHand}>
                 <span className="ctl-ico">✋</span><span>{myHand ? 'Lower hand' : 'Raise hand'}</span>

@@ -40,7 +40,7 @@ export default function ComingSoon({ source = 'portal' }) {
         <span className="soon-text"><span className="soon-big">COMING SOON</span><span className="soon-small">Login feature</span></span>
       </div>
       <p className="soon-lede">
-        We are testing accounts with our team. Join the list and we will reach out as soon as your digital key is ready.
+        We are testing accounts with our team and opening by January 10, 2027. With a digital key you can follow your projects and invoices, message and meet with your team, and use our self-help tools. Join the list and we will reach out as soon as your digital key is ready.
       </p>
       {done ? (
         <p className="success" role="status"><b>You&rsquo;re on the list!</b> We&rsquo;ll email {f.email} when accounts open.</p>

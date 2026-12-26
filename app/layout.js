@@ -11,7 +11,7 @@ const sendHome = `if(location.hostname===${JSON.stringify(PORTAL_HOST)})location
 const year = new Date().getFullYear();
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false;
+  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false, team = false, cafeGuest = false, moneyDesk = false;
   try {
     const s = await getSession();
     profile = s.profile;
@@ -22,6 +22,11 @@ export default async function RootLayout({ children }) {
       unread = count || 0;
       const { count: bc } = await s.supabase.from('books').select('id', { count: 'exact', head: true });
       books = (bc || 0) > 0;
+      const [{ data: t }, { data: fl }, { count: ac }] = await Promise.all([
+        s.supabase.rpc('cafe_team'), s.supabase.rpc('cvn_in_department', { p_department: 'Financial Literacy' }),
+        s.supabase.from('book_access').select('book_id', { count: 'exact', head: true }).eq('user_id', profile.id).eq('status', 'approved'),
+      ]);
+      team = !!t; moneyDesk = !!fl; cafeGuest = (ac || 0) > 0;
       const { data: cu } = await s.supabase.rpc('chat_unread_total');
       chatUnread = Number(cu || 0);
       const { data: c } = await s.supabase.from('career_profiles').select('user_id').eq('user_id', profile.id).maybeSingle();
@@ -54,13 +59,15 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
                 {profile.status === 'approved' && <a href="/business">Business</a>}
                 {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
+                {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Cafe</a>}
+                {team && <a href="/workspace">Google desk</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {profile.status === 'approved' && (['neighbor', 'job_seeker', 'resident', 'kinfolk'].includes(profile.account_type) || isDesk(profile)) && <a href="/referrals">🎟 Referrals</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/hq/roster">SE Roster</a>}
                 {(profile.account_type === 'resident' || isStaff(profile)) && <a href="/onboarding">Onboarding</a>}
                 {isStaff(profile) && <a href="/reviews">Reviews</a>}
                 {isDesk(profile) && <a href="/admin">Command Deck</a>}
-                {isDesk(profile) && <a href="/admin/inbox">📥 Website inbox</a>}
+                {(isDesk(profile) || moneyDesk) && <a href="/admin/inbox">📥 Website inbox</a>}
                 {isDesk(profile) && <a href="/waitlist">📝 Waiting list</a>}
                 {isMaster(profile) && <a href="/configure" style={{ color: '#f6d36b', fontWeight: 700 }}>⚙ Configure</a>}
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>
