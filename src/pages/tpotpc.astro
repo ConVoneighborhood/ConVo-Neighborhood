@@ -3,7 +3,8 @@
 // Reached from Support → Ministry support.
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
-import SignupForm from '../components/SignupForm.astro';
+import WaitList from '../components/WaitList.astro';
+import { launch } from '../launch.js';
 
 const voices = ['Christian', 'Catholic', 'Jewish', 'Muslim', 'Hindu', 'Buddhist', 'Sikh', 'Indigenous', 'Spiritual', 'Agnostic', 'Atheist', 'Still searching', 'Everyone'];
 const offers = [
@@ -21,7 +22,7 @@ const spaces = ['Church', 'Temple', 'Mosque', 'Synagogue', 'Catholic parish', 'C
     <div class="glow" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="issue"><span>Coming soon</span><span>All faiths · All cultures · No faith</span></p>
+        <p class="issue"><span>{launch.label}</span><span>All faiths · All cultures · No faith</span></p>
         <h1>
           <span class="acro">TPOTPC</span>
           <span class="full">The Prodigy of the Past Chosen</span>
@@ -92,17 +93,8 @@ const spaces = ['Church', 'Temple', 'Mosque', 'Synagogue', 'Catholic parish', 'C
         <p class="call">Prefer to talk? Call or text <a href="tel:+14045795849" data-call>(404) 579-5849</a>.</p>
       </div>
       <div class="join-card">
-        <SignupForm
-          id="tpotpc-signup"
-          platform="TPOTPC (The Prodigy of the Past Chosen)"
-          roleLabel="I'm signing up as"
-          roles={['An individual', 'A family', 'A faith leader or congregation', 'An employer or team', 'A museum, community or business space', 'Planning a wedding or baptism']}
-          interestsLabel="I'm interested in"
-          interests={['Counseling', 'Family therapy', 'Workplace conversations', 'Faith community conversations', 'Community events', 'Wedding officiant', 'Baptism', 'Other ceremonies']}
-          extraLabel="Your faith, culture or belief (optional)"
-          extraPlaceholder="Any, several or none: all are welcome"
-          button="Save my seat"
-        />
+        <p class="opens"><strong>{launch.label}</strong></p>
+        <WaitList what="TPOTPC" />
       </div>
     </div>
   </section>

@@ -1,4 +1,6 @@
 ---
+import WaitList from '../../components/WaitList.astro';
+import { launch } from '../../launch.js';
 import ServiceArt from '../../components/ServiceArt.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
@@ -36,8 +38,8 @@ import { services, packages } from '../../content.js';
               <span class="card-name">{s.name}</span>
               <span class="card-blurb">{s.blurb}</span>
               {s.locked
-                ? <span class="card-soon">Coming soon</span>
-                : <span class="card-go">{s.external ? 'Visit website' : s.comingSoon ? (s.tiers ? 'See prices, coming soon' : 'Coming soon') : <>See options <span aria-hidden="true">→</span></>}</span>}
+                ? <><span class="card-blurb">{s.includes.join('. ')}.</span><span class="card-soon">{launch.label}</span><WaitList what={s.name} /></>
+                : <span class="card-go">{s.external ? 'Visit website' : s.comingSoon ? (s.tiers ? `See prices, ${launch.label.toLowerCase()}` : launch.label) : <>{s.id === 'consultant' ? 'Hire a consultant' : 'See options'} <span aria-hidden="true">→</span></>}</span>}
             </Card>
           </li>
         );

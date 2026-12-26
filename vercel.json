@@ -226,6 +226,22 @@
     {
       "source": "/referrals/:path*",
       "destination": "https://convo-neighborhood-portal.vercel.app/referrals/:path*"
+    },
+    {
+      "source": "/cafe",
+      "destination": "https://convo-neighborhood-portal.vercel.app/cafe"
+    },
+    {
+      "source": "/cafe/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/cafe/:path*"
+    },
+    {
+      "source": "/workspace",
+      "destination": "https://convo-neighborhood-portal.vercel.app/workspace"
+    },
+    {
+      "source": "/workspace/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/workspace/:path*"
     }
   ],
   "redirects": [

@@ -2,7 +2,8 @@
 // "Invest" → A Box of Businesses sign-up page, styled like an anime magazine issue.
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
-import SignupForm from '../components/SignupForm.astro';
+import WaitList from '../components/WaitList.astro';
+import { launch } from '../launch.js';
 
 const panels = [
   { lottie: 'invest', kicker: 'Chapter 1', title: 'Business opportunities', text: 'Browse businesses and ideas looking for owners, partners and backers, all in one box.', sfx: 'KA-CHING!' },
@@ -35,7 +36,7 @@ const crew = [
       <div class="logo-stage">
         <span class="burst" aria-hidden="true"></span>
         <img class="logo" src="/images/a-box-of-businesses-logo.webp" alt="A Box of Businesses logo" width="419" height="390" fetchpriority="high" />
-        <span class="soon">Coming soon!</span>
+        <span class="soon">{launch.short}!</span>
         <span class="by">From ConVo Neighborhood</span>
       </div>
     </div>
@@ -86,15 +87,8 @@ const crew = [
         <Lottie name="svc-package" class="join-anim" />
       </div>
       <div class="join-card">
-        <SignupForm
-          id="abob-signup"
-          platform="A Box of Businesses"
-          roleLabel="I'm joining as"
-          roles={['An investor', 'A business owner', 'An entrepreneur looking for an opportunity', 'Kinfolk (partner or brand ambassador)', 'Just curious']}
-          interestsLabel="I'm most interested in"
-          interests={['Business opportunities', 'Company information', 'Business development', 'Funding connections']}
-          button="Put me on the list"
-        />
+        <p class="opens"><strong>{launch.label}</strong></p>
+        <WaitList what="A Box of Businesses" />
         <p class="fine">
           Signing up is free. It is not an investment, and nothing on this page is an offer to buy or sell any business or
           security.

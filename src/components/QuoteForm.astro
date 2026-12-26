@@ -127,7 +127,7 @@ const budgets = ['Not sure yet', 'Under $1,000', '$1,000 to $5,000', '$5,000 to 
       ];
       const body = `${rows.filter((r) => r[1]).map((r) => r.join(': ')).join('\n')}\n\n${v('details')}`;
       const subject = `Financial Literacy · Quote request: ${what}`;
-      await (window as any).cvnSubmit(form, form.querySelector('.form-status'), 'contact',
+      await (window as any).cvnSubmit(form, form.querySelector('.form-status'), 'quote',
         { name: v('name'), email: v('email'), phone: v('phone'), subject, body },
         'Thank you! Your quote request is with our Financial Literacy department. We will reply by email.',
         `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${v('name')}\nEmail: ${v('email')}\nPhone: ${v('phone')}\n${body}`)}`);

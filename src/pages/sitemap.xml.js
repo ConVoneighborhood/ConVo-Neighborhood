@@ -4,7 +4,7 @@ import { site } from '../site.js';
 import { services } from '../content.js';
 
 const pages = [
-  '/', '/services/', '/build/', '/how-we-work/', '/neighborhood/', '/events/', '/job-seekers/', '/insurance/',
+  '/', '/services/', '/our-work/', '/coming-soon/', '/build/', '/how-we-work/', '/neighborhood/', '/events/', '/job-seekers/', '/insurance/',
   '/support/', '/support/lifestyle/', '/tpotpc/', '/invest/', '/contact/', '/create-key/', '/privacy/', '/terms/',
   ...services.filter((s) => !s.external && !s.locked).map((s) => `/services/${s.id}/`),
 ];

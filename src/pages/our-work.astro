@@ -1,0 +1,57 @@
+---
+// Our Work: every website we built that is ready to show. Content: src/work.js.
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { work } from '../work.js';
+const steps = [
+  ['Start with the brand', 'We pick the colors, type and one picture people will remember.'],
+  ['Design the first screen', 'What you do and what to tap next should be clear before anyone scrolls.'],
+  ['Build it ourselves', 'Our team writes the code, so each layout fits the business, not a template.'],
+  ['Test on real phones', 'Every page is checked on small and large screens before it goes live.'],
+];
+---
+
+<Layout banner={false} title="Our Work: websites we built" description={`${work.length} websites designed and built by ConVo Neighborhood, with the colors and ideas behind each one.`}>
+  <PageHeader label="Our work" title="Websites we built." lede="No two look alike, because no two businesses are. Tap any one to visit it." />
+
+  <section class="section">
+    <ul class="wrap sites">
+      {work.map((w, i) => (
+        <li>
+          <a href={w.url} target="_blank" rel="noopener">
+            <img src={`/images/work/${w.id}.webp`} alt={`The ${w.name} website home page`} width="1200" height="750" loading={i < 2 ? 'eager' : 'lazy'} />
+            <span class="top"><strong>{w.name}</strong><span class="sw" aria-hidden="true">{w.colors.map((c) => <i style={`background:${c}`}></i>)}</span></span>
+            <span class="type">{w.type}</span>
+            <span class="look">{w.look}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section on-paper" aria-labelledby="build-title">
+    <div class="wrap">
+      <h2 id="build-title">How we build a website</h2>
+      <ol class="how">{steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+      <div class="btn-row"><a class="btn btn-primary" href="/services/website/">See website options</a><a class="btn btn-dark" href="/contact/">Talk about yours</a></div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3.4vw, 46px); margin-block: 0; padding-block: 0; list-style: none; }
+  .sites a { display: grid; gap: 4px; color: var(--espresso); text-decoration: none; }
+  .sites img { width: 100%; height: auto; margin-bottom: 8px; border-radius: 14px; box-shadow: var(--pop); transition: transform 0.2s ease; }
+  .sites a:hover img { transform: translateY(-4px); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
+  .sw { display: flex; flex: none; }
+  .sw i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(47, 34, 25, 0.25); }
+  .sw i + i { margin-left: -7px; }
+  .type { font-weight: 700; color: var(--sunset-deep); }
+  .look { color: var(--ink-soft); }
+  .how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 24px; padding-left: 20px; }
+  .how h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  .how p { margin: 0; }
+  @media (max-width: 900px) { .how { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .sites { grid-template-columns: 1fr; } .how { grid-template-columns: 1fr; gap: 14px; } }
+</style>

@@ -1,0 +1,12 @@
+---
+// Every coming-soon feature explained, with the opening date and a quick waiting list for each. Content: src/launch.js.
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SoonDetails from '../components/SoonDetails.astro';
+import { launch, upcoming } from '../launch.js';
+---
+
+<Layout banner={false} title="Coming soon" description={`What ConVo Neighborhood is opening by ${launch.long}: what each one is, who it is for and a quick waiting list.`}>
+  <PageHeader label="Coming soon" title={`Opening by ${launch.long}.`} lede="Here is what each one does. Leave your email and we will write to you when it opens." />
+  <section class="section"><div class="wrap">{upcoming.map((item) => <SoonDetails item={item} />)}</div></section>
+</Layout>

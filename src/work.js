@@ -1,0 +1,21 @@
+// Websites we designed and built. Screenshots live in public/images/work/<id>.webp (1200x750). Swatches come from each site.
+export const work = [
+  { id: 'fly-weird', name: 'Fly Weird', type: 'Fashion & events', url: 'https://fly-weird.vercel.app/', colors: ['#120000', '#7d0a12', '#f1efed'], look: 'Oxblood satin, a chrome crown and tall editorial type.' },
+  { id: 'art-heals-society', name: 'Art Heals Society', type: 'Private art society', url: 'https://art-heals-society.vercel.app/', colors: ['#3e1417', '#eadab6', '#b8904a'], look: 'A crimson gallery with gilt frames around the content.' },
+  { id: 'plentyda1', name: 'PlentyDa1', type: 'Music artist', url: 'https://plentyda1.vercel.app/', colors: ['#020202', '#c9a24a', '#ece6d8'], look: 'Night-camera framing, block letters and a moving meter.' },
+  { id: 'this-shirt-breaks', name: 'This Shirt Breaks Generational Curses', type: 'Cause apparel', url: 'https://this-shirt-breaks.vercel.app/', colors: ['#693a1e', '#e8b01f', '#1d1714'], look: 'The shirt is the hero, with a gold chain breaking behind it.' },
+  { id: 'ghostmybook', name: 'GhostMyBook', type: 'Writing & publishing', url: 'https://ghostmybook.vercel.app/', colors: ['#f7f1e3', '#7a1d20', '#1d1812'], look: 'Old paper, stamps and book type from another century.' },
+  { id: 'picsomething', name: 'Picsomething', type: 'Photo & music studio', url: 'https://picsomething.com/', colors: ['#171310', '#e3271b', '#f5f1ea'], look: 'Full-screen film with one red button.' },
+  { id: 'gino-core', name: 'Gino Core', type: 'Fitness & film', url: 'https://ginocore.com/', colors: ['#31080e', '#c4202a', '#dcd8d6'], look: 'A 3D metal name on a red stage, in English and Spanish.' },
+  { id: 'another-showroom', name: 'Another Showroom', type: 'Live showcase channel', url: 'https://anothershowroom.com/', colors: ['#0f3a2e', '#c9a656', '#f2e9d5'], look: 'A television cabinet in deep green and brass.' },
+  { id: 'human-dialect', name: 'Human Dialect', type: 'World dictionary', url: 'https://human-dialect.vercel.app/', colors: ['#121226', '#a78bfa', '#ffc24b'], look: 'Continents orbit the search box.' },
+  { id: 'doctor-herby', name: 'Doctor Herby', type: 'Herbal wellness', url: 'https://doctor-herby-website.vercel.app/', colors: ['#12401f', '#d6a531', '#f6f1e6'], look: 'Botanical green, gold and warm copper.' },
+  { id: 'oluchi', name: 'Oluchi Performing Arts', type: 'Arts school', url: 'https://oluchi-performing-arts.vercel.app/', colors: ['#f5b41a', '#2b1a14', '#d8262f'], look: 'Sunlit yellow and a dancer mid-leap.' },
+  { id: 'print-on-a-budget', name: 'Print on a Budget', type: 'Custom apparel', url: 'https://printonabudget.com/', colors: ['#5e1ba6', '#f6b733', '#2d0a52'], look: 'Loud purple and gold with the shirt up front.' },
+  { id: 'aven-enterprise', name: 'Aven Enterprise', type: 'Virtual call center', url: 'https://aven-enterprise.vercel.app/', colors: ['#0c2740', '#14a3a3', '#ffffff'], look: 'Calm navy and teal, built for business buyers.' },
+  { id: 'rbs-music-firm', name: 'RBS Music Firm', type: 'Music firm', url: 'https://rbsmusicfirm.org/', colors: ['#0c0805', '#e2ae62', '#ffffff'], look: 'Warm stage light and a cassette logo.' },
+  { id: 'stacks-of-wealth', name: 'Stacks of Wealth', type: 'Financial literacy', url: 'https://stacksofwealth.com/', colors: ['#fbf3e6', '#e8682a', '#b5441d'], look: 'Seventies arches, friendly serif and stacked coins.' },
+  { id: 'chiedozie', name: 'Chiedozie', type: 'Author & teacher', url: 'https://chiedozie-amber.vercel.app/', colors: ['#13363c', '#fcf5e3', '#9e2b1d'], look: 'A writing desk: clipboard, lamp and books on a shelf.' },
+  { id: 'minister-yeboah', name: 'Minister Yeboah', type: 'Personal portfolio', url: 'https://minister-yeboah.vercel.app/', colors: ['#16142e', '#c9a544', '#f5f0e2'], look: 'Night blue and gold with maths drawn in the background.' },
+  { id: 'cleanerworld', name: 'CleanerWorld', type: 'Cleaning service', url: 'https://cleanerworldeco.com/', colors: ['#49a165', '#ffffff', '#2f6fae'], look: 'A green world with the logo as its globe.' },
+];

@@ -1,0 +1,45 @@
+---
+// The gold digital key at full size with the title across it. Same key as everywhere else on the site, never stretched.
+// Art: public/images/side/big-key.webp, built by scripts/build-big-key.py.
+interface Props { title?: string; href?: string; class?: string }
+const { title = 'Create Digital Key', href = '/register', class: cls } = Astro.props;
+---
+
+<a class:list={['big-key', cls]} href={href}>
+  <img src="/images/side/big-key.webp" alt="" width="1088" height="430" decoding="async" />
+  <span>{title}</span>
+</a>
+
+<style>
+  .big-key {
+    position: relative;
+    display: block;
+    width: 100%;
+    container-type: inline-size;
+    text-decoration: none;
+    filter: drop-shadow(0 6px 8px rgba(47, 34, 25, 0.3));
+    transition: transform 0.18s ease;
+  }
+  .big-key img { display: block; width: 100%; height: auto; }
+  .big-key span {
+    position: absolute;
+    left: 21%;
+    right: 1%;
+    top: 27%;
+    height: 32%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 6.9cqw;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #2b1c02;
+    /* A gold edge around the letters keeps them clear of the key's ring and grooves. */
+    -webkit-text-stroke: 1.5cqw #f3d98a;
+    paint-order: stroke fill;
+  }
+  .big-key:hover, .big-key:focus-visible { transform: rotate(-1.5deg) scale(1.02); }
+  @media (prefers-reduced-motion: reduce) { .big-key { transition: none; } }
+</style>

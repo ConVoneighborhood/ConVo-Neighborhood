@@ -57,9 +57,9 @@ export const social = [
 export const nav = [
   { href: '/', label: 'Home' },
   { href: '/how-we-work/', label: 'How We Work' },
-  { href: '/neighborhood/', label: 'The Digital Neighborhood' },
-  { href: '/careers/', label: 'Professionals' },
-  { href: '/neighborhood/#join', label: 'Kinfolk' },
+  { href: '/neighborhood/', label: 'The Digital Neighborhood', caption: 'Neighbors: our clients' },
+  { href: '/careers/', label: 'Residents', caption: 'Our contractors' },
+  { href: '/neighborhood/#join', label: 'Kinfolk', caption: 'Partners & ambassadors' },
   { href: '/events/', label: 'Our Workshop' },
   { href: '/services/', label: 'Services' },
   { href: '/login', label: 'Neighborhood Portal' },
@@ -70,6 +70,8 @@ export const nav = [
 // Every page stays reachable from the bottom of the site.
 export const footerNav = [
   { href: '/services/', label: 'Services' },
+  { href: '/our-work/', label: 'Our Work' },
+  { href: '/coming-soon/', label: 'Coming Soon' },
   { href: '/build/', label: 'Build Your Order' },
   { href: '/checkout/', label: 'Check Out' },
   { href: '/how-we-work/', label: 'How We Work' },

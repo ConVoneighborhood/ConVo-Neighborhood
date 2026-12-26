@@ -2,12 +2,14 @@
 // The Digital Welcome Station: a storefront screen on the home page where people browse and shop every service.
 // Each "channel" shows that service's picture from the Services page (ServiceArt.astro), with its starting price and buttons to shop or build an order.
 import ServiceArt from './ServiceArt.astro';
+import WaitList from './WaitList.astro';
+import { launch } from '../launch.js';
 import { services } from '../content.js';
 
 const short: Record<string, string> = {
   website: 'Websites', logo: 'Logos', product: 'Products', apparel: 'Apparel', social: 'Social', print: 'Print',
   'business-plan': 'Plans', 'branding-package': 'Packages', contracts: 'Contracts', consultant: 'Consultant',
-  broker: 'Funding', ghostwriter: 'Books',
+  broker: 'Broker', ghostwriter: 'Books',
 };
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 const channels = services.map((s) => {
@@ -15,7 +17,7 @@ const channels = services.map((s) => {
   const from = prices.length ? `From ${fmt(Math.min(...prices))}` : s.external ? 'On our partner site' : 'Priced after a quick chat';
   return {
     id: s.id, name: s.name, label: short[s.id] || s.name, service: s,
-    blurb: s.blurb, from, href: s.external || `/services/${s.id}/`, external: !!s.external, soon: !!s.comingSoon, locked: !!s.locked,
+    blurb: s.blurb, from, href: s.external || `/services/${s.id}/`, external: !!s.external, soon: !!s.comingSoon, locked: !!s.locked, hire: s.id === 'consultant' || s.id === 'broker', includes: s.includes,
   };
 });
 ---
@@ -35,10 +37,11 @@ const channels = services.map((s) => {
           <div class="slide-info">
             <h3>{c.name}</h3>
             <p>{c.blurb}</p>
-            <p class="from">{c.soon ? 'Coming soon' : c.from}</p>
+            <p class="from">{c.soon ? launch.label : c.from}</p>
+            {c.locked && <><ul class="more">{c.includes.map((x) => <li>{x}</li>)}</ul><WaitList what={c.name} /></>}
             {!c.locked && <div class="slide-btns">
               <a class="btn btn-primary" href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
-                {c.external ? 'Visit site' : c.soon ? 'See details' : 'Shop now'}
+                {c.external ? 'Visit site' : c.soon ? 'See details' : c.hire ? 'Hire now' : 'Shop now'}
               </a>
               {!c.external && !c.soon && <a class="btn btn-cream" href="/build/">Add to my order</a>}
             </div>}
@@ -59,7 +62,7 @@ const channels = services.map((s) => {
 
   <div class="station-foot">
     <button type="button" class="ctl" data-prev aria-label="Previous service">‹</button>
-    <span class="foot-text"><span class="foot-hint">Tap a service to shop · </span><a href="/services/">See every service</a></span>
+    <span class="foot-text"><span class="foot-hint">Tap a service · </span><a href="/services/">See every service</a></span>
     <button type="button" class="ctl" data-next aria-label="Next service">›</button>
   </div>
 </div>
@@ -101,6 +104,8 @@ const channels = services.map((s) => {
 </script>
 
 <style>
+  .more { margin: 0 0 12px; padding-left: 18px; }
+
   .station {
     position: relative;
     padding: 14px 14px 12px;

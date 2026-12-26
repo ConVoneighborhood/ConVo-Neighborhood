@@ -1,0 +1,46 @@
+---
+// A quick waiting list: one email box and a button. Sign-ups land in the portal's Website inbox with the feature's name.
+// kind="insurance" goes to the Financial Literacy department.
+import { site } from '../site.js';
+interface Props { what: string; kind?: 'waitlist' | 'insurance'; button?: string; thanks?: string }
+const { what, kind = 'waitlist', button = 'Join the waiting list', thanks = `You're on the list. We'll email you when ${what} opens.` } = Astro.props;
+---
+
+<form class="waitlist" data-what={what} data-kind={kind} data-thanks={thanks} data-to={site.email} novalidate>
+  <div class="line">
+    <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" aria-label={`Your email, for ${what}`} required />
+    <button class="btn btn-primary" type="submit">{button}</button>
+  </div>
+  <p class="say" role="status" hidden></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.waitlist').forEach((form) => {
+    const say = form.querySelector<HTMLElement>('.say')!;
+    const box = form.elements.namedItem('email') as HTMLInputElement;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = box.value.trim();
+      const ok = /^\S+@\S+\.\S+$/.test(email);
+      box.toggleAttribute('aria-invalid', !ok);
+      if (!ok) { say.textContent = 'Please enter a valid email.'; say.hidden = false; box.focus(); return; }
+      const { what, kind, thanks, to } = form.dataset as Record<string, string>;
+      const insurance = kind === 'insurance';
+      const subject = insurance ? `Financial Literacy · Insurance opportunities` : `Waiting list: ${what}`;
+      const body = insurance ? `Department: Financial Literacy\nWants to hear about: ${what}` : `Please tell me when ${what} opens.`;
+      (window as any).cvnSubmit(form, say, kind, { name: insurance ? 'Insurance interest' : 'Waiting list', email, subject, body }, thanks,
+        `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${body}\nEmail: ${email}`)}`);
+    });
+  });
+</script>
+
+<style>
+  .waitlist { width: 100%; max-width: 520px; }
+  .line { display: flex; flex-wrap: wrap; gap: 8px; }
+  input { flex: 1 1 190px; min-width: 0; min-height: 48px; padding: 10px 16px; font: inherit; font-size: 1rem; color: var(--espresso); background: #fff; border: 2px solid #b79c88; border-radius: 99px; }
+  input:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  input[aria-invalid] { border-color: #a3260f; }
+  .btn { flex: 0 0 auto; }
+  .say { margin: 10px 0 0; padding: 10px 14px; font-weight: 700; color: var(--espresso); background: #fff; border-radius: 12px; }
+  @media (max-width: 420px) { .btn { flex: 1 1 100%; } }
+</style>

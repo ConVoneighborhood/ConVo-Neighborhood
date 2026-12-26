@@ -2,7 +2,8 @@
 // Hire a Financial Broker: a coming-soon landing page with its own sign-up list.
 // To open the service, remove comingSoon and landing from the broker entry in src/content.js and delete this file.
 import Layout from '../../layouts/Layout.astro';
-import SignupForm from '../../components/SignupForm.astro';
+import WaitList from '../../components/WaitList.astro';
+import { launch } from '../../launch.js';
 import { services } from '../../content.js';
 const s = services.find((x) => x.id === 'broker')!;
 const helps = [
@@ -24,7 +25,7 @@ const bring = ['What your business does and how long it has been open', 'How muc
     <div class="wrap hero-grid">
       <div>
         <a class="crumb" href="/services/">← All services</a>
-        <p class="soon">Coming soon</p>
+        <p class="soon">{launch.label}</p>
         <h1>{s.name}</h1>
         <p class="lede">Your business has a plan. Let’s talk about the money. We’ll introduce you to a financial broker and help you show up ready.</p>
         <div class="btn-row">
@@ -67,11 +68,8 @@ const bring = ['What your business does and how long it has been open', 'How muc
         <p>Need a plan first? <a href="/services/business-plan/">See Business Plans</a>.</p>
       </div>
       <div class="card">
-        <SignupForm id="broker-signup" platform={s.name} roleLabel="Where is your business now?"
-          roles={['Just an idea', 'Getting ready to open', 'Open less than 2 years', 'Open 2 years or more']}
-          interestsLabel="What do you want help with?"
-          interests={['Meeting a broker', 'Getting my numbers ready', 'Funding options', 'Finding investors']}
-          button="Join the list" />
+        <p class="opens"><strong>{launch.label}</strong></p>
+        <WaitList what="Hire a Financial Broker" />
         <p class="fine">Please do not send bank account, card or Social Security numbers.</p>
       </div>
     </div>

@@ -1,6 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
+import WaitList from '../components/WaitList.astro';
+import { launch, soonFor } from '../launch.js';
+const item = soonFor('insurance');
 ---
 
 <Layout
@@ -10,16 +13,13 @@ import Lottie from '../components/Lottie.astro';
   <section class="soon on-orange">
     <div class="wrap inner">
       <Lottie name="insurance" class="soon-anim" />
-      <p class="label">Coming soon!</p>
+      <p class="label">{launch.label}</p>
       <h1>Insurance + Income Options</h1>
-      <p class="lede">
-        We are putting together insurance and income options for our Neighbors. Leave your details and we will let you
-        know as soon as they open.
-      </p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="/contact/?topic=insurance">Notify me</a>
-        <a class="btn btn-dark" href="/">Back to home</a>
-      </div>
+      <p class="lede">{item.what}</p>
+      <ul class="get">{item.get.map((g) => <li>{g}</li>)}</ul>
+      <p class="lede ask">Leave your email. Our Financial Literacy department will reach out to start the conversation.</p>
+      <WaitList what="Insurance + Income Options" kind="insurance" button="Start the conversation" thanks="Thank you! Our Financial Literacy department has your email and will be in touch." />
+      <p class="fine">ConVo Neighborhood does not sell insurance. Coverage comes from licensed professionals, and we cannot promise approval or income.</p>
     </div>
   </section>
 </Layout>
@@ -36,7 +36,7 @@ import Lottie from '../components/Lottie.astro';
   }
 
   .inner :global(.soon-anim) {
-    width: 180px;
+    width: 130px;
   }
 
   .soon h1 {
@@ -52,11 +52,8 @@ import Lottie from '../components/Lottie.astro';
     max-width: 36rem;
   }
 
-  .soon .btn-row {
-    margin-top: 6px;
-  }
-
-  .btn-row {
-    justify-content: center;
-  }
+  .get { margin: 0 0 16px; padding-left: 20px; text-align: left; color: #fff; }
+  .ask { font-weight: 700; }
+  .fine { max-width: 34rem; margin: 16px 0 0; font-size: 0.86rem; color: #fff; }
+  @media (max-width: 640px) { .inner { padding-inline: 30px 44px; } }
 </style>

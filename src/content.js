@@ -169,15 +169,15 @@ export const packages = [
 export const terms = [
   {
     word: 'Neighbors',
-    meaning: 'Our clients, customers and everyone who comes to us with an idea.',
+    meaning: 'Our clients, customers and prospects: anyone who comes to us with an idea.',
   },
   {
     word: 'Residents',
-    meaning: 'The independent contractors and professionals who do the work alongside us.',
+    meaning: 'Our contractors: independent professionals who do the work with us.',
   },
   {
-    word: 'Kinfolks',
-    meaning: 'Our partners, outside experts and brand ambassadors.',
+    word: 'Kinfolk',
+    meaning: 'Our partners and brand ambassadors: people who mentor, represent us and bring new business.',
   },
 ];
 

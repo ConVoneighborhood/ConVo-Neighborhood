@@ -97,4 +97,6 @@ const { label, title, lede, character } = Astro.props;
   .page-header :global(.btn-row) {
     justify-content: center;
   }
+  /* Phones: the title and text stay clear of the side buttons. */
+  @media (max-width: 640px) { .ph-text { padding-inline: 30px; } }
 </style>

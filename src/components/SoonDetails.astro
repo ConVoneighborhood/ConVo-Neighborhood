@@ -1,0 +1,37 @@
+---
+// What a coming-soon feature is, who it is for and what people will get, with the opening date and a quick waiting list.
+import Lottie from './Lottie.astro';
+import WaitList from './WaitList.astro';
+import { launch } from '../launch.js';
+const { item } = Astro.props;
+---
+
+<article class="soon-item" id={item.id}>
+  <div class:list={['art', { photo: item.photo }]}>
+    {item.lottie ? <Lottie name={item.lottie} /> : <img src={item.image} alt="" loading="lazy" />}
+  </div>
+  <div>
+    <p class="when">{launch.label}</p>
+    <h2>{item.name}</h2>
+    <p class="what">{item.what}</p>
+    <p><strong>Who it’s for:</strong> {item.who}</p>
+    <ul>{item.get.map((g) => <li>{g}</li>)}</ul>
+    <WaitList what={item.name} kind={item.insurance ? 'insurance' : 'waitlist'} />
+    {item.href && <p class="more"><a href={item.href}>More about {item.name}</a></p>}
+  </div>
+</article>
+
+<style>
+  .soon-item { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: clamp(16px, 3vw, 36px); align-items: start; padding-block: clamp(22px, 3vw, 38px); border-bottom: 2px solid #f3e6dc; scroll-margin-top: 130px; }
+  .art { display: grid; place-items: center; height: 170px; }
+  .art img { max-width: 100%; max-height: 170px; object-fit: contain; }
+  .art :global(> *) { max-height: 170px; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+  .when { display: inline-block; margin: 0 0 8px; padding: 4px 14px; font-weight: 700; font-size: 0.88rem; background: var(--light-gold); border-radius: 99px; }
+  h2 { margin: 0 0 6px; font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.9rem); }
+  .what { font-size: 1.1rem; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0 0 16px; padding-left: 20px; }
+  .more { margin: 10px 0 0; }
+  @media (max-width: 640px) { .soon-item { grid-template-columns: 1fr; } .art { height: auto; justify-items: start; justify-content: start; } .art img { max-height: 110px; } .photo img { max-height: 150px; } .photo { height: 150px; justify-content: stretch; } }
+</style>

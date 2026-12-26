@@ -6,17 +6,36 @@ import BouncingLogo from '../components/BouncingLogo.astro';
 import Lottie from '../components/Lottie.astro';
 import { terms } from '../content.js';
 import { site } from '../site.js';
+import { launch } from '../launch.js';
+import WaitList from '../components/WaitList.astro';
 ---
 
 <Layout banner={false}
   title="The Neighborhood"
   description="Meet ConVo Neighborhood: our mission, the people we work with and the platforms we are building."
 >
-  <PageHeader character="woman-studio-chair"
+  <PageHeader
     label="The Neighborhood"
     title="ConVo is a conversation."
     lede={`“${site.slogan}”`}
   />
+
+  <section class="section on-orange" aria-labelledby="words-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="words-title">Everyone here has a name.</h2>
+        <p class="lede">These are the words we use for the people in our neighborhood.</p>
+      </div>
+      <dl class="terms">
+        {terms.map((t) => (
+          <div class="term">
+            <dt>{t.word}</dt>
+            <dd>{t.meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 
   <section class="section" aria-labelledby="mission-title">
     <div class="wrap story">
@@ -44,23 +63,6 @@ import { site } from '../site.js';
     </div>
   </section>
 
-  <section class="section on-orange" aria-labelledby="words-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="words-title">Everyone here has a name.</h2>
-        <p class="lede">These are the words we use for the people in our neighborhood.</p>
-      </div>
-      <dl class="terms">
-        {terms.map((t) => (
-          <div class="term">
-            <dt>{t.word}</dt>
-            <dd>{t.meaning}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-
   <section class="section" aria-labelledby="platforms-title">
     <div class="wrap">
       <div class="section-head">
@@ -75,14 +77,16 @@ import { site } from '../site.js';
         <li class="sticker platform">
           <BouncingLogo src="/images/a-box-of-businesses-logo.webp" alt="A Box of Businesses logo" width={419} height={390} />
           <h3>A Box of Businesses</h3>
-          <p>A home for business opportunities, company information and business development resources.</p>
-          <p class="status">Coming soon</p>
+          <p>A home for business opportunities. Browse businesses looking for owners and partners, read company profiles and find tools to grow your own.</p>
+          <p class="status">{launch.label}</p>
+          <WaitList what="A Box of Businesses" />
         </li>
         <li class="sticker platform">
           <BouncingLogo src="/images/another-showroom-logo.webp" alt="Another Showroom logo" width={453} height={313} wide late />
           <h3>Another Showroom</h3>
-          <p>A stage for brand presentations, creative showcases and promotional business content.</p>
-          <p class="status">Coming soon</p>
+          <p>A live showcase channel. Watch products, services and businesses presented on air, or book a showcase for your own.</p>
+          <p class="status">{launch.label}</p>
+          <WaitList what="Another Showroom" />
         </li>
       </ul>
     </div>
@@ -179,7 +183,7 @@ import { site } from '../site.js';
 
   .platform {
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
     justify-items: center;
     padding: clamp(8px, 1.4vw, 16px) clamp(8px, 1.4vw, 16px) clamp(16px, 2vw, 24px);
     text-align: center;
@@ -200,7 +204,7 @@ import { site } from '../site.js';
 
   .status {
     display: inline-block;
-    margin: 0 !important;
+    margin: 0 0 12px !important;
     padding: 4px 14px !important;
     white-space: nowrap;
     font-family: var(--font-label);
@@ -211,6 +215,8 @@ import { site } from '../site.js';
     border: 0;
     border-radius: var(--radius-pill);
   }
+
+  @media (max-width: 700px) { .terms, .platforms { grid-template-columns: 1fr; } }
 
   .join {
     display: grid;

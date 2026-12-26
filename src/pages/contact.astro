@@ -28,7 +28,7 @@ const topics = [
   title="Contact"
   description="Start a conversation with ConVo Neighborhood. Call (404) 579-5849 or send us a message."
 >
-  <PageHeader character="consultant-chat"
+  <PageHeader
     label="Contact"
     title="Let’s start a conversation."
     lede="Call, email or send a message below. Tell us where you are and where you want to be, and we will get back to you with next steps."
@@ -37,19 +37,19 @@ const topics = [
   <section class="section">
     <div class="wrap contact-grid">
       <div class="ways">
-        <a class="way sticker" href={site.phoneHref} data-call>
+        <a class="way" href={site.phoneHref} data-call>
           <span class="way-label">Call or text</span>
           <span class="way-value">{site.phoneDisplay}</span>
         </a>
-        <a class="way sticker" href={`mailto:${site.email}`}>
+        <a class="way" href={`mailto:${site.email}`}>
           <span class="way-label">Email</span>
           <span class="way-value email">{site.email.split('@')[0]}<wbr />@{site.email.split('@')[1]}</span>
         </a>
-        <div class="way sticker static">
+        <div class="way">
           <span class="way-label">Where we work</span>
           <span class="way-value">Remote, worldwide</span>
         </div>
-        <div class="way sticker static">
+        <div class="way">
           <span class="way-label">Business mailing address</span>
           <span class="way-value">{site.mailingStreet ? `${site.mailingStreet}, ` : ''}{site.mailingCity}</span>
           <span class="way-note">Mail only. We do not have a walk-in office.</span>
@@ -151,70 +151,24 @@ const topics = [
 </script>
 
 <style>
-  .contact-grid {
-    display: grid;
-    gap: clamp(16px, 2.4vw, 28px);
-  }
-
-  .ways {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(10px, 1.6vw, 18px);
-  }
-
-  .way {
-    display: grid;
-    align-content: start;
-    gap: 4px;
-    padding: 16px;
-    background: var(--cream);
-    color: var(--espresso);
-    text-decoration: none;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  a.way:hover {
-    color: var(--espresso);
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--orange);
-  }
-
-  .way-label {
-    font-family: var(--font-label);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--sunset-deep);
-  }
-
-  .way-value {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  .way-note {
-    font-size: 0.82rem;
-    color: var(--brown-soft);
-  }
-
-  .way-value.email {
-    font-size: clamp(0.82rem, 0.72rem + 0.3vw, 0.98rem);
-    line-height: 1.5;
-  }
+  /* One narrow column: ways to reach us, then the form. */
+  .contact-grid { display: grid; gap: 18px; max-width: 600px; }
+  .ways { display: grid; background: #fff; border-radius: 20px; box-shadow: var(--pop); overflow: hidden; }
+  .way { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: baseline; gap: 2px 14px; padding: 11px 20px; color: var(--espresso); text-decoration: none; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .way + .way { border-top: 1px solid #f3e6dc; }
+  a.way:hover { background: var(--paper); color: var(--espresso); }
+  .way-label { font-size: 0.9rem; font-weight: 700; color: var(--sunset-deep); }
+  .way-value { font-weight: 700; overflow-wrap: anywhere; }
+  .way-note { grid-column: 2; font-size: 0.86rem; color: var(--brown-soft); }
 
   .form {
     width: 100%;
-    max-width: 760px;
-    margin-inline: auto;
-    padding: clamp(18px, 3vw, 34px);
+    padding: clamp(16px, 2.4vw, 24px);
     background: var(--paper);
   }
 
   .form h2 {
-    font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.4rem);
+    font-size: 1.5rem;
   }
 
   .form-help {
@@ -223,8 +177,8 @@ const topics = [
 
   .field {
     display: grid;
-    gap: 8px;
-    margin-bottom: 20px;
+    gap: 5px;
+    margin-bottom: 14px;
   }
 
   label {
@@ -241,8 +195,8 @@ const topics = [
     background: var(--cream);
     border: 2px solid var(--espresso);
     border-radius: 14px;
-    padding: 12px 14px;
-    min-height: 50px;
+    padding: 9px 12px;
+    min-height: 46px;
   }
 
   textarea {
@@ -280,17 +234,5 @@ const topics = [
     border-radius: 12px;
   }
 
-  @media (max-width: 860px) {
-    .ways {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .way {
-      padding: 12px;
-    }
-
-    .way-value {
-      font-size: 1rem;
-    }
-  }
+  @media (max-width: 420px) { .way { grid-template-columns: 1fr; } .way-note { grid-column: 1; } }
 </style>
