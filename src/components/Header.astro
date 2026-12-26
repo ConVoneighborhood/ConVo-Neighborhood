@@ -1,4 +1,5 @@
 ---
+import LongKey from './LongKey.astro';
 import { nav, logo, site } from '../site.js';
 import PhoneLink from './PhoneLink.astro';
 
@@ -34,10 +35,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
       ))}
     </ul>
     <a class="btn btn-primary" href="/contact/" data-call>Talk To A Business Consultant!</a>
-    <a class="key-tag" href="/register">
-      <img src="/images/side/digital-key.webp" alt="" width="282" height="300" />
-      <span>Create Digital Key</span>
-    </a>
+    <LongKey class="menu-key" />
     <a class="wrench" href="/build/" aria-current={path === '/build/' ? 'page' : undefined}>
       <svg viewBox="0 0 400 70" aria-hidden="true" focusable="false">
         <defs>
@@ -283,42 +281,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     color: var(--sunset-deep);
   }
 
-  /* "Create Digital Key": our gold key on a dark key tag. The same key marks sign-up everywhere on the site. */
-  .site-nav a.key-tag {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 54px;
-    margin-top: 12px;
-    padding: 8px 18px 8px 74px;
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 1.08rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: #ffe3a0;
-    background: linear-gradient(180deg, #4a3425, var(--espresso));
-    border-radius: 14px;
-    box-shadow: 0 6px 14px rgba(47, 34, 25, 0.3), inset 0 0 0 2px rgba(246, 213, 138, 0.55);
-    transition: transform 0.15s ease;
-  }
-
-  .key-tag img {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    width: 58px;
-    height: auto;
-    transform: translateY(-50%);
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
-    transition: transform 0.2s ease;
-  }
-
-  .site-nav a.key-tag:hover,
-  .site-nav a.key-tag:focus-visible { color: #fff; transform: translateY(-1px) scale(1.02); }
-  .key-tag:hover img { transform: translateY(-50%) rotate(-14deg); }
+  .site-nav :global(.menu-key) { margin-top: 12px; }
 
   /* "Build Your Order" is a silver wrench with the words set into its handle. */
   .site-nav a.wrench {
@@ -458,9 +421,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     .site-nav { padding-block: 4px 10px; }
     .site-nav ul { margin-bottom: 8px; }
     .site-nav ul a { padding-block: 6px; line-height: 1.35; }
-    .site-nav a.key-tag, .site-nav a.wrench { margin-top: 7px; }
-    .site-nav a.key-tag { min-height: 46px; padding-block: 4px; }
-    .key-tag img { width: 48px; }
+    .site-nav :global(.menu-key), .site-nav a.wrench { margin-top: 6px; }
     .site-nav a.golden-ticket { margin-top: 7px; padding-block: 8px; }
     .site-nav .btn { padding-block: 8px; }
   }
@@ -469,7 +430,5 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
   @media (max-height: 480px) and (min-width: 600px) {
     .site-nav { display: grid; grid-template-columns: 1fr 236px; column-gap: 22px; align-content: start; width: min(720px, calc(100vw - 16px)); }
     .site-nav ul { grid-row: 1 / span 4; }
-    .site-nav a.key-tag { padding-left: 62px; font-size: 0.86rem; letter-spacing: 0.02em; }
-    .key-tag img { left: 8px; width: 44px; }
   }
 </style>

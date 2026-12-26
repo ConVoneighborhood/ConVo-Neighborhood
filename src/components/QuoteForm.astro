@@ -1,0 +1,171 @@
+---
+// "Request a quote": opens right on the page. One drop-down picks the kind of request, and the questions follow it.
+// Requests are saved to the portal's Website inbox, marked for the Financial Literacy department.
+import { services } from '../content.js';
+import { site } from '../site.js';
+interface Props {
+  /** What is already picked: 'project', 'host', 'plan' or a service id. */
+  pick?: string;
+  label?: string;
+  open?: boolean;
+}
+const { pick = '', label = 'Request a quote', open = false } = Astro.props;
+const list = services.filter((s) => !s.comingSoon);
+const budgets = ['Not sure yet', 'Under $1,000', '$1,000 to $5,000', '$5,000 to $10,000', '$10,000 to $25,000', 'More than $25,000'];
+---
+
+<details class="quote" id="quote" open={open}>
+  <summary class="btn btn-primary">{label}</summary>
+  <form class="quote-form" data-email={site.email} novalidate>
+    <label class="full">What do you need a quote for?
+      <select name="need" required>
+        <option value="" selected={!pick}>Choose one</option>
+        <optgroup label="Bigger projects and events">
+          <option value="project" selected={pick === 'project'}>A big project with several services</option>
+          <option value="host" selected={pick === 'host'}>An event you want us to host</option>
+          <option value="plan" selected={pick === 'plan'}>Help planning my own event</option>
+        </optgroup>
+        <optgroup label="One of our services">
+          {list.map((s) => <option value={s.id} selected={pick === s.id}>{s.name}</option>)}
+        </optgroup>
+        <option value="other">Something else</option>
+      </select>
+    </label>
+
+    <fieldset data-for="project" hidden>
+      <legend>Which services do you need? Pick all that fit.</legend>
+      <div class="checks">{list.map((s) => <label class="check"><input type="checkbox" name="services" value={s.name} /> <span>{s.name}</span></label>)}</div>
+    </fieldset>
+
+    <p class="note full" data-for="host" hidden>You hire us, and we host the event for you.</p>
+    <p class="note full" data-for="plan" hidden>It’s your event. You hire us to help you plan it.</p>
+    <fieldset data-for="plan" hidden>
+      <legend>What do you need help with?</legend>
+      <div class="checks">{['Planning and schedule', 'Budget', 'Branding and invitations', 'Getting the word out', 'Help on the day'].map((t) => <label class="check"><input type="checkbox" name="help" value={t} /> <span>{t}</span></label>)}</div>
+    </fieldset>
+    <div class="row" data-for="host plan" hidden>
+      <label>What kind of event?<input name="kind" placeholder="Workshop, dinner, conference, launch…" /></label>
+      <label>How many people?<input name="guests" inputmode="numeric" placeholder="About 50" /></label>
+    </div>
+    <div class="row" data-for="host plan" hidden>
+      <label>Event date<input name="date" type="date" /></label>
+      <label>Where?<input name="place" placeholder="City or online" /></label>
+    </div>
+
+    <label class="full">Tell us about it<textarea name="details" rows="4" required></textarea></label>
+    <div class="row">
+      <label>Your budget<select name="budget">{budgets.map((b) => <option>{b}</option>)}</select></label>
+      <label data-not="host plan">When do you need it?<input name="when" placeholder="Next month, by spring…" /></label>
+    </div>
+    <div class="row">
+      <label>Your name<input name="name" autocomplete="name" required /></label>
+      <label>Business or group (optional)<input name="business" autocomplete="organization" /></label>
+    </div>
+    <div class="row">
+      <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+      <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+    </div>
+    <p class="err" role="alert" hidden></p>
+    <button class="btn btn-primary send" type="submit">Send my quote request</button>
+    <p class="fine">Goes to our Financial Literacy department. Please don’t send bank or card numbers.</p>
+    <p class="form-status" role="status" hidden></p>
+  </form>
+</details>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('details.quote').forEach((box) => {
+    const form = box.querySelector('form')!;
+    const need = form.elements.namedItem('need') as HTMLSelectElement;
+    const err = form.querySelector<HTMLElement>('.err')!;
+    const shown = (el: HTMLElement) => (el.dataset.for ? el.dataset.for.split(' ').includes(need.value) : !el.dataset.not!.split(' ').includes(need.value));
+    const parts = [...form.querySelectorAll<HTMLElement>('[data-for], [data-not]')];
+    const draw = () => parts.forEach((el) => { el.hidden = !shown(el); });
+    need.addEventListener('change', draw);
+    form.addEventListener('reset', () => setTimeout(draw));
+    window.addEventListener('pageshow', draw);
+    draw();
+
+    // Links to #quote open the form. data-quote on the link picks the kind of request.
+    const reveal = (pick?: string) => {
+      box.open = true;
+      if (pick) { need.value = pick; draw(); }
+      box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      need.focus({ preventScroll: true });
+    };
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#quote"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); reveal(a.dataset.quote); }));
+    if (location.hash === '#quote') reveal();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const v = (k: string) => String(d.get(k) || '').trim();
+      const bad: [string, string][] = [];
+      if (!v('need')) bad.push(['need', 'what you need a quote for']);
+      if (!v('details')) bad.push(['details', 'a few words about it']);
+      if (!v('name')) bad.push(['name', 'your name']);
+      if (!/^\S+@\S+\.\S+$/.test(v('email'))) bad.push(['email', 'a valid email']);
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      err.hidden = !bad.length;
+      if (bad.length) {
+        const t = bad.map((b) => b[1]);
+        err.textContent = `Please add ${t.length > 1 ? `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}` : t[0]}.`;
+        bad.forEach(([k]) => (form.elements.namedItem(k) as HTMLElement).setAttribute('aria-invalid', 'true'));
+        (form.elements.namedItem(bad[0][0]) as HTMLElement).focus();
+        return;
+      }
+      const what = need.selectedOptions[0].textContent!.trim();
+      const event = ['host', 'plan'].includes(need.value);
+      const rows: [string, string][] = [
+        ['Department', 'Financial Literacy'],
+        ['Quote for', what],
+        ...(need.value === 'project' ? [['Services', d.getAll('services').join(', ')]] as [string, string][] : []),
+        ...(need.value === 'plan' ? [['Help with', d.getAll('help').join(', ')]] as [string, string][] : []),
+        ...(event ? [['Event', v('kind')], ['People', v('guests')], ['Date', v('date')], ['Where', v('place')]] as [string, string][] : [['Needed by', v('when')]] as [string, string][]),
+        ['Budget', v('budget')],
+        ['Business', v('business')],
+        ['Sent from', location.pathname],
+      ];
+      const body = `${rows.filter((r) => r[1]).map((r) => r.join(': ')).join('\n')}\n\n${v('details')}`;
+      const subject = `Financial Literacy · Quote request: ${what}`;
+      await (window as any).cvnSubmit(form, form.querySelector('.form-status'), 'contact',
+        { name: v('name'), email: v('email'), phone: v('phone'), subject, body },
+        'Thank you! Your quote request is with our Financial Literacy department. We will reply by email.',
+        `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${v('name')}\nEmail: ${v('email')}\nPhone: ${v('phone')}\n${body}`)}`);
+    });
+  });
+</script>
+
+<style>
+  .quote { scroll-margin-top: 140px; }
+  summary { display: inline-flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; width: 9px; height: 9px; margin-top: -4px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.2s ease; }
+  .quote[open] summary::after { margin-top: 5px; transform: rotate(-135deg); }
+  .quote-form {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+    margin-top: 16px;
+    padding: clamp(16px, 2.6vw, 28px);
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: var(--pop);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  [hidden] { display: none !important; }
+  label, legend { display: grid; align-content: start; gap: 5px; font-weight: 700; font-size: 0.94rem; color: var(--espresso); }
+  input, select, textarea { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; font: inherit; font-weight: 400; font-size: 1rem; color: var(--espresso); background: #fff; border: 2px solid #b79c88; border-radius: 10px; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  [aria-invalid='true'] { border-color: #a3260f; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .check { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; font-weight: 600; font-size: 0.9rem; background: var(--paper); border-radius: 99px; cursor: pointer; }
+  .check input { width: auto; min-height: 0; accent-color: var(--header-orange); }
+  .check:has(input:checked) { background: var(--light-gold); }
+  .note { margin: 0; padding: 10px 14px; font-weight: 700; background: var(--paper); border-radius: 10px; }
+  .send { justify-self: start; }
+  .fine { margin: 0; font-size: 0.86rem; color: var(--ink-soft); }
+  .err { margin: 0; font-weight: 700; color: #a3260f; }
+  .form-status { margin: 0; font-weight: 700; }
+  @media (max-width: 600px) { .row { grid-template-columns: minmax(0, 1fr); } .send { justify-self: stretch; } .quote-form { margin-right: 0; } }
+</style>

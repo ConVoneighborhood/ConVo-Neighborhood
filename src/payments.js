@@ -42,7 +42,3 @@ export function checkoutHref(service, tier, cycle) {
   const q = new URLSearchParams({ topic: 'order', service: service.name, tier: `${tier.name} ($${tier.price.toLocaleString('en-US')})` });
   return `/contact/?${q}`;
 }
-
-export function quoteHref(service) {
-  return `/contact/?${new URLSearchParams({ topic: 'quote', service: service.name })}`;
-}

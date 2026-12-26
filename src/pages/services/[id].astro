@@ -7,7 +7,8 @@ import VideoEmbed from '../../components/VideoEmbed.astro';
 import { site } from '../../site.js';
 import PricingDialog from '../../components/PricingDialog.astro';
 import { services as everyService, managementPlans, billingCycles } from '../../content.js';
-import { checkoutHref, quoteHref } from '../../payments.js';
+import { checkoutHref } from '../../payments.js';
+import QuoteForm from '../../components/QuoteForm.astro';
 
 export function getStaticPaths() {
   const services = everyService.filter((s) => !s.external && !s.locked);
@@ -141,13 +142,19 @@ const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
           ))}
         </ul>
       ) : (
-        <a class="btn btn-primary" href={quoteHref(s)}>Request a quote</a>
+        <QuoteForm pick={s.id} />
       )}
 
       <div class="btn-row">
         {!s.comingSoon && <a class="btn btn-dark" href={`/build/#${s.tiers ? s.id : 'shop'}`}>{s.id === 'website' ? 'Pick my own pages' : 'Add to an order'}</a>}
         <PricingDialog label="Compare all prices" />
       </div>
+      {s.tiers && !s.comingSoon && (
+        <div class="bigger">
+          <p><strong>Planning something bigger?</strong> Ask for a quote on several services, a large project or an event.</p>
+          <QuoteForm pick="project" />
+        </div>
+      )}
     </div>
   </section>
 
@@ -190,6 +197,9 @@ const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
 </script>
 
 <style>
+  .bigger { margin-top: 30px; }
+  .bigger p { margin: 0 0 12px; }
+
   .head {
     display: grid;
     justify-items: center;
