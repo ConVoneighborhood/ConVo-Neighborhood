@@ -62,6 +62,7 @@ export default async function RootLayout({ children }) {
                 {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Cafe</a>}
                 {team && <a href="/workspace">Google desk</a>}
                 {team && <a href="/claude">Claude desk</a>}
+                {team && <a href="/goals">My goals</a>}
                 {team && <a href="/typing">Typing Room</a>}
                 {isDesk(profile) && <a href="/checklists">Checklists</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
