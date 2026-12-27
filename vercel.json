@@ -270,6 +270,14 @@
     {
       "source": "/api/claude",
       "destination": "https://convo-neighborhood-portal.vercel.app/api/claude"
+    },
+    {
+      "source": "/goals",
+      "destination": "https://convo-neighborhood-portal.vercel.app/goals"
+    },
+    {
+      "source": "/goals/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/goals/:path*"
     }
   ],
   "redirects": [
