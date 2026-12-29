@@ -4,6 +4,8 @@ import { label, theme, isStaff, isDesk, isMaster, STATUS_TEXT } from '@/lib/role
 import { STAGES } from '@/lib/career';
 import GoogleDesk from '@/components/GoogleDesk';
 import { deskData } from '@/lib/googleDesk';
+import ReleaseFeed from '@/components/ReleaseFeed';
+import { sortReleases } from '@/lib/releases';
 import { PROJECT_STATUS, money, day, when, pillFor } from '@/lib/projects';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +33,9 @@ export default async function Dashboard() {
     const { data } = await supabase.from('profiles').select('status,account_type,paying');
     desk = { pending: (data || []).filter((p) => p.status === 'pending').length, members: (data || []).length };
   }
+  // The release feed is part of every member's home portal: Neighbors, Job Seekers, Kinfolk and Residents.
+  const member = ok && !isDesk(profile) && ['neighbor', 'job_seeker', 'kinfolk', 'resident'].includes(profile.account_type);
+  const releases = member ? sortReleases((await supabase.from('cvn_releases').select('*').eq('visible', true)).data) : [];
   const { data: team } = ok ? await supabase.rpc('cafe_team') : { data: false };
   const google = team ? await deskData(supabase) : null;
   let porch = null;
@@ -121,6 +126,8 @@ export default async function Dashboard() {
           {profile.account_type === 'resident' && profile.status === 'pending' && <p>While you wait, complete <b>Stage 1: Welcome to the Neighborhood</b>, starting with your Contractor Application. <a className="btn" href="/onboarding">Start Stage 1</a></p>}
         </div>
       )}
+
+      {member && <ReleaseFeed rows={releases} />}
 
       {ok && (
         <div className="grid">
@@ -237,6 +244,8 @@ export default async function Dashboard() {
           )}
           <a href="/messages" className="card project-card" style={{ borderTop: '6px solid #2f6fd1' }}><h3>💬 Messages & meetings</h3><p className="muted">Chat, video call and meet with the Neighborhood, right here.</p></a>
           {team && <a href="/cafe" className="card project-card" style={{ borderTop: '6px solid #6b3f1d' }}><h3>☕ Study Hall Cafe</h3><p className="muted">Every CVN book, live voice rooms, and a room with a board for each department.</p></a>}
+          <a href="/referrals/ads" className="card project-card" style={{ borderTop: '6px solid #ec6d36' }}><h3>📣 Ad Studio</h3><p className="muted">Ready-made pictures and videos with your referral code on them.</p></a>
+          {isDesk(profile) && <a href="/releases" className="card project-card" style={{ borderTop: '6px solid #e8701a' }}><h3>🗓 Release calendar</h3><p className="muted">Set opening dates and choose what members can see.</p></a>}
           <a href="/shop" className="card project-card" style={{ borderTop: '6px solid #e8701a' }}><h3>🛍 Services</h3><p className="muted">Everything CVN offers is open to you. Request what you need.</p></a>
           <a href="/business" className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🏪 Business Packaging</h3><p className="muted">Think for the future: build your own business or side hustle with CVN.</p></a>
           <div className="card"><h3>Notifications</h3><p className="muted">Approvals, messages and updates.</p><p><a className="btn ghost" href="/notifications">View</a></p></div>

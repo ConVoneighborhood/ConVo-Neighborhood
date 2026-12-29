@@ -26,8 +26,15 @@ async function stripeList(key: string, path: string, params: Record<string, stri
 }
 
 Deno.serve(async () => {
-  const key = Deno.env.get("STRIPE_REFERRAL_KEY");
+  // Copying a key can pick up spaces, line breaks, quotes or invisible characters; keep only what a Stripe key can contain.
+  const raw = Deno.env.get("STRIPE_REFERRAL_KEY") || "";
+  const key = raw.replace(/[^A-Za-z0-9_]/g, "");
   if (!key) return json({ configured: false, message: "Add the STRIPE_REFERRAL_KEY secret to turn on automatic referral tracking." });
+  if (!/^(rk|sk)_(live|test)_[A-Za-z0-9]{20,}$/.test(key)) {
+    // Describe the shape only, never the key itself.
+    return json({ configured: true, ok: false, error: "The saved secret does not look like a Stripe secret or restricted key.",
+      shape: { length: key.length, startsWith: key.slice(0, 3), removedCharacters: raw.length - key.length } }, 400);
+  }
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   const { data: setting } = await db.from("cvn_settings").select("value").eq("key", "referral_sync").maybeSingle();
@@ -42,7 +49,8 @@ Deno.serve(async () => {
     // 1. New checkouts that carried a referral code.
     const sessions = await stripeList(key, "checkout/sessions", { "created[gte]": String(since), status: "complete" });
     for (const s of sessions) {
-      const code = String(s.client_reference_id || "").toLowerCase();
+      // "<code>" or "<code>__web_..." (the second part lists the pages picked for a website order).
+      const code = String(s.client_reference_id || s.metadata?.referral_code || "").toLowerCase().split("__")[0];
       const codeId = byCode.get(code);
       if (!codeId || s.payment_status === "unpaid") continue;
       const { error } = await db.from("referral_events").insert({

@@ -54,6 +54,7 @@ export default async function Referrals() {
           <>
             {myCode.status === 'retired' && <p role="alert" style={{ color: 'var(--bad)', fontWeight: 700 }}>This code has been retired.</p>}
             <ShareCode code={myCode.code} />
+            {myCode.status === 'active' && <p><a className="btn gold" href="/referrals/ads">📣 Get my picture and video ads</a></p>}
             {myStats && (
               <div className="ref-stats">
                 <div><strong>{myStats.visits}</strong><span>visits</span></div>
@@ -76,12 +77,12 @@ export default async function Referrals() {
           <ol>
             <li>Share one of your links, or tell people your code.</li>
             <li>When someone opens your link, our website remembers your code for 30 days.</li>
-            <li>If they create a digital key, it is credited to you.</li>
-            <li>Every time they pay for a product or service, you earn <strong>{percent}% of that payment</strong>. Managed plans pay you again every month, quarter or year they renew.</li>
+            <li>If they sign up or send us a message or quote request, it shows here as yours.</li>
+            <li>Every time they pay for a product or service, you earn <strong>{percent}% of that payment</strong>. Managed plans pay you again every month, quarter or year they renew. Portal invoices count too.</li>
             <li>It works across every CVN platform that takes payment through the firm. If a platform is sold, codes keep working with its new owner's payment system.</li>
             <li>Rewards show here as pending, then approved, then paid.</li>
           </ol>
-          <p className="muted">Codes are for <Term t="neighbor">Neighbors</Term>, <Term t="kinfolk">Kinfolk</Term> and <Term t="resident">Residents</Term>. Referral rewards are separate from ownership or shares in the firm unless a signed agreement says otherwise.</p>
+          <p className="muted">Codes are for <Term t="neighbor">Neighbors</Term>, <Term t="kinfolk">Kinfolk</Term> and <Term t="resident">Residents</Term>. Referral rewards are separate from ownership or shares in the firm unless a signed agreement says otherwise. <a href="/terms/#referrals">Full referral terms</a></p>
         </details>
       </section>
 

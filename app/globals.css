@@ -475,3 +475,22 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
 .gdesk-list button { display: grid; width: 100%; padding: 9px 12px; font: inherit; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 10px; cursor: pointer; } .gdesk-list button:hover, .gdesk-list button[aria-pressed="true"] { background: #fde7c8; } .gdesk-list small { color: var(--muted); }
 .gdesk-empty { display: grid; place-items: center; height: 100%; min-height: 220px; margin: 0; color: var(--muted); background: #f6efe8; border-radius: 18px; } .gdesk.full .station-frame { height: 82vh; }
 @media (max-width: 800px) { .gdesk-body { grid-template-columns: 1fr; } .gdesk-list { max-height: 260px; } }
+
+/* Release calendar: the feed that drifts from top to bottom, and the catalog */
+.feed-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; } .feed-top h2 { margin: 0; }
+.feed-window { height: 340px; overflow: hidden; background: #fff7ef; border-radius: 14px; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+.feed-track { animation: feed-down linear infinite; } .feed-window:hover .feed-track, .feed-window:focus-within .feed-track, .feed-window.paused .feed-track { animation-play-state: paused; }
+@keyframes feed-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.feed-window ul { margin: 0; padding: 0 12px; list-style: none; }
+.feed-item { display: flex; gap: 14px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.feed-item img { flex: none; width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; } .feed-item div { display: grid; justify-items: start; gap: 3px; min-width: 0; } .feed-item small { color: var(--muted); }
+.rel-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #fff7ef; border-radius: 12px; margin-bottom: 10px; } .rel-card h3 { margin-top: 8px; }
+.rel-check { display: flex; gap: 10px; align-items: flex-start; } .rel-check input { flex: none; width: 20px; min-height: 0; height: 20px; margin: 2px 0 0; }
+@media (prefers-reduced-motion: reduce) { .feed-track { animation: none; } .feed-copy, .feed-pause { display: none; } .feed-window { overflow-y: auto; -webkit-mask-image: none; mask-image: none; } }
+
+/* Ad Studio */
+.studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; } .studio h2 { margin: 18px 0 8px; font-size: 1.15rem; } .studio h2:first-child { margin-top: 0; }
+.studio-view { position: sticky; top: 14px; display: grid; justify-items: center; } .studio-view canvas { max-width: 100%; max-height: 76vh; width: auto; height: auto; border-radius: 16px; box-shadow: 0 12px 30px rgba(42, 26, 12, .28); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 44px; padding: 8px 14px; font: 700 .92rem var(--font-body, inherit); color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 99px; cursor: pointer; } .chips button[aria-pressed="true"] { color: #fff; background: var(--rust); border-color: var(--rust); }
+.own { margin-top: 14px; padding: 4px 16px 14px; background: #fff7ef; border-radius: 14px; } .say { margin-top: 14px; }
+@media (max-width: 800px) { .studio { grid-template-columns: 1fr; } .studio-view { position: static; order: -1; } .studio-view canvas { max-height: 56vh; } }
