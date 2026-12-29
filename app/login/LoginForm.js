@@ -47,7 +47,7 @@ export default function LoginForm({ next, message, type: startType, provider }) 
     ? 'Accounts are coming soon. Join the waiting list and we will reach out.' : message;
 
   return (
-    <AuthPanel lottie="digital-key" title="Neighborhood Portal" heading={teamOpen ? 'Team sign-in' : 'Get your digital key'}
+    <AuthPanel lottie="digital-key" title="Neighborhood Portal" heading={teamOpen ? 'Team sign-in' : 'Join the waiting list'}
       lede="Your own portal for projects, partnerships and work with ConVo Neighborhood.">
       <div className="auth-switch" role="group" aria-label="Choose how to continue">
         <button type="button" aria-pressed={!teamOpen} onClick={() => setTeamOpen(false)}>Waiting list</button>

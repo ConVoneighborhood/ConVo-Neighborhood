@@ -79,7 +79,7 @@ export default async function RootLayout({ children }) {
                 <a href="/contact/">Contact</a>
                 <a href="tel:+14045795849" className="nav-call" aria-label="Call or text (404) 579-5849">📞 <span>(404) 579-5849</span></a>
                 <a href="/login">Log in</a>
-                <a href="/register" className="btn" style={{ padding: '6px 16px' }}>Create digital key</a>
+                <a href="/register" className="btn" style={{ padding: '6px 16px' }}>Sign up</a>
               </nav>
             )}
           </div>
@@ -101,7 +101,7 @@ export default async function RootLayout({ children }) {
               </a>
               <ul className="foot-contact">
                 <li><a href={`mailto:${firm?.email || 'convoneighborhood@gmail.com'}`}>{firm?.email || 'convoneighborhood@gmail.com'}</a></li>
-                <li>Brand and Digital Consultancy serving contractors, brand ambassadors and partners worldwide</li>
+                <li>Brand and Digital Consultancy serving business owners, job seekers, contractors and partners worldwide</li>
                 <li>Business mailing address: Austin, TX (mail only)</li>
               </ul>
             </div>

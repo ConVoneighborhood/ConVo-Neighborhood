@@ -3,7 +3,7 @@
   // Company terms explained on hover (computers) or tap (phones), everywhere they appear on the page.
   const TERMS = [
     [/\b(Neighbou?rs?)\b/g, 'Neighbors are our customers, prospects and clients: anyone who comes to us for a product, service or project.'],
-    [/\b(Kinfolks?)\b/g, 'Kinfolk are our partners and brand ambassadors: people who represent ConVo Neighborhood and introduce new business.'],
+    [/\b(Kinfolks?)\b/g, 'Kinfolk are our partners: people who build with ConVo Neighborhood and introduce new business.'],
     [/\b(Residents?)\b/g, 'Residents are our contractors: independent professionals who do the work with us.'],
   ];
   const SKIP = 'a,button,input,textarea,select,option,code,pre,script,style,svg,label,[contenteditable],.cvn-term,.cvn-tip,[data-no-terms]';
