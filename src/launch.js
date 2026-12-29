@@ -1,12 +1,19 @@
 // Everything marked "coming soon", in one place. Change the date here and it changes across the site.
 export const launch = { iso: '2027-01-10', short: 'January 10', long: 'January 10, 2027', label: 'Opening by January 10' };
 
+// Brands that open on their own date. Anything not listed here uses the date above.
+const dates = {
+  abob: { short: 'January 31', long: 'January 31, 2027', label: 'Opening January 31, 2027' },
+  'another-showroom': { short: 'March 1', long: 'March 1, 2027', label: 'Opening March 1, 2027' },
+};
+export const launchFor = (id) => dates[id] ?? launch;
+
 // what: what it is. who: who it is for. get: what you will be able to do.
 export const upcoming = [
   {
-    id: 'digital-key', name: 'Digital Keys', image: '/images/side/digital-key.webp',
-    what: 'Your own login to the Neighborhood Portal.',
-    who: 'Neighbors, Kinfolk, Residents and Job Seekers.',
+    id: 'digital-key', name: 'Your Place in the Neighborhood', image: '/images/side/digital-key.webp',
+    what: 'Your own way into the digital neighborhood. Anyone can sign up, at any level in life.',
+    who: 'People who want a job with us, a job somewhere else, help with a business, or a partnership.',
     get: ['Follow your projects and invoices', 'Message and meet with your team', 'Use our self-help tools for your business, venture or career'],
   },
   {

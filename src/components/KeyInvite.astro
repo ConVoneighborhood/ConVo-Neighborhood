@@ -1,26 +1,25 @@
 ---
-// "Create your digital key": the gold key inviting people to register, on most pages of the site.
-// The words change with the page. Digital keys are not open to everyone yet (/register is a waiting list),
-// so everything here says what a key WILL do. When keys open, update `soon` and the wording.
+// The gold key as a brand clue: no name on it, just an open invitation. Anyone, at any level in life, can join.
+// The words change with the page. /register is still a waiting list, so when accounts open, update `soon`.
 import BigKey from './BigKey.astro';
 
 import { launch } from '../launch.js';
-const soon = `Digital keys open by ${launch.long}. Register now to save your spot.`;
+const soon = `Tap the key to save your spot. Doors open by ${launch.long}.`;
 type Words = [title: string, body: string];
-const tools = 'It will open our self-help tools for your business, your venture and your career.';
+const everyone = 'Want a job with us? A job somewhere else that we help you find? Help with your business? A partnership? Come in. Every level of life is welcome.';
 const words: Record<string, Words> = {
-  '/': ['One key will open the whole Neighborhood.', `Investing in your business, your next venture or your career? Your digital key is how you become part of it. ${tools}`],
-  '/services/': ['Every client needs a key.', 'Your digital key will be the place to follow your projects, see your invoices and message your team.'],
-  '/build/': ['Building an order? Get your key too.', 'Your digital key will be the place to follow your projects, see your invoices and message your team.'],
-  '/how-we-work/': ['The conversation starts here. Your key keeps it going.', `After we talk, your digital key will keep you connected to the work. ${tools}`],
-  '/neighborhood/': ['Everyone in the Neighborhood gets a key.', 'Neighbors, Kinfolk, Residents and Job Seekers will each have a digital key that opens the right doors for them.'],
-  '/job-seekers/': ['Your next job has a key.', 'Your digital key will open your career plan, vision board, coaching sessions and application tracker.'],
-  '/careers/': ['Residents carry a key.', 'Your digital key will be your way into the Neighborhood: your training, your team and your work in one place.'],
-  '/events/': ['Keep growing after the event.', `The room is where it starts. Your digital key is how you stay part of it. ${tools}`],
-  '/support/': ['Help yourself, any time.', `Our team is here when you need us. Between conversations, your digital key will help you move forward. ${tools}`],
-  '/contact/': ['While you’re here, get your key.', `Your digital key is how you become part of the Neighborhood. ${tools}`],
+  '/': ['Anyone can join the Neighborhood.', everyone],
+  '/services/': ['Your business has a home here.', 'Just starting or already growing, you can join. Follow your projects, see your invoices and message your team in one place.'],
+  '/build/': ['Building an order? Come on in.', 'Anyone can join. Follow your projects, see your invoices and message your team in one place.'],
+  '/how-we-work/': ['The conversation starts here. Keep it going.', everyone],
+  '/neighborhood/': ['There is a place here for you.', everyone],
+  '/job-seekers/': ['Your next job starts here.', 'With us or somewhere else, we help you find it. Your career plan, vision board, coaching sessions and application tracker will all be inside.'],
+  '/careers/': ['Come work with us.', 'Your training, your team and your work will be in one place. Not the right fit? We can help you find a job outside of us, too.'],
+  '/events/': ['Keep growing after the event.', everyone],
+  '/support/': ['Help is always open to you.', everyone],
+  '/contact/': ['While you’re here, come on in.', everyone],
 };
-const fallback: Words = ['Get your key to the Neighborhood.', `Your digital key is how you become part of it. ${tools}`];
+const fallback: Words = ['Anyone can join the Neighborhood.', everyone];
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 // Legal pages, the price list, checkout and the ministry page stay focused on their own job.

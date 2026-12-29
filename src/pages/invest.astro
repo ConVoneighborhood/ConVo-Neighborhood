@@ -3,7 +3,8 @@
 import Layout from '../layouts/Layout.astro';
 import Lottie from '../components/Lottie.astro';
 import WaitList from '../components/WaitList.astro';
-import { launch } from '../launch.js';
+import { launchFor } from '../launch.js';
+const launch = launchFor('abob');
 
 const panels = [
   { lottie: 'invest', kicker: 'Chapter 1', title: 'Business opportunities', text: 'Browse businesses and ideas looking for owners, partners and backers, all in one box.', sfx: 'KA-CHING!' },
@@ -15,7 +16,7 @@ const crew = [
   ['Investors', 'Find businesses worth backing.'],
   ['Business owners', 'Get seen by the right people.'],
   ['Entrepreneurs', 'Find an opportunity to own.'],
-  ['Kinfolk', 'Our partners and brand ambassadors.'],
+  ['Kinfolk', 'Our partners.'],
 ];
 ---
 

@@ -2,7 +2,7 @@
 // What a coming-soon feature is, who it is for and what people will get, with the opening date and a quick waiting list.
 import Lottie from './Lottie.astro';
 import WaitList from './WaitList.astro';
-import { launch } from '../launch.js';
+import { launchFor } from '../launch.js';
 const { item } = Astro.props;
 ---
 
@@ -11,7 +11,7 @@ const { item } = Astro.props;
     {item.lottie ? <Lottie name={item.lottie} /> : <img src={item.image} alt="" loading="lazy" />}
   </div>
   <div>
-    <p class="when">{launch.label}</p>
+    <p class="when">{launchFor(item.id).label}</p>
     <h2>{item.name}</h2>
     <p class="what">{item.what}</p>
     <p><strong>Who it’s for:</strong> {item.who}</p>

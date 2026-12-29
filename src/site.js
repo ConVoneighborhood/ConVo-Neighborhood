@@ -6,7 +6,7 @@ export const site = {
   // What we are, shown under the business name in the header and everywhere the brand appears.
   tagline: 'Brand and Digital Consultancy',
   // Who we serve.
-  audience: 'Serving contractors, brand ambassadors and partners worldwide',
+  audience: 'Serving business owners, job seekers, contractors and partners worldwide',
   phoneDisplay: '(404) 579-5849',
   phoneIntl: '+1 (404) 579-5849',
   phoneHref: 'tel:+14045795849',
@@ -52,14 +52,14 @@ export const social = [
   { id: 'tiktok', label: 'TikTok', href: '' },
 ];
 
-// Hamburger menu, in the order it opens. Create Digital Key (our gold key), Build Your Order (the silver wrench) and Check Out
+// Hamburger menu, in the order it opens. The gold key (sign up, no words on it), Build Your Order (the silver wrench) and Check Out
 // (the golden ticket) are buttons under the list, in src/components/Header.astro.
 export const nav = [
   { href: '/', label: 'Home' },
   { href: '/how-we-work/', label: 'How We Work' },
   { href: '/neighborhood/', label: 'The Digital Neighborhood', caption: 'Neighbors: our clients' },
   { href: '/careers/', label: 'Residents', caption: 'Our contractors' },
-  { href: '/neighborhood/#join', label: 'Kinfolk', caption: 'Partners & ambassadors' },
+  { href: '/neighborhood/#join', label: 'Kinfolk', caption: 'Our partners' },
   { href: '/events/', label: 'Our Workshop' },
   { href: '/services/', label: 'Services' },
   { href: '/login', label: 'Neighborhood Portal' },
@@ -78,7 +78,7 @@ export const footerNav = [
   { href: '/neighborhood/', label: 'The Digital Neighborhood' },
   { href: '/events/', label: 'Our Workshop (Events)' },
   { href: '/login', label: 'Neighborhood Portal' },
-  { href: '/register', label: 'Create Digital Key' },
+  { href: '/register', label: 'Sign up for the Neighborhood' },
   { href: '/support/', label: 'Support' },
   { href: '/contact/', label: 'Contact' },
 ];

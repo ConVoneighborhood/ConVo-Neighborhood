@@ -6,7 +6,7 @@ import BouncingLogo from '../components/BouncingLogo.astro';
 import Lottie from '../components/Lottie.astro';
 import { terms } from '../content.js';
 import { site } from '../site.js';
-import { launch } from '../launch.js';
+import { launchFor } from '../launch.js';
 import WaitList from '../components/WaitList.astro';
 ---
 
@@ -78,14 +78,14 @@ import WaitList from '../components/WaitList.astro';
           <BouncingLogo src="/images/a-box-of-businesses-logo.webp" alt="A Box of Businesses logo" width={419} height={390} />
           <h3>A Box of Businesses</h3>
           <p>A home for business opportunities. Browse businesses looking for owners and partners, read company profiles and find tools to grow your own.</p>
-          <p class="status">{launch.label}</p>
+          <p class="status">{launchFor('abob').label}</p>
           <WaitList what="A Box of Businesses" />
         </li>
         <li class="sticker platform">
           <BouncingLogo src="/images/another-showroom-logo.webp" alt="Another Showroom logo" width={453} height={313} wide late />
           <h3>Another Showroom</h3>
           <p>A live showcase channel. Watch products, services and businesses presented on air, or book a showcase for your own.</p>
-          <p class="status">{launch.label}</p>
+          <p class="status">{launchFor('another-showroom').label}</p>
           <WaitList what="Another Showroom" />
         </li>
       </ul>
@@ -97,8 +97,8 @@ import WaitList from '../components/WaitList.astro';
         <p class="label">Join the Neighborhood</p>
         <h2 id="join-title">Become a Resident or a Kinfolk.</h2>
         <p class="lede">
-          We work with independent designers, developers, writers, marketers and consultants, and with partners and brand
-          ambassadors who want to grow with us.
+          We work with independent designers, developers, writers, marketers and consultants, and with partners
+          who want to grow with us.
         </p>
         <a class="btn btn-dark" href="/contact/?topic=join">Tell us about yourself</a>
     </div>
