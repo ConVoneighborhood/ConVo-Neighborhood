@@ -36,12 +36,18 @@ const SUPABASE_KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
     if (!saved) return;
     window.cvnRef = saved.code;
 
-    // Stripe checkout links carry the code so the sale can be credited.
+    // Stripe checkout links carry the code so the sale can be credited. A website order already carries the pages
+    // picked ("web_..."), so the code goes in front of it: "neighbor-3__web_home-about". (referral-sync reads the first part.)
+    const withCode = (u) => {
+      const now = u.searchParams.get('client_reference_id') || '';
+      const pages = now.includes('__') ? now.split('__')[1] : now.startsWith('web_') ? now : '';
+      u.searchParams.set('client_reference_id', (saved.code + (pages ? '__' + pages : '')).slice(0, 200));
+    };
     const tag = () => {
       document.querySelectorAll('a[href^="https://buy.stripe.com/"], [data-href^="https://buy.stripe.com/"]').forEach((el) => {
         const attr = el.hasAttribute('data-href') ? 'data-href' : 'href';
         const u = new URL(el.getAttribute(attr));
-        u.searchParams.set('client_reference_id', saved.code);
+        withCode(u);
         el.setAttribute(attr, u.toString());
       });
     };
@@ -52,7 +58,7 @@ const SUPABASE_KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
       const a = e.target && e.target.closest && e.target.closest('a[href^="https://buy.stripe.com/"]');
       if (a) {
         const u = new URL(a.href);
-        u.searchParams.set('client_reference_id', saved.code);
+        withCode(u);
         a.href = u.toString();
       }
       setTimeout(tag, 0);

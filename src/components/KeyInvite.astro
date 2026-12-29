@@ -4,7 +4,7 @@
 import BigKey from './BigKey.astro';
 
 import { launch } from '../launch.js';
-const soon = `Tap the key to save your spot. Doors open by ${launch.long}.`;
+const soon = `The ball is in your hands: tap the key and request yours any time. Doors open by ${launch.long}.`;
 type Words = [title: string, body: string];
 const everyone = 'Want a job with us? A job somewhere else that we help you find? Help with your business? A partnership? Come in. Every level of life is welcome.';
 const words: Record<string, Words> = {
@@ -34,6 +34,7 @@ const [title, body] = words[path] ?? (path.startsWith('/services/') ? words['/se
       <h2 id="key-invite-title">{title}</h2>
       <p>{body}</p>
       <p class="soon">{soon}</p>
+      <p class="fine">Anyone can request one. Some accounts may wait, or stay closed, while we finish our technical compliance checks.</p>
     </div>
   </section>
 )}
@@ -44,6 +45,7 @@ const [title, body] = words[path] ?? (path.startsWith('/services/') ? words['/se
   h2 { margin: 0 0 8px; }
   p { max-width: 60ch; margin: 0 auto; }
   .soon { margin-top: 10px; font-weight: 700; color: var(--sunset-deep); }
+  .fine { margin-top: 6px; font-size: 0.88rem; color: var(--ink-soft); }
   /* Phones: words stay clear of the side buttons. */
   @media (max-width: 640px) { h2, p { padding-inline: 34px; } }
 </style>

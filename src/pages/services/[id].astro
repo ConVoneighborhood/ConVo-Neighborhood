@@ -9,6 +9,7 @@ import PricingDialog from '../../components/PricingDialog.astro';
 import { services as everyService, managementPlans, billingCycles } from '../../content.js';
 import { checkoutHref } from '../../payments.js';
 import { launch } from '../../launch.js';
+import { loyalty } from '../../loyalty.js';
 import QuoteForm from '../../components/QuoteForm.astro';
 
 export function getStaticPaths() {
@@ -23,6 +24,7 @@ const { service: s, prev, next } = Astro.props;
 // Each service can name its own video (video: { id, title } or { src, poster, title }); until then our intro video shows.
 const video = s.video || site.introVideo;
 const money = (n) => `$${n.toLocaleString('en-US')}`;
+const offered = (s.tiers || []).filter((t) => loyalty.tiers.includes(t.id)).map((t) => t.name).join(' or ');
 const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
 ---
 
@@ -93,9 +95,9 @@ const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
             ))}
           </ul>
           <div class="soon-box">
-            <p class="soon-title">Get a loyalty discount</p>
-            <p>{s.name} is not open for orders yet. Register now and we will contact you as soon as it launches, with a loyalty discount for signing up early.</p>
-            <button class="btn btn-primary" type="button" data-loyalty-open>Register for the launch</button>
+            <p class="soon-title">Sign up and take ${loyalty.off} off</p>
+            <p>{s.name} is not open for orders yet. Sign up now and you get ${loyalty.off} off a {offered} package when it launches. It is for everyone: early neighbors, brand ambassadors, contractors and partners. Packaging is a separate service at its own price.</p>
+            <button class="btn btn-primary" type="button" data-loyalty-open>Sign up and see my price</button>
           </div>
         </>
       ) : s.tiers ? (

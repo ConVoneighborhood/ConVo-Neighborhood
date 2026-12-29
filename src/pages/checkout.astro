@@ -132,7 +132,7 @@ import { site } from '../site.js';
     b.disabled = true;
     $('#err').hidden = true;
     try {
-      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) });
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...order, ref: (window as any).cvnRef || '' }) });
       const { url } = await r.json();
       if (!url) throw new Error('no url');
       location.href = url;

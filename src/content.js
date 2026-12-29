@@ -329,7 +329,7 @@ export const services = [
     photo: 'photo-equipment',
     forWho: 'Anyone handing something to a customer: cards, flyers, menus, signs.',
     includes: [
-      'Business cards, flyers, brochures or signs',
+      'Business cards, flyers, brochures, signs or shirt designs',
       'Designs that match your brand',
       'Print-ready files with bleed and correct color settings',
       'Help choosing paper and a printer if you need it',

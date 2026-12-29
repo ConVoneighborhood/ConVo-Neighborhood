@@ -1,14 +1,16 @@
 ---
-// The loyalty discount offer for our coming-soon service.
+// The loyalty offer for Print Design + Branding: money off for everyone who signs up, with a small budget calculator.
 // It opens after 3 minutes on the site (counted across pages). Closing it hides it for 60 minutes.
 // People who register do not see it again. Any [data-loyalty-open] button opens it right away.
-// To announce the size of the discount, fill in `discount`, for example '10% off'.
+// The amount and the levels it covers are in src/loyalty.js. Prices come from src/content.js.
 import { site } from '../site.js';
 import { launch } from '../launch.js';
 import { services } from '../content.js';
+import { loyalty, afterLoyalty } from '../loyalty.js';
 import Lottie from './Lottie.astro';
-const discount = '';
-const soon = services.find((s) => s.comingSoon && s.tiers);
+const soon = services.find((s) => s.id === loyalty.service && s.comingSoon && s.tiers);
+const packaging = services.find((s) => s.id === 'product');
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 ---
 
 {soon && (
@@ -16,18 +18,31 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
     <button class="x" type="button" data-loyalty-close aria-label="Close this offer"><span aria-hidden="true">&times;</span></button>
     <Lottie name="print-shop" class="loyalty-art" loop fit="slice" />
     <p class="kicker">{launch.label}</p>
-    <h2 id="loyalty-title" tabindex="-1" autofocus>{discount ? `${discount} for early neighbors` : 'Loyalty discount for early neighbors'}</h2>
-    <p class="say"><strong>{soon.name}</strong> is almost here, from ${soon.tiers[0].price}. Register now and we will contact you at launch with your loyalty discount.</p>
+    <h2 id="loyalty-title" tabindex="-1" autofocus>Sign up. Take {usd(loyalty.off)} off print.</h2>
+    <p class="say">For early neighbors, brand ambassadors, contractors and partners: {usd(loyalty.off)} off a {soon.tiers.filter((t) => loyalty.tiers.includes(t.id)).map((t) => t.name).join(' or ')} package of <strong>{soon.name}</strong>. Cards, flyers, signs, shirts: any design.</p>
     <form novalidate>
+      <fieldset class="calc">
+        <legend>See if it fits your budget</legend>
+        <label for="loyalty-level">Print design</label>
+        <select id="loyalty-level" name="level">
+          {soon.tiers.map((t) => <option value={t.name} data-full={t.price} data-now={afterLoyalty(t)} selected={t.popular}>{t.name}: {afterLoyalty(t) < t.price ? `${usd(t.price)}, you pay ${usd(afterLoyalty(t))}` : usd(t.price)}</option>)}
+        </select>
+        <label for="loyalty-pack">Add packaging? (separate price, no discount)</label>
+        <select id="loyalty-pack" name="pack">
+          <option value="" data-now="0">No packaging</option>
+          {packaging.tiers.map((t) => <option value={t.name} data-now={t.price}>{t.name}: {usd(t.price)}</option>)}
+        </select>
+        <p class="sum" aria-live="polite">Your budget: <strong data-sum></strong> <span data-save></span></p>
+      </fieldset>
       <label for="loyalty-name">Your name</label>
       <input id="loyalty-name" name="name" autocomplete="name" />
       <label for="loyalty-contact">Phone or email</label>
       <input id="loyalty-contact" name="contact" autocomplete="email" />
       <p class="err" role="alert" hidden>Please add your name and a phone number or email.</p>
       <div class="send">
-        <button class="btn btn-primary" type="submit">Register</button>
+        <button class="btn btn-primary" type="submit">Sign me up</button>
       </div>
-      <p class="fine">By registering you agree we may contact you about this launch.</p>
+      <p class="fine">An estimate, not a bill: nothing is charged today. One offer per person, used when the service opens. By signing up you agree we may contact you about it.</p>
       <p class="done" role="status" hidden></p>
     </form>
   </dialog>
@@ -76,6 +91,20 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
     box.addEventListener('close', () => put('cvn-loyalty-next', Date.now() + AGAIN));
 
     const form = box.querySelector('form')!;
+    const usd = (n: number) => '$' + n.toLocaleString('en-US');
+    const pick = (n: string) => (form.elements.namedItem(n) as HTMLSelectElement).selectedOptions[0];
+    const budget = () => {
+      const level = pick('level'), pack = pick('pack');
+      const now = Number(level.dataset.now), off = Number(level.dataset.full) - now;
+      return { level, pack, total: now + Number(pack.dataset.now), off };
+    };
+    const drawBudget = () => {
+      const b = budget();
+      form.querySelector('[data-sum]')!.textContent = usd(b.total);
+      form.querySelector('[data-save]')!.textContent = b.off ? `(you save ${usd(b.off)})` : '';
+    };
+    form.addEventListener('change', drawBudget);
+    drawBudget();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const data = new FormData(form);
@@ -85,11 +114,12 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
       form.querySelector<HTMLElement>('.err')!.hidden = !!ok;
       if (!ok) return;
       const { service, email } = box.dataset;
-      const body = `Please register me for the ${service} launch and the loyalty discount.\nName: ${name}\nContact: ${contact}`;
+      const b = budget();
+      const body = `Please register me for the ${service} launch and the loyalty offer.\nName: ${name}\nContact: ${contact}\nPrint design: ${b.level.value}${b.off ? ` (${usd(b.off)} off)` : ''}\nPackaging: ${b.pack.value ? `${b.pack.value} (${usd(Number(b.pack.dataset.now))}, no discount)` : 'none'}\nBudget estimate: ${usd(b.total)}`;
       const byEmail = contact.includes('@');
       const sent = await (window as any).cvnSubmit(form, form.querySelector('.done'), 'loyalty',
         { name, email: byEmail ? contact : '', phone: byEmail ? '' : contact, subject: service, body },
-        'You are registered. We will contact you at launch with your loyalty discount.',
+        'You are signed up. We will contact you when print design opens, with your offer and your budget saved.',
         `mailto:${email}?subject=${encodeURIComponent(`Loyalty registration: ${service}`)}&body=${encodeURIComponent(body)}`);
       if (sent) put('cvn-loyalty-done', 1);
     });
@@ -144,7 +174,7 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
   /* Full-width moving picture across the top of the offer; shorter on small screens so the form still fits. */
   .loyalty :global(.loyalty-art) {
     width: calc(100% + 40px);
-    height: clamp(130px, 26dvh, 210px);
+    height: clamp(80px, 15dvh, 140px);
     margin: -18px -20px 10px;
     aspect-ratio: auto;
     overflow: hidden;
@@ -167,7 +197,13 @@ const soon = services.find((s) => s.comingSoon && s.tiers);
   form { display: grid; gap: 4px; text-align: left; }
   label { font-weight: 700; font-size: 0.86rem; }
 
-  input {
+  .calc { margin: 0 0 8px; padding: 10px 12px 4px; background: var(--paper); border: 0; border-radius: 14px; }
+  .calc legend { float: left; width: 100%; margin-bottom: 4px; font-weight: 800; }
+  .calc label { clear: both; display: block; }
+  .sum { margin: 2px 0 6px; font-size: 1rem; }
+  .sum strong { font-size: 1.35rem; color: var(--sunset-deep); }
+
+  input, select {
     width: 100%;
     margin-bottom: 6px;
     padding: 10px 12px;

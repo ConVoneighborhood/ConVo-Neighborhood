@@ -220,6 +220,14 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/images/cvn-studio.svg"
     },
     {
+      "source": "/releases",
+      "destination": "https://convo-neighborhood-portal.vercel.app/releases"
+    },
+    {
+      "source": "/releases/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/releases/:path*"
+    },
+    {
       "source": "/referrals",
       "destination": "https://convo-neighborhood-portal.vercel.app/referrals"
     },

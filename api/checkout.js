@@ -5,7 +5,10 @@ import { clean, dueToday, lines } from '../src/order.js';
 const SITES = ['https://convoneighborhood.com', 'https://www.convoneighborhood.com', 'https://convo-neighborhood.vercel.app'];
 const recurring = { monthly: ['month', 1], quarterly: ['month', 3], yearly: ['year', 1] };
 
-export function sessionParams(order, site) {
+// A referral code (for example neighbor-3) is passed to Stripe so the sale is credited to its holder every time they pay.
+const refOf = (v) => (/^(neighbor|kinfolk|resident|team)-\d+$/.test(String(v || '')) ? String(v) : '');
+
+export function sessionParams(order, site, ref = '') {
   const list = lines(order).filter((l) => !l.quote);
   const p = new URLSearchParams();
   const items = [];
@@ -31,6 +34,7 @@ export function sessionParams(order, site) {
   p.set('success_url', `${site}/checkout/?paid=1`);
   p.set('cancel_url', `${site}/checkout/`);
   p.set('metadata[brand]', 'ConVo Neighborhood');
+  if (ref) { p.set('client_reference_id', ref); p.set('metadata[referral_code]', ref); }
   list.forEach((l, i) => p.set(`metadata[item_${i + 1}]`, [l.name, l.level, ...l.notes].join(' | ').slice(0, 500)));
   return { params: p, total: dueToday(list), count: items.length };
 }
@@ -42,9 +46,9 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed' });
   if (!key) return res.status(503).json({ error: 'Not set up yet' });
   if (!SITES.includes(req.headers.origin)) return res.status(403).json({ error: 'Not allowed' });
-  let order;
-  try { order = clean(typeof req.body === 'string' ? JSON.parse(req.body) : req.body); } catch { return res.status(400).json({ error: 'Bad order' }); }
-  const { params, count } = sessionParams(order, req.headers.origin);
+  let order, ref;
+  try { const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; order = clean(body); ref = refOf(body?.ref); } catch { return res.status(400).json({ error: 'Bad order' }); }
+  const { params, count } = sessionParams(order, req.headers.origin, ref);
   if (!count) return res.status(400).json({ error: 'Nothing to pay for' });
   try {
     const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
