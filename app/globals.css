@@ -494,3 +494,11 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 44px; padding: 8px 14px; font: 700 .92rem var(--font-body, inherit); color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 99px; cursor: pointer; } .chips button[aria-pressed="true"] { color: #fff; background: var(--rust); border-color: var(--rust); }
 .own { margin-top: 14px; padding: 4px 16px 14px; background: #fff7ef; border-radius: 14px; } .say { margin-top: 14px; }
 @media (max-width: 800px) { .studio { grid-template-columns: 1fr; } .studio-view { position: static; order: -1; } .studio-view canvas { max-height: 56vh; } }
+
+/* CVN Mail */
+.mailstrip { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center; padding: 9px 16px; color: #fff4e6; background: #2f2219; font-size: .92rem; text-decoration: none; } .mailstrip b { color: #f3c548; } .mailstrip .pill { font-style: normal; color: var(--ink); } .mailstrip:hover { background: #46331f; }
+.mail-cols { display: grid; grid-template-columns: minmax(220px, 1fr) 2.2fr; gap: 16px; align-items: start; }
+.mail-list { list-style: none; margin: 0 0 16px; padding: 8px; max-height: 70vh; overflow-y: auto; } .mail-list > li.muted { padding: 12px; }
+.mail-list button { display: grid; gap: 2px; width: 100%; padding: 12px; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; } .mail-list button[aria-pressed="true"], .mail-list button:hover { background: #fff0e2; } .mail-list small { color: var(--muted); } .mail-list .badge { justify-self: start; }
+.mail-msg { margin: 0 0 12px; padding: 12px 16px; background: #fff7ef; border-radius: 14px; } .mail-msg.in { background: #f1ece6; } .mail-msg .muted { margin: 0 0 4px; font-size: .88rem; } .mail-body { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; } .mail-form { margin-top: 14px; }
+@media (max-width: 760px) { .mail-cols { grid-template-columns: 1fr; } .mail-list { max-height: 40vh; } }

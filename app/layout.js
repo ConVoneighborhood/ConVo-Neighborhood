@@ -2,6 +2,7 @@ import './globals.css';
 import { getSession } from '@/lib/supabase/server';
 import { isStaff, isDesk, isMaster } from '@/lib/roles';
 import HoodStrip from '@/components/HoodStrip';
+import MailStrip from '@/components/MailStrip';
 import { SITE_URL, PORTAL_HOST } from '@/lib/site';
 
 export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
@@ -11,7 +12,7 @@ const sendHome = `if(location.hostname===${JSON.stringify(PORTAL_HOST)})location
 const year = new Date().getFullYear();
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false, team = false, cafeGuest = false, moneyDesk = false;
+  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false, team = false, cafeGuest = false, moneyDesk = false, mail = null, mailUnread = 0;
   try {
     const s = await getSession();
     profile = s.profile;
@@ -31,6 +32,11 @@ export default async function RootLayout({ children }) {
       chatUnread = Number(cu || 0);
       const { data: c } = await s.supabase.from('career_profiles').select('user_id').eq('user_id', profile.id).maybeSingle();
       career = !!c;
+      // The running email numbers: the Owner, Admin Executive, staff and contractors.
+      if (profile.status === 'approved' && (profile.account_type === 'resident' || isStaff(profile))) {
+        const [{ data: mm }, { data: mu }] = await Promise.all([s.supabase.rpc('mail_metrics', { p_days: 1 }), s.supabase.rpc('mail_unread')]);
+        mail = mm; mailUnread = Number(mu || 0);
+      }
     }
   } catch {}
   return (
@@ -51,6 +57,8 @@ export default async function RootLayout({ children }) {
                 <a href="/dashboard">Workstation</a>
                 {(isDesk(profile) || isStaff(profile)) && <a href="/station">🖥 Board Station</a>}
                 {profile.status === 'approved' && <a href="/messages" aria-label={`Messages, ${chatUnread} unread`}>💬 Messages{chatUnread > 0 && <span className="badge">{chatUnread}</span>}</a>}
+                {profile.status === 'approved' && <a href="/mail" aria-label={`Mail, ${mailUnread} unread`}>✉️ Mail{mailUnread > 0 && <span className="badge">{mailUnread}</span>}</a>}
+                {mail && <a href="/metrics">📊 Metrics</a>}
                 {profile.status === 'approved' && (['neighbor', 'kinfolk'].includes(profile.account_type) || isDesk(profile) || isStaff(profile)) && <a href="/projects">Projects</a>}
                 {profile.status === 'approved' && (profile.account_type === 'neighbor' || isDesk(profile)) && <a href="/invoices">Invoices</a>}
                 {profile.status === 'approved' && (career || profile.account_type === 'job_seeker') && <a href="/career">Career</a>}
@@ -85,6 +93,7 @@ export default async function RootLayout({ children }) {
             )}
           </div>
         </header>
+        {mail && <MailStrip first={mail} />}
         <HoodStrip />
         <main className="wrap">{children}</main>
         <footer className="sitefoot">
