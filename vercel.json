@@ -220,6 +220,22 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/images/cvn-studio.svg"
     },
     {
+      "source": "/mail",
+      "destination": "https://convo-neighborhood-portal.vercel.app/mail"
+    },
+    {
+      "source": "/mail/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/mail/:path*"
+    },
+    {
+      "source": "/metrics",
+      "destination": "https://convo-neighborhood-portal.vercel.app/metrics"
+    },
+    {
+      "source": "/unsubscribe/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/unsubscribe/:path*"
+    },
+    {
       "source": "/releases",
       "destination": "https://convo-neighborhood-portal.vercel.app/releases"
     },
