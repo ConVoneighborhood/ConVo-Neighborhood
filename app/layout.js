@@ -3,6 +3,7 @@ import { getSession } from '@/lib/supabase/server';
 import { isStaff, isDesk, isMaster } from '@/lib/roles';
 import HoodStrip from '@/components/HoodStrip';
 import MailStrip from '@/components/MailStrip';
+import PortalMenu from '@/components/PortalMenu';
 import { SITE_URL, PORTAL_HOST } from '@/lib/site';
 
 export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }) {
           <div className="wrap">
             <a href="/" className="brand" aria-label="ConVo Neighborhood home"><img src="/images/cvn-coin-256.png" alt="ConVo Neighborhood" width="64" height="64" className="brand-coin" /><span>Neighborhood Portal</span></a>
             {profile ? (
-              <nav className="topnav" aria-label="Portal">
+              <PortalMenu alerts={unread + chatUnread + mailUnread}>
                 <a href="/dashboard">Workstation</a>
                 {(isDesk(profile) || isStaff(profile)) && <a href="/station">🖥 Board Station</a>}
                 {profile.status === 'approved' && <a href="/messages" aria-label={`Messages, ${chatUnread} unread`}>💬 Messages{chatUnread > 0 && <span className="badge">{chatUnread}</span>}</a>}
@@ -81,7 +82,7 @@ export default async function RootLayout({ children }) {
                 {isMaster(profile) && <a href="/configure" style={{ color: '#f6d36b', fontWeight: 700 }}>⚙ Configure</a>}
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>
                 <form action="/auth/signout" method="post" style={{ margin: 0 }}><button className="btn ghost" style={{ padding: '6px 14px', color: '#fbf3e1' }}>Sign out</button></form>
-              </nav>
+              </PortalMenu>
             ) : (
               <nav className="topnav topnav-guest" aria-label="Website">
                 <a href="/services/">Services</a>
