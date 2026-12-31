@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { isMaster, label } from '@/lib/roles';
 import { TABLE_GROUPS } from '@/lib/configure';
-import { Broadcast, MasterToggle } from '@/components/ConfigureTools';
+import { Broadcast, ChairPanel, MasterToggle } from '@/components/ConfigureTools';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +32,7 @@ export default async function Configure() {
   const owner = profile.account_type === 'owner';
   const [{ data: tables }, { data: people }] = await Promise.all([
     supabase.rpc('cfg_tables'),
-    supabase.from('profiles').select('id,professional_name,member_id,account_type,status,is_master').eq('status', 'approved').order('member_no'),
+    supabase.from('profiles').select('id,professional_name,member_id,account_type,status,is_master,chair,chair_since').eq('status', 'approved').order('member_no'),
   ]);
   const { count: newRequests } = await supabase.from('service_requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
   const PANELS = [
@@ -57,8 +57,14 @@ export default async function Configure() {
       </section>
 
       <nav className="tabs">
-        {[['panels', 'Control panels'], ['sections', 'Every section'], ['data', 'Platform data'], ['broadcast', 'Message everyone'], ['masters', 'Master access']].map(([k, v]) => <a key={k} href={`#${k}`}>{v}</a>)}
+        {[['panels', 'Control panels'], ['sections', 'Every section'], ['data', 'Platform data'], ['broadcast', 'Message everyone'], ['chair', 'Admin Executive chair'], ['masters', 'Master access']].map(([k, v]) => <a key={k} href={`#${k}`}>{v}</a>)}
       </nav>
+
+      {owner && <div className="card" id="chair">
+        <h2>🪑 Admin Executive chair</h2>
+        <p className="muted" style={{ marginTop: 0 }}>A role you give to a Resident and can take back. While they hold it, they have full access like you. Their own Resident portal always stays.</p>
+        <ChairPanel people={people || []} />
+      </div>}
 
       <div className="card" id="panels">
         <h2>Control panels</h2>
@@ -112,7 +118,7 @@ export default async function Configure() {
           return (
             <div key={p.id} className="file-row" style={{ alignItems: 'center' }}>
               <span>{on ? '👑 ' : ''}<b>{p.professional_name}</b> <span className="muted">· {p.member_id} · {label(p.account_type)}</span></span>
-              {owner && p.account_type !== 'owner' ? <MasterToggle person={p} on={!!p.is_master} /> : on ? <span className="pill ok">Master</span> : null}
+              {p.chair ? <span className="pill ok">Holds the Admin Executive chair</span> : owner && p.account_type !== 'owner' ? <MasterToggle person={p} on={!!p.is_master} /> : on ? <span className="pill ok">Master</span> : null}
             </div>
           );
         })}
