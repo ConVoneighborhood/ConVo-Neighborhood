@@ -38,6 +38,12 @@ export default async function Dashboard() {
   const releases = member ? sortReleases((await supabase.from('cvn_releases').select('*').eq('visible', true)).data) : [];
   const { data: team } = ok ? await supabase.rpc('cafe_team') : { data: false };
   const google = team ? await deskData(supabase) : null;
+  // Firm events: every Resident and staff member sees the next one and how far along it is.
+  let event = null;
+  if (ok && (profile.account_type === 'resident' || isStaff(profile))) {
+    const { data: ev } = await supabase.from('cvn_events').select('id,title,event_date,cvn_event_tasks(done_at)').in('status', ['planning', 'ready']).order('event_date', { nullsFirst: false }).order('created_at').limit(1).maybeSingle();
+    if (ev) event = { ...ev, total: ev.cvn_event_tasks.length, done: ev.cvn_event_tasks.filter((x) => x.done_at).length };
+  }
   let porch = null;
   if (ok && !isDesk(profile) && ['neighbor'].includes(profile.account_type)) {
     const [{ data: pr }, { data: inv }, { data: msgs }] = await Promise.all([
@@ -133,6 +139,12 @@ export default async function Dashboard() {
         <div className="grid">
           {isMaster(profile) && (
             <a href="/configure" className="card project-card" style={{ borderTop: '6px solid #b3261e' }}><h3>⚙ Configure</h3><p className="muted">Master control center: every section, all platform data, message everyone, master access.</p></a>
+          )}
+          {event && (
+            <a href={`/events?id=${event.id}&who=mine`} className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🍽 {event.title}</h3>
+              <p className="muted">{event.event_date ? day(event.event_date) : 'Date to be set'} · {event.done} of {event.total} tasks done</p>
+              <div className="bar"><span style={{ width: `${event.total ? (100 * event.done) / event.total : 0}%` }} /></div>
+              <p style={{ margin: '8px 0 0' }}>See your part and check it off.</p></a>
           )}
           {desk && (
             <div className="card"><h3>Command deck</h3>
