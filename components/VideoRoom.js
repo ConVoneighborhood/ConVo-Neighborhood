@@ -49,6 +49,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const router = useRouter();
   const myPeer = useMemo(() => `${me.id}:${Math.random().toString(36).slice(2, 8)}`, [me.id]);
   const [joined, setJoined] = useState(false);
+  const [joining, setJoining] = useState(false);
   const [local, setLocal] = useState(null);
   const [remotes, setRemotes] = useState({}); // peerId -> { stream, v }
   const [states, setStates] = useState({}); // peerId -> connection state
@@ -74,7 +75,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const [cam, setCam] = useState(true);
   const [sharing, setSharing] = useState(false);
   const [note, setNote] = useState('');
-  // Transcriber: when anyone turns it on, every device in the room writes down what its own person says.
+  // Transcriber: on by itself in every meeting. Each device writes down what its own person says. If someone stops it, it stays off
+  // for people who join later, until someone turns it back on.
+  const trChosen = useRef(false);
   const [roomTranscribing, setRoomTranscribing] = useState(false);
   const [captions, setCaptions] = useState([]); // [{ id, name, text }]
   const [interim, setInterim] = useState('');
@@ -192,7 +195,8 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   }
 
   async function join() {
-    setNote('');
+    if (joining) return;
+    setNote(''); trChosen.current = false; setJoining(true);
     let stream = null;
     if (webinarRef.current && !onStageRef.current) {
       setMic(false); setCam(false);
@@ -203,7 +207,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       catch { setMic(false); setCam(false); setNote('Camera and microphone are blocked, so you joined to watch and listen. Allow them in your browser and rejoin to talk.'); }
     }
     const { error: joinErr } = await supabase.rpc('meet_join', { p_meeting: meeting.id });
-    if (joinErr) { stream?.getTracks().forEach((t) => t.stop()); setNote(joinErr.message); return; }
+    if (joinErr) { stream?.getTracks().forEach((t) => t.stop()); setNote(joinErr.message); setJoining(false); return; }
     localRef.current = stream; setLocal(stream);
     const { data: { session } } = await supabase.auth.getSession();
     if (session) supabase.realtime.setAuth(session.access_token);
@@ -242,14 +246,21 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
           if (meta.transcribe && !justOff) tr = true;
           if (meta.presenting?.items?.length) pres = { peer: k, byName: meta.name || 'Someone', ...meta.presenting };
         });
+        if (!trChosen.current && state[myPeer]) {
+          trChosen.current = true;
+          const people = peers.map((k) => state[k]?.[state[k].length - 1] || {}).filter((m) => !m.screen);
+          const stopped = !tr && people.some((m) => m.transcribe === false);
+          updateMeta({ transcribe: !stopped });
+          if (!stopped) tr = true;
+        }
         setStageMap(stg); setHands(hs); setPeerUsers(pu);
         namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres); setRoomTranscribing(tr);
         peers.filter((p) => !screenPeers.current.has(p)).forEach((p) => getPeer(p)); // screen shares call us
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
       .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id, stage: onStageRef.current }; await ch.track(metaRef.current); setJoined(true); }
-        if (status === 'CHANNEL_ERROR') setNote('Could not connect to the meeting room. Check your connection and try again.');
+        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id, stage: onStageRef.current }; await ch.track(metaRef.current); setJoined(true); setJoining(false); setNote((n) => (n.startsWith('Opening the room') ? '' : n)); }
+        if (status === 'CHANNEL_ERROR') setNote('Opening the room is taking a moment. We keep trying by ourselves, so stay on this page. If nothing happens in 30 seconds, refresh.'); // the first room of the day can miss once; the client rejoins on its own
       });
   }
 
@@ -478,7 +489,8 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       ) : !joined ? (
         <div className="card" style={{ textAlign: 'center' }}>
           <p>Your browser will ask to use your camera and microphone.</p>
-          <button className="btn" onClick={join}>Join {webinar ? 'webinar' : meeting.kind === 'call' ? 'call' : 'meeting'}</button>
+          <p><b>📝 This meeting is written down automatically.</b> What you say while your microphone is on is saved as text for everyone in the meeting. By joining, you agree to that. Anyone can press Stop transcribing.</p>
+          <button className="btn" onClick={join} disabled={joining}>{joining ? 'Opening the room…' : `Join ${webinar ? 'webinar' : meeting.kind === 'call' ? 'call' : 'meeting'}`}</button>
           {webinar && !isHost && <p className="muted" style={{ fontSize: '.85rem' }}>This is a webinar: you join to watch and listen. You can raise your hand to speak or ask questions.</p>}
           <p className="muted" style={{ fontSize: '.85rem' }}>{webinar ? 'Webinars work best with a few speakers and up to about 25 viewers.' : 'Works best with up to about 6 people.'} Use Chrome, Edge, Safari or Firefox. On an iPhone use Safari, and on Android use Chrome.</p>
         </div>
@@ -516,9 +528,10 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
               {interim && <p className="interim"><b>{me.name}:</b> {interim}</p>}
             </div>
           )}
+          {count === 1 && <p className="room-tip">You are the only one here. Your own picture is all you will see until someone joins. Use the share button above to send them the link.</p>}
           {roomTranscribing && (
             <p className="room-tip"><span className="rec-dot" />Transcriber is on — what people say is written down for everyone in this meeting.
-              {!canTranscribe && ' Your device can’t transcribe, so your own words won’t be written down (use Chrome or Edge on a computer, or Chrome on Android).'}
+              {!canTranscribe && ' Your device can’t transcribe, so your own words won’t be written down (use Chrome or Safari on a computer, Chrome on Android, or Safari on an iPhone).'}
               {canTranscribe && !mic && ' You are muted, so nothing of yours is being written.'}
               {' '}<button type="button" className="btn ghost sm" onClick={() => setShowCaptions((x) => !x)}>{showCaptions ? 'Hide captions' : 'Show captions'}</button></p>
           )}
