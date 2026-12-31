@@ -356,3 +356,21 @@ export function WithdrawRequest({ id }) {
   const { act, busy } = useAct();
   return <button className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Withdraw this request?')) act((s) => s.from('service_requests').update({ status: 'withdrawn' }).eq('id', id)); }}>Withdraw</button>;
 }
+
+export function ChairPanel({ people }) {
+  const { act, busy, msg } = useAct();
+  const [pick, setPick] = useState('');
+  const holder = people.find((p) => p.chair === 'admin_executive');
+  const set = (id, on, ask) => { if (window.confirm(ask)) act((s) => s.rpc('cvn_set_chair', { p_user: id, p_on: on }), on ? 'The chair is theirs.' : 'The chair is empty. Their Resident portal is unchanged.'); };
+  return (
+    <div>
+      <p>{holder ? <><b>{holder.professional_name}</b> holds the chair{holder.chair_since ? ` since ${new Date(holder.chair_since).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}.</> : 'Nobody holds the chair right now.'}</p>
+      <div className="row-actions">
+        <select aria-label="Give the chair to" value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: '1 1 220px' }}><option value="">Give it to a Resident…</option>{people.filter((p) => p.account_type === 'resident' && p.id !== holder?.id).map((p) => <option key={p.id} value={p.id}>{p.professional_name}</option>)}</select>
+        <button className="btn sm" disabled={busy || !pick} onClick={() => { const p = people.find((x) => x.id === pick); set(pick, true, `Give the Admin Executive chair to ${p.professional_name}? They will see and change everything you can.${holder ? ` ${holder.professional_name} gives it up.` : ''}`); setPick(''); }}>Give the chair</button>
+        {holder && <button className="btn ghost sm" disabled={busy} onClick={() => set(holder.id, false, `Take the chair back from ${holder.professional_name}? They stay a Resident and lose full access.`)}>Take it back</button>}
+      </div>
+      <Note msg={msg} />
+    </div>
+  );
+}

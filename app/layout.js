@@ -1,6 +1,6 @@
 import './globals.css';
 import { getSession } from '@/lib/supabase/server';
-import { isStaff, isDesk, isMaster } from '@/lib/roles';
+import { isStaff, isDesk, isMaster, isResident } from '@/lib/roles';
 import HoodStrip from '@/components/HoodStrip';
 import MailStrip from '@/components/MailStrip';
 import PortalMenu from '@/components/PortalMenu';
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && (career || profile.account_type === 'job_seeker') && <a href="/career">Career</a>}
                 {(isDesk(profile) || isStaff(profile)) && <a href="/career/pipeline">Job Seekers</a>}
                 {profile.status === 'approved' && (profile.account_type === 'kinfolk' || isDesk(profile) || isStaff(profile)) && <a href="/kinfolk">Alliance Hall</a>}
-                {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
+                {profile.status === 'approved' && isResident(profile) && <a href="/hq">Hero HQ</a>}
                 {profile.status === 'approved' && <a href="/business">Business</a>}
                 {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
                 {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Café</a>}

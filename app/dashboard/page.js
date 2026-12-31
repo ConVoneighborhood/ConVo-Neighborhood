@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
-import { label, theme, isStaff, isDesk, isMaster, STATUS_TEXT } from '@/lib/roles';
+import { label, theme, isStaff, isDesk, isMaster, STATUS_TEXT, isResident, title } from '@/lib/roles';
 import { STAGES } from '@/lib/career';
 import GoogleDesk from '@/components/GoogleDesk';
 import { deskData } from '@/lib/googleDesk';
@@ -21,11 +21,11 @@ export default async function Dashboard() {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login');
   if (!profile) return <div className="card"><h1>Setting up your profile…</h1><p>Refresh in a moment. If this stays, contact the Owner.</p></div>;
-  const t = theme(profile.account_type);
+  const t = theme(profile.chair ? 'admin_assistant' : profile.account_type);
   const ok = profile.status === 'approved';
 
   let progress = [], desk = null;
-  if (profile.account_type === 'resident') {
+  if (isResident(profile)) {
     const { data } = await supabase.from('onboarding_progress').select('*').eq('user_id', user.id).order('stage_position');
     progress = data || [];
   }
@@ -92,7 +92,7 @@ export default async function Dashboard() {
     alliance = { desk: true, newRefs: newRefs || 0, noTranscript: noTranscript || 0 };
   }
   let hq = null, seAlerts = null;
-  if (ok && profile.account_type === 'resident') {
+  if (ok && isResident(profile)) {
     const { data: rv } = await supabase.rpc('se_roster_view');
     hq = (rv || []).find((r) => r.user_id === user.id) || null;
   }
@@ -120,7 +120,7 @@ export default async function Dashboard() {
   return (
     <>
       <section className="hero" style={{ background: `linear-gradient(135deg, ${t.color}, #2a1a0c)` }}>
-        <p className="pill">{t.look} · {label(profile.account_type)}{profile.member_id ? ` · ${profile.member_id}` : ''}</p>
+        <p className="pill">{t.look} · {title(profile)}{profile.member_id ? ` · ${profile.member_id}` : ''}</p>
         <h1>Hey {profile.professional_name}, welcome home.</h1>
         <p style={{ margin: 0, opacity: .9 }}>{t.panels}</p>
       </section>
@@ -240,7 +240,7 @@ export default async function Dashboard() {
               {porch.msgs.map((m) => <p key={m.id} style={{ margin: '0 0 8px' }}><a href={m.link}><b>{m.title}</b></a><br /><span className="muted">{m.body} · {when(m.created_at)}</span></p>)}
             </div>
           )}
-          {profile.account_type === 'resident' && (
+          {isResident(profile) && (
             <div className="card">
               <h3>Onboarding</h3>
               <p className="muted">{done} of {total} tests complete</p>
