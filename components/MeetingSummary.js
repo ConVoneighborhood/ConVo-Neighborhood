@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { correctTranscript, summarize } from '@/lib/meetingNotes';
 
@@ -21,6 +21,8 @@ export default function MeetingSummary({ meeting, lines, saved, isHost }) {
     setF({ corrected: correctTranscript(lines), summary: s.summary, action_items: s.actions });
     setMsg('Drafted from the transcript. Read it over, fix anything, then press Save.');
   }
+  // Nothing saved yet: the host opens the page to a ready draft made from the transcript.
+  useEffect(() => { if (!saved && isHost && lines?.length) generate(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   async function save() {
     setBusy(true); setMsg('');
     const { error } = await supabase.from('meeting_summary').upsert({ meeting_id: meeting.id, ...f, updated_at: new Date().toISOString() });
