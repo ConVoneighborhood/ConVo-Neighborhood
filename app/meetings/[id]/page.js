@@ -61,7 +61,7 @@ export default async function MeetingDetail({ params }) {
         {!part ? (
           <p>Only people who were part of this meeting can read its transcript.</p>
         ) : !L.length ? (
-          <p className="muted">{m.status === 'ended' ? 'Nobody turned on the transcriber in this meeting.' : 'Nothing yet. In the meeting, press 📝 Transcribe and what people say is written here.'}</p>
+          <p className="muted">{m.status === 'ended' ? 'Nothing was written down in this meeting.' : 'Nothing yet. The transcriber starts by itself when people join, and what they say is written here.'}</p>
         ) : (
           <>
             <p className="muted" style={{ marginTop: 6 }}>{L.length} lines · speakers: {speakers.join(', ')}</p>
