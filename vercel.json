@@ -268,8 +268,8 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/workspace/:path*"
     },
     {
-      "source": "/events",
-      "destination": "https://convo-neighborhood-portal.vercel.app/events"
+      "source": "/event-checklist",
+      "destination": "https://convo-neighborhood-portal.vercel.app/event-checklist"
     }
   ],
   "redirects": [
