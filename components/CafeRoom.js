@@ -1,5 +1,5 @@
 'use client';
-// A Study Hall Cafe room: live voice (no camera) with a stage and listeners, plus the room's shared board.
+// A Study Hall Café room: live voice (no camera) with a stage and listeners, plus the room's shared board.
 // Voice goes browser to browser. Speakers connect to everyone; two listeners never need to connect to each other.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -178,7 +178,7 @@ export default function CafeRoom({ room, me, isHost, iceServers, hasRelay }) {
   );
   return (
     <div className="cafe-room">
-      <p><a href="/cafe#rooms">← Study Hall Cafe</a></p>
+      <p><a href="/cafe#rooms">← Study Hall Café</a></p>
       <section className="voice">
         <div className="voice-top"><div><h1>{room.name}</h1>{room.topic && <p>{room.topic}</p>}</div>
           <button type="button" className="btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true); } catch { window.prompt('Copy this link:', window.location.href); } }}>{copied ? 'Link copied' : 'Copy room link'}</button></div>
