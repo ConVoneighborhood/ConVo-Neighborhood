@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { BOOK_STATUS, BOOK_PRIORITY, bookPill, CATEGORY_ICON } from '@/lib/books';
 import { EditBook, BookCheck, DeleteBook } from '@/components/BookTools';
+import WhoHasIt from '@/components/WhoHasIt';
 import Linkify from '@/components/Linkify';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,7 @@ export default async function Book({ params }) {
           <span className={`pill ${bookPill(b.status)}`}>{BOOK_STATUS[b.status]}</span> · by {b.author || 'ConVo Neighborhood'} · ghostwriter: {b.ghostwriter_id ? names[b.ghostwriter_id] || 'assigned' : b.ghostwriter_name || 'not assigned'}
           {b.client_id ? ` · client: ${names[b.client_id] || 'member'}` : ' · CVN-owned title'}
         </p>
+        <WhoHasIt supabase={supabase} book={b.id} canStart={canWork} />
       </section>
 
       <div className="split">
@@ -53,7 +55,6 @@ export default async function Book({ params }) {
               {b.doc_url && <a className="btn sm" href={b.doc_url} target="_blank" rel="noopener noreferrer">📄 Open manuscript</a>}
               {b.cover_url && <a className="btn ghost sm" href={b.cover_url} target="_blank" rel="noopener noreferrer">🎨 Cover</a>}
               {b.published_url && <a className="btn ghost sm" href={b.published_url} target="_blank" rel="noopener noreferrer">🛒 Store page</a>}
-              <a className="btn gold sm" href={`/handover/new?book=${b.id}`}>Handed over</a>
               {b.project_id && <a className="btn ghost sm" href={`/projects/${b.project_id}`}>Project</a>}
             </p>
             {(b.price != null || b.owned_reference || b.partnership_links) && (

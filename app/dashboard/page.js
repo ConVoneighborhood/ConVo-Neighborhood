@@ -243,7 +243,7 @@ export default async function Dashboard() {
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>
           )}
           <a href="/messages" className="card project-card" style={{ borderTop: '6px solid #2f6fd1' }}><h3>💬 Messages & meetings</h3><p className="muted">Chat, video call and meet with the Neighborhood, right here.</p></a>
-          <a href="/handover" className="card project-card" style={{ borderTop: '6px solid #b4471a' }}><h3>🔁 Handed over</h3><p className="muted">Pass work on, see who has it, and watch it come to life on the screens.</p></a>
+          <a href="/handover" className="card project-card" style={{ borderTop: '6px solid #b4471a' }}><h3>🔁 Handover</h3><p className="muted">See who has each project, pass yours on, and watch it come to life on the screens.</p></a>
           {team && <a href="/cafe" className="card project-card" style={{ borderTop: '6px solid #6b3f1d' }}><h3>☕ Study Hall Café</h3><p className="muted">Every CVN book, live voice rooms, and a room with a board for each department.</p></a>}
           <a href="/referrals/ads" className="card project-card" style={{ borderTop: '6px solid #ec6d36' }}><h3>📣 Ad Studio</h3><p className="muted">Ready-made pictures and videos with your referral code on them.</p></a>
           {isDesk(profile) && <a href="/releases" className="card project-card" style={{ borderTop: '6px solid #e8701a' }}><h3>🗓 Release calendar</h3><p className="muted">Set opening dates and choose what members can see.</p></a>}

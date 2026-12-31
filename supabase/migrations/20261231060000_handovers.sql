@@ -12,7 +12,7 @@ create table if not exists public.handovers (
   holder_id uuid not null references public.profiles (id),
   to_ai boolean not null default false,
   moves_lead boolean not null default false,
-  status text not null default 'waiting' check (status in ('waiting', 'active', 'review', 'done')),
+  status text not null default 'waiting' check (status in ('waiting', 'active', 'review', 'final', 'done')),
   progress int not null default 0 check (progress between 0 and 100),
   stands text check (length(stands) <= 240),
   next_move text not null check (length(trim(next_move)) between 1 and 240),
@@ -40,17 +40,33 @@ create table if not exists public.handover_posts (
   id uuid primary key default gen_random_uuid(),
   handover_id uuid not null references public.handovers (id) on delete cascade,
   author_id uuid references public.profiles (id) on delete set null,
-  kind text not null check (kind in ('note', 'voice', 'mockup', 'decision', 'progress', 'consult', 'pass')),
+  kind text not null check (kind in ('note', 'voice', 'mockup', 'decision', 'progress', 'consult', 'pass', 'final')),
   body text check (length(body) <= 600),
   url text check (url ~ '^(https://|/meet/)' and length(url) <= 1000),
   file_path text,
   file_type text,
+  to_id uuid references public.profiles (id) on delete set null, -- who it was handed over to
   on_screen boolean not null default false,
   created_at timestamptz not null default now()
 );
 create index if not exists handovers_holder on public.handovers (holder_id, status);
+-- One open handover per project or book, so there is only ever one answer to "who has it?".
+create unique index if not exists handovers_one_project on public.handovers (project_id) where status <> 'done';
+create unique index if not exists handovers_one_book on public.handovers (book_id) where status <> 'done';
 create index if not exists handover_people_user on public.handover_people (user_id);
 create index if not exists handover_posts_ho on public.handover_posts (handover_id, created_at);
+-- Freelancers hired outside the firm (Fiverr) for a project. Residents and the CVN team only. No passwords are kept here.
+create table if not exists public.handover_freelancers (
+  id uuid primary key default gen_random_uuid(),
+  handover_id uuid not null references public.handovers (id) on delete cascade,
+  added_by uuid references public.profiles (id) on delete set null,
+  freelancer text not null check (length(trim(freelancer)) between 1 and 80),
+  job text check (length(job) <= 200),
+  url text check (url ~ '^https://([a-z0-9-]+\.)*fiverr\.com(/|$)' and length(url) <= 1000),
+  status text not null default 'talking' check (status in ('talking', 'ordered', 'delivered', 'finished')),
+  created_at timestamptz not null default now()
+);
+alter table public.handover_freelancers enable row level security;
 alter table public.handovers enable row level security;
 alter table public.handover_people enable row level security;
 alter table public.handover_posts enable row level security;
@@ -71,18 +87,36 @@ create policy ho_read on public.handovers for select to authenticated using (pub
 drop policy if exists ho_people_read on public.handover_people;
 create policy ho_people_read on public.handover_people for select to authenticated using (public.ho_can_see(handover_id));
 drop policy if exists ho_posts_read on public.handover_posts;
-create policy ho_posts_read on public.handover_posts for select to authenticated using (public.ho_can_see(handover_id));
+create policy ho_posts_read on public.handover_posts for select to authenticated using (public.ho_can_see(handover_id) and (kind <> 'final' or public.cvn_is_team()));
+drop policy if exists ho_freelancers_read on public.handover_freelancers;
+create policy ho_freelancers_read on public.handover_freelancers for select to authenticated using (public.cvn_is_team() and public.ho_can_see(handover_id));
+drop policy if exists master_all on public.handover_freelancers;
+create policy master_all on public.handover_freelancers for all to authenticated using (public.cvn_is_master()) with check (public.cvn_is_master());
 drop policy if exists master_all on public.handovers;
 create policy master_all on public.handovers for all to authenticated using (public.cvn_is_master()) with check (public.cvn_is_master());
 drop policy if exists master_all on public.handover_people;
 create policy master_all on public.handover_people for all to authenticated using (public.cvn_is_master()) with check (public.cvn_is_master());
 drop policy if exists master_all on public.handover_posts;
 create policy master_all on public.handover_posts for all to authenticated using (public.cvn_is_master()) with check (public.cvn_is_master());
-revoke all on public.handovers, public.handover_people, public.handover_posts from anon;
+revoke all on public.handovers, public.handover_people, public.handover_posts, public.handover_freelancers from anon;
 
 -- Helpers (not callable from the browser) -------------------------------------------------------
 create or replace function public.ho_name(p uuid) returns text language sql stable security definer set search_path = public as $$
   select coalesce(professional_name, split_part(email, '@', 1), 'A member') from public.profiles where id = p $$;
+
+create or replace function public.ho_role(p uuid) returns text language sql stable security definer set search_path = public as $$
+  select case account_type when 'owner' then 'Owner' when 'admin_assistant' then 'Admin Executive' when 'job_seeker' then 'Neighbor' when 'c_suite' then 'C-Suite' when 'mentor' then 'Supervisor'
+    else initcap(replace(account_type, '_', ' ')) end from public.profiles where id = p $$;
+
+-- Who can be handed work or asked to review: people you can already message, everyone on the same handover,
+-- and Kinfolk for Residents and the team. Neighbors stay private unless you share a project with them.
+create or replace function public.ho_can_reach(p_to uuid, p_ho uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select p_to <> auth.uid() and exists (select 1 from public.profiles where id = p_to and status = 'approved') and (public.chat_can_contact(auth.uid(), p_to)
+    or (public.cvn_is_team() and exists (select 1 from public.profiles where id = p_to and account_type = 'kinfolk'))
+    or (p_ho is not null and public.ho_can_see(p_ho) and (exists (select 1 from public.handovers h where h.id = p_ho and p_to in (h.created_by, h.from_id, h.holder_id))
+      or exists (select 1 from public.handover_people x where x.handover_id = p_ho and x.user_id = p_to)))) $$;
+create or replace function public.ho_contacts(p_ho uuid default null) returns table (id uuid, name text, account_type text, role text) language sql stable security definer set search_path = public as $$
+  select p.id, public.ho_name(p.id), p.account_type, public.ho_role(p.id) from public.profiles p where public.ho_can_reach(p.id, p_ho) order by 2 $$;
 
 -- The Owner or the Admin Executive: who keeps watch when nobody else does.
 create or replace function public.ho_keeper(p_not uuid) returns uuid language sql stable security definer set search_path = public as $$
@@ -96,14 +130,22 @@ create or replace function public.ho_tell(p_id uuid, p_title text, p_body text) 
     union select user_id from public.handover_people where handover_id = p_id) x
   where x.u is not null and x.u is distinct from auth.uid() $$;
 
-create or replace function public.ho_target(p_to text, p_person uuid) returns uuid language plpgsql stable security definer set search_path = public as $$
+-- The same, for the Residents and team on it plus the Owner and Admin Executive. Neighbors and Kinfolk are not told.
+create or replace function public.ho_tell_team(p_id uuid, p_title text, p_body text) returns void language sql security definer set search_path = public as $$
+  insert into public.notifications (user_id, kind, title, body, link)
+  select p.id, 'handover', p_title, left(p_body, 200), '/handover/' || p_id from public.profiles p
+  where p.status = 'approved' and p.id is distinct from auth.uid() and (p.account_type in ('owner', 'admin_assistant') or (public.cvn_is_team(p.id) and (
+    exists (select 1 from public.handovers h where h.id = p_id and p.id in (h.created_by, h.from_id, h.holder_id))
+    or exists (select 1 from public.handover_people x where x.handover_id = p_id and x.user_id = p.id)))) $$;
+
+create or replace function public.ho_target(p_to text, p_person uuid, p_ho uuid) returns uuid language plpgsql stable security definer set search_path = public as $$
 declare v uuid;
 begin
   if p_to = 'ai' then v := public.ho_keeper(auth.uid());
   elsif p_to in ('owner', 'admin') then
     select id into v from public.profiles where status = 'approved' and id <> auth.uid()
       and account_type = case p_to when 'owner' then 'owner' else 'admin_assistant' end order by created_at limit 1;
-  elsif p_to = 'person' and p_person is not null and p_person <> auth.uid() and public.chat_can_contact(auth.uid(), p_person) then v := p_person;
+  elsif p_to = 'person' and p_person is not null and public.ho_can_reach(p_person, p_ho) then v := p_person;
   end if;
   if v is null then raise exception 'Choose who is taking this over. It cannot be you.'; end if;
   return v;
@@ -120,30 +162,31 @@ begin
   if coalesce(trim(p ->> 'title'), '') = '' then raise exception 'What are you handing over? Give it a name.'; end if;
   if coalesce(trim(p ->> 'next_move'), '') = '' then raise exception 'Say the one next move, so they can start.'; end if;
   if cardinality(p_reviewers) > 30 or cardinality(p_cc) > 20 then raise exception 'That is too many people at once.'; end if;
-  if prj is not null and not public.prj_can_see(prj) then raise exception 'You cannot hand over that project.'; end if;
-  if bk is not null and not public.book_can_see(bk) then raise exception 'You cannot hand over that book.'; end if;
-  if biz is not null and not public.bp_can_see(biz) then raise exception 'You cannot hand over that business.'; end if;
-  hold := public.ho_target(p ->> 'to', nullif(p ->> 'person', '')::uuid);
+  if prj is not null and not public.prj_can_manage(prj) then raise exception 'Only the person who has this project can hand it over.'; end if;
+  if bk is not null and not public.book_can_work(bk) then raise exception 'Only the person who has this book can hand it over.'; end if;
+  if biz is not null and biz <> me and not public.bp_can_manage(biz) then raise exception 'You cannot hand over that business.'; end if;
+  if exists (select 1 from public.handovers where status <> 'done' and (project_id = prj or book_id = bk)) then raise exception 'This is already being handed over. Open it from the Handover page.'; end if;
+  hold := public.ho_target(p ->> 'to', nullif(p ->> 'person', '')::uuid, null);
   insert into public.handovers (title, stage, project_id, book_id, business_id, created_by, from_id, holder_id, to_ai, moves_lead, progress, stands, next_move, due_date, back_on, color_a, color_b)
   values (trim(p ->> 'title'), coalesce(p ->> 'stage', 'semi'), prj, bk, biz, me, me, hold, p ->> 'to' = 'ai', prj is not null and public.prj_can_manage(prj),
     coalesce((p ->> 'progress')::int, 0), nullif(trim(p ->> 'stands'), ''), trim(p ->> 'next_move'), nullif(p ->> 'due_date', '')::date, nullif(p ->> 'back_on', '')::date,
     lower(coalesce(p ->> 'color_a', '#ec6d36')), lower(coalesce(p ->> 'color_b', '#f3c548'))) returning id into v;
   foreach r in array coalesce(p_reviewers, '{}') loop
-    if r not in (me, hold) and public.chat_can_contact(me, r) then
+    if r <> hold and public.ho_can_reach(r, null) then
       insert into public.handover_people (handover_id, user_id) values (v, r) on conflict do nothing; end if;
   end loop;
   foreach e in array coalesce(p_cc, '{}') loop
     e := lower(trim(e)); m := null;
     if e = '' then continue; end if;
     if e !~ '^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$' or length(e) > 254 then raise exception 'This email does not look right: %', left(e, 80); end if;
-    select id into m from public.profiles where lower(email) = e and status = 'approved' and public.chat_can_contact(me, id) limit 1;
+    select id into m from public.profiles where lower(email) = e and (id = me or public.ho_can_reach(id, null)) limit 1;
     if m is null then outside := outside || e;
     elsif m not in (me, hold) then insert into public.handover_people (handover_id, user_id, role) values (v, m, 'cc') on conflict do nothing; end if;
   end loop;
   update public.handovers set cc_emails = outside where id = v;
-  insert into public.handover_posts (handover_id, author_id, kind, body)
-  values (v, me, 'pass', 'Handed over to ' || public.ho_name(hold) || case when p ->> 'to' = 'ai' then ', working with AI' else '' end || '.');
-  perform public.ho_tell(v, '🔁 ' || public.ho_name(me) || ' handed over: ' || trim(p ->> 'title'), 'Next move: ' || trim(p ->> 'next_move'));
+  insert into public.handover_posts (handover_id, author_id, to_id, kind, body)
+  values (v, me, hold, 'pass', 'Handed over to ' || public.ho_name(hold) || ', ' || public.ho_role(hold) || case when p ->> 'to' = 'ai' then ', working with AI' else '' end || '.');
+  perform public.ho_tell(v, '🔁 ' || public.ho_name(me) || ' handed over to ' || public.ho_name(hold) || ': ' || trim(p ->> 'title'), 'Next move: ' || trim(p ->> 'next_move'));
   return v;
 end $$;
 
@@ -155,10 +198,10 @@ begin
   if h.id is null or not (h.holder_id = auth.uid() or public.cvn_is_desk()) then raise exception 'Only the person it was handed to can take this.'; end if;
   if h.status = 'done' then raise exception 'This one is finished.'; end if;
   if h.holder_id <> auth.uid() then insert into public.handover_people (handover_id, user_id, role) values (p_id, h.holder_id, 'cc') on conflict do nothing; end if;
-  update public.handovers set holder_id = auth.uid(), status = case when status = 'waiting' then 'active' else status end, moved_at = now(), nudged_at = null where id = p_id;
-  if h.moves_lead and exists (select 1 from public.profiles where id = auth.uid() and account_type not in ('neighbor', 'job_seeker')) then
+  update public.handovers set holder_id = auth.uid(), status = case when status <> 'waiting' then status when public.cvn_is_team() then 'active' else 'review' end, moved_at = now(), nudged_at = null where id = p_id;
+  if h.moves_lead and public.cvn_is_team() then
     update public.projects set lead_id = auth.uid(), updated_at = now() where id = h.project_id; end if;
-  insert into public.handover_posts (handover_id, author_id, kind, body) values (p_id, auth.uid(), 'pass', 'Got it. I am responsible for this now.');
+  insert into public.handover_posts (handover_id, author_id, to_id, kind, body) values (p_id, auth.uid(), case when h.holder_id <> auth.uid() then auth.uid() end, 'pass', 'Got it. I am responsible for this now.');
   perform public.ho_tell(p_id, '✅ ' || public.ho_name(auth.uid()) || ' has it: ' || h.title, h.next_move);
 end $$;
 
@@ -168,29 +211,68 @@ declare h public.handovers; hold uuid;
 begin
   if not public.ho_can_manage(p_id) then raise exception 'Only the person responsible can pass this on.'; end if;
   if coalesce(trim(p_next), '') = '' then raise exception 'Say the one next move, so they can start.'; end if;
-  hold := public.ho_target(p_to, p_person);
+  hold := public.ho_target(p_to, p_person, p_id);
   select * into h from public.handovers where id = p_id for update;
+  if h.status = 'done' then raise exception 'This one is finished.'; end if;
+  if hold = h.holder_id and h.status <> 'waiting' then raise exception '% already has it.', public.ho_name(hold); end if;
   -- Whoever had it keeps access, so nothing they were part of disappears.
   insert into public.handover_people (handover_id, user_id, role) select p_id, u, 'cc' from unnest(array[h.from_id, h.holder_id]) u where u is not null and u <> hold on conflict do nothing;
   update public.handovers set from_id = auth.uid(), holder_id = hold, to_ai = p_to = 'ai', status = 'waiting', next_move = trim(p_next), passed_at = now(), moved_at = now(), nudged_at = null where id = p_id;
-  insert into public.handover_posts (handover_id, author_id, kind, body)
-  values (p_id, auth.uid(), 'pass', 'Handed over to ' || public.ho_name(hold) || case when p_to = 'ai' then ', working with AI' else '' end || '. Next move: ' || trim(p_next));
-  perform public.ho_tell(p_id, '🔁 ' || public.ho_name(auth.uid()) || ' handed over: ' || h.title, 'Next move: ' || trim(p_next));
+  insert into public.handover_posts (handover_id, author_id, to_id, kind, body)
+  values (p_id, auth.uid(), hold, 'pass', 'Handed over to ' || public.ho_name(hold) || ', ' || public.ho_role(hold) || case when p_to = 'ai' then ', working with AI' else '' end || '. Next move: ' || trim(p_next));
+  perform public.ho_tell(p_id, '🔁 ' || public.ho_name(auth.uid()) || ' handed over to ' || public.ho_name(hold) || ': ' || h.title, 'Next move: ' || trim(p_next));
 end $$;
 
 create or replace function public.ho_progress(p_id uuid, p_progress int, p_next text, p_status text, p_a text, p_b text) returns void language plpgsql security definer set search_path = public as $$
 declare h public.handovers; n int := least(greatest(coalesce(p_progress, 0), 0), 100);
 begin
   select * into h from public.handovers where id = p_id for update;
-  if h.id is null or not (h.holder_id = auth.uid() or public.cvn_is_desk()) then raise exception 'Only the person responsible can move this.'; end if;
+  if h.id is null or not (public.cvn_is_desk() or (h.holder_id = auth.uid() and public.cvn_is_team())) then raise exception 'Only the Resident who has this can move it.'; end if;
   if h.status = 'waiting' then raise exception 'Take it first with “Got it”.'; end if;
-  if p_status not in ('active', 'review', 'done') then raise exception 'Choose a status.'; end if;
-  if p_status = 'done' then n := 100; end if;
+  if h.status = 'done' then raise exception 'This one is finished.'; end if;
+  if p_status not in ('active', 'review', 'final') then raise exception 'Choose a status.'; end if;
   update public.handovers set progress = n, status = p_status, next_move = coalesce(nullif(trim(p_next), ''), next_move),
     color_a = coalesce(lower(p_a), color_a), color_b = coalesce(lower(p_b), color_b), moved_at = now(), nudged_at = null where id = p_id;
+  if p_status = 'final' then
+    insert into public.handover_posts (handover_id, author_id, kind, body) values (p_id, auth.uid(), 'final', n || '% · Sent to the Owner and Admin Executive for final approval.');
+    perform public.ho_tell_team(p_id, '🏁 Final approval needed: ' || h.title, public.ho_name(auth.uid()) || ' says it is ready.');
+    return;
+  end if;
   insert into public.handover_posts (handover_id, author_id, kind, body)
-  values (p_id, auth.uid(), 'progress', n || '% · ' || case p_status when 'done' then 'Finished.' when 'review' then 'Ready for review. ' || coalesce(trim(p_next), '') else 'Next move: ' || coalesce(nullif(trim(p_next), ''), h.next_move) end);
-  perform public.ho_tell(p_id, case p_status when 'done' then '🏁 Finished: ' when 'review' then '👀 Ready for your review: ' else '📈 ' || n || '%: ' end || h.title, coalesce(p_next, h.next_move));
+  values (p_id, auth.uid(), 'progress', n || '% · ' || case p_status when 'review' then 'Ready for review. ' || coalesce(trim(p_next), '') else 'Next move: ' || coalesce(nullif(trim(p_next), ''), h.next_move) end);
+  perform public.ho_tell(p_id, case p_status when 'review' then '👀 Ready for your review: ' else '📈 ' || n || '%: ' end || h.title, coalesce(p_next, h.next_move));
+end $$;
+
+-- Final approval: the Owner or Admin Executive only. It either finishes the project or goes back with one change.
+create or replace function public.ho_final(p_id uuid, p_ok boolean, p_note text) returns void language plpgsql security definer set search_path = public as $$
+declare h public.handovers;
+begin
+  if not public.cvn_is_master() then raise exception 'Only the Owner or the Admin Executive can give final approval.'; end if;
+  select * into h from public.handovers where id = p_id for update;
+  if h.id is null or h.status in ('waiting', 'done') or (h.status <> 'final' and h.progress < 80) then raise exception 'This is not ready for final approval yet.'; end if;
+  if p_ok then
+    update public.handovers set status = 'done', progress = 100, moved_at = now(), nudged_at = null where id = p_id;
+    insert into public.handover_posts (handover_id, author_id, kind, body) values (p_id, auth.uid(), 'progress', 'Finished. Final approval by ' || public.ho_name(auth.uid()) || ', ' || public.ho_role(auth.uid()) || '.');
+    perform public.ho_tell(p_id, '🏁 Finished: ' || h.title, 'Approved by ' || public.ho_name(auth.uid()) || '.');
+  else
+    if coalesce(trim(p_note), '') = '' then raise exception 'Say what to change.'; end if;
+    update public.handovers set status = 'active', next_move = left(trim(p_note), 240), moved_at = now(), nudged_at = null where id = p_id;
+    insert into public.handover_posts (handover_id, author_id, kind, body) values (p_id, auth.uid(), 'final', 'Not yet. ' || left(trim(p_note), 500));
+    perform public.ho_tell_team(p_id, '✏️ One more change: ' || h.title, left(trim(p_note), 200));
+  end if;
+end $$;
+
+-- Fiverr: which freelancer is working on this, for the Residents on it.
+create or replace function public.ho_freelancer(p_id uuid, p_row uuid, p_name text, p_job text, p_url text, p_status text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not (public.cvn_is_team() and public.ho_can_see(p_id)) then raise exception 'This is for the Residents on this project.'; end if;
+  if p_row is not null then
+    update public.handover_freelancers set status = p_status where id = p_row and handover_id = p_id;
+  else
+    insert into public.handover_freelancers (handover_id, added_by, freelancer, job, url) values (p_id, auth.uid(), trim(p_name), nullif(trim(p_job), ''), nullif(trim(p_url), ''));
+    perform public.ho_tell_team(p_id, '🎨 Fiverr: ' || trim(p_name), 'Now working with ' || public.ho_name(auth.uid()) || '.');
+  end if;
+  update public.handovers set moved_at = now(), nudged_at = null where id = p_id;
 end $$;
 
 -- Notes, voice, mockups, examples. File must already be uploaded by the same person into this handover's folder.
@@ -265,19 +347,26 @@ begin
 end $$;
 
 -- Names for a handover's screens, and the list for the current person.
-create or replace function public.ho_people(p_id uuid) returns table (id uuid, name text, account_type text, role text, decision text, review_by date)
+create or replace function public.ho_people(p_id uuid) returns table (id uuid, name text, account_type text, title text, role text, decision text, review_by date)
 language sql stable security definer set search_path = public as $$
-  select p.id, public.ho_name(p.id), p.account_type, hp.role, hp.decision, hp.review_by
+  select p.id, public.ho_name(p.id), p.account_type, public.ho_role(p.id), hp.role, hp.decision, hp.review_by
   from public.profiles p left join public.handover_people hp on hp.handover_id = p_id and hp.user_id = p.id
   where public.ho_can_see(p_id) and p.id in (
     select unnest(array[created_by, from_id, holder_id]) from public.handovers where handovers.id = p_id
-    union select user_id from public.handover_people where handover_id = p_id union select author_id from public.handover_posts where handover_id = p_id) $$;
+    union select user_id from public.handover_people where handover_id = p_id union select author_id from public.handover_posts where handover_id = p_id
+    union select to_id from public.handover_posts where handover_id = p_id) $$;
 create or replace function public.ho_list() returns table (id uuid, title text, stage text, status text, progress int, next_move text, due_date date, to_ai boolean, color_a text, color_b text,
-  holder_id uuid, holder text, sender text, moved_at timestamptz, my_role text, my_decision text)
+  holder_id uuid, holder text, holder_role text, sender text, moved_at timestamptz, my_role text, my_decision text)
 language sql stable security definer set search_path = public as $$
-  select h.id, h.title, h.stage, h.status, h.progress, h.next_move, h.due_date, h.to_ai, h.color_a, h.color_b, h.holder_id, public.ho_name(h.holder_id), public.ho_name(h.from_id), h.moved_at, hp.role, hp.decision
+  select h.id, h.title, h.stage, case when h.status = 'final' and not public.cvn_is_team() then 'review' else h.status end, h.progress, h.next_move, h.due_date, h.to_ai, h.color_a, h.color_b, h.holder_id, public.ho_name(h.holder_id), public.ho_role(h.holder_id), public.ho_name(h.from_id), h.moved_at, hp.role, hp.decision
   from public.handovers h left join public.handover_people hp on hp.handover_id = h.id and hp.user_id = auth.uid()
   where public.ho_can_see(h.id) order by h.moved_at desc limit 300 $$;
+
+-- Who has this project or book right now? For anyone who can see that project or book.
+create or replace function public.ho_who(p_project uuid, p_book uuid) returns table (id uuid, holder_id uuid, name text, role text, mine boolean, can_open boolean)
+language sql stable security definer set search_path = public as $$
+  select h.id, h.holder_id, public.ho_name(h.holder_id), public.ho_role(h.holder_id), h.holder_id = auth.uid(), public.ho_can_see(h.id) from public.handovers h
+  where h.status <> 'done' and ((h.project_id = p_project and public.prj_can_see(p_project)) or (h.book_id = p_book and public.book_can_see(p_book))) limit 1 $$;
 
 -- Nothing is left unattended ------------------------------------------------------------------------
 -- Every hour: not taken after 24 hours, no movement for 3 days, past due, or a reviewer's day has passed.
@@ -307,13 +396,13 @@ end $$;
 drop trigger if exists ho_member_leaves on public.profiles;
 create trigger ho_member_leaves before delete on public.profiles for each row execute function public.ho_member_leaves();
 
-revoke execute on function public.ho_name(uuid), public.ho_keeper(uuid), public.ho_tell(uuid, text, text), public.ho_target(text, uuid), public.ho_sweep(), public.ho_member_leaves() from public, anon, authenticated;
+revoke execute on function public.ho_name(uuid), public.ho_keeper(uuid), public.ho_tell(uuid, text, text), public.ho_target(text, uuid, uuid), public.ho_role(uuid), public.ho_can_reach(uuid, uuid), public.ho_tell_team(uuid, text, text), public.ho_sweep(), public.ho_member_leaves() from public, anon, authenticated;
 revoke execute on function public.ho_can_see(uuid, uuid), public.ho_can_manage(uuid), public.ho_create(jsonb, uuid[], text[]), public.ho_accept(uuid), public.ho_pass(uuid, text, uuid, text),
   public.ho_progress(uuid, int, text, text, text, text), public.ho_post(uuid, text, text, text, text, text, boolean), public.ho_screen(uuid, boolean), public.ho_review(uuid, text, date, text),
-  public.ho_help(uuid), public.ho_consult(uuid, timestamptz, int, text), public.ho_people(uuid), public.ho_list() from public, anon;
+  public.ho_help(uuid), public.ho_final(uuid, boolean, text), public.ho_freelancer(uuid, uuid, text, text, text, text), public.ho_contacts(uuid), public.ho_who(uuid, uuid), public.ho_consult(uuid, timestamptz, int, text), public.ho_people(uuid), public.ho_list() from public, anon;
 grant execute on function public.ho_can_see(uuid, uuid), public.ho_can_manage(uuid), public.ho_create(jsonb, uuid[], text[]), public.ho_accept(uuid), public.ho_pass(uuid, text, uuid, text),
   public.ho_progress(uuid, int, text, text, text, text), public.ho_post(uuid, text, text, text, text, text, boolean), public.ho_screen(uuid, boolean), public.ho_review(uuid, text, date, text),
-  public.ho_help(uuid), public.ho_consult(uuid, timestamptz, int, text), public.ho_people(uuid), public.ho_list() to authenticated;
+  public.ho_help(uuid), public.ho_final(uuid, boolean, text), public.ho_freelancer(uuid, uuid, text, text, text, text), public.ho_contacts(uuid), public.ho_who(uuid, uuid), public.ho_consult(uuid, timestamptz, int, text), public.ho_people(uuid), public.ho_list() to authenticated;
 
 -- Files for a handover live in cvn-files/hand/<handover id>/, for the people on it. Voice notes need two more sound types.
 create or replace function public.cvn_file_ok(p_name text)
@@ -330,6 +419,6 @@ end $$;
 update storage.buckets set allowed_mime_types = (select array_agg(distinct t) from unnest(allowed_mime_types || array['audio/webm', 'audio/ogg']) t) where id = 'cvn-files';
 
 -- Live screens: everyone on a handover sees changes as they happen (row rules above still apply).
-alter publication supabase_realtime add table public.handovers, public.handover_posts, public.handover_people;
+alter publication supabase_realtime add table public.handovers, public.handover_posts, public.handover_people, public.handover_freelancers;
 create trigger zz_audit after insert or delete or update on public.handovers for each row execute function public.cvn_audit_row();
 select cron.schedule('handover_sweep_hourly', '23 * * * *', 'select public.ho_sweep()');

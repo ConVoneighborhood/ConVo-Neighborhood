@@ -4,23 +4,28 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { STAGE, MAX } from '@/lib/handover';
-import { label } from '@/lib/roles';
 
-export function ToWhom({ to, person, set, contacts, me }) {
-  const lead = (t) => contacts.some((c) => c.account_type === t && c.id !== me);
-  const opts = [lead('owner') && ['owner', 'The Owner'], lead('admin_assistant') && ['admin', 'Admin Executive'], ['ai', 'AI'], ['person', 'Someone else']].filter(Boolean);
-  const others = contacts.filter((c) => c.id !== me);
+const GROUPS = [['resident', 'Resident', (c) => c.account_type === 'resident'], ['kinfolk', 'Kinfolk', (c) => c.account_type === 'kinfolk'], ['neighbor', 'Neighbor', (c) => ['neighbor', 'job_seeker'].includes(c.account_type)],
+  ['owner', 'Owner', (c) => c.account_type === 'owner'], ['admin', 'Admin Executive', (c) => c.account_type === 'admin_assistant'],
+  ['team', 'CVN team', (c) => !['resident', 'kinfolk', 'neighbor', 'job_seeker', 'owner', 'admin_assistant'].includes(c.account_type)]];
+// First the group, then the name. The name is what everyone sees.
+export function ToWhom({ to, person, set, contacts }) {
+  const at = contacts.find((c) => c.id === person);
+  const [g, setG] = useState(at ? GROUPS.find(([, , f]) => f(at))?.[0] : '');
+  const groups = GROUPS.filter(([, , f]) => contacts.some(f));
+  const names = contacts.filter(GROUPS.find(([k]) => k === g)?.[2] || (() => false));
+  const pick = (k, f) => { const l = contacts.filter(f); setG(k); set({ to: 'person', person: l.length === 1 ? l[0].id : '' }); };
   return (
-    <fieldset className="join-as"><legend>Who has it now?</legend>
-      <div className="chips">{opts.map(([k, v]) => <button key={k} type="button" aria-pressed={to === k} onClick={() => set({ to: k })}>{v}</button>)}</div>
-      {to === 'ai' && <p className="muted">AI does the drafting. The Owner or the Admin Executive stays responsible, so a person always has it.</p>}
-      {to === 'person' && <><label htmlFor="ho-person">Choose a person</label>
-        <select id="ho-person" value={person} onChange={(e) => set({ person: e.target.value })}><option value="">Choose…</option>{others.map((c) => <option key={c.id} value={c.id}>{c.name} · {label(c.account_type)}</option>)}</select></>}
+    <fieldset className="join-as"><legend>Handed over to</legend>
+      <div className="chips">{groups.map(([k, v, f]) => <button key={k} type="button" aria-pressed={to !== 'ai' && g === k} onClick={() => pick(k, f)}>{v}</button>)}
+        <button type="button" aria-pressed={to === 'ai'} onClick={() => { setG(''); set({ to: 'ai', person: '' }); }}>AI</button></div>
+      {to === 'ai' && <p className="muted">AI does the drafting. The Owner or the Admin Executive stays responsible, so there is always a name on it.</p>}
+      {to !== 'ai' && g && <div className="name-picks" role="group" aria-label="Choose the name">{names.map((c) => <button key={c.id} type="button" className="who-plate" aria-pressed={person === c.id} onClick={() => set({ to: 'person', person: c.id })}><b>{c.name}</b><em>{c.role}</em></button>)}</div>}
     </fieldset>
   );
 }
 
-export default function HandoverForm({ start, contacts, me }) {
+export default function HandoverForm({ start, contacts }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [f, setF] = useState({ title: '', stage: 'semi', to: '', person: '', stands: '', next_move: '', progress: 0, due_date: '', back_on: '', color_a: '#ec6d36', color_b: '#f3c548', ...start });
@@ -32,7 +37,7 @@ export default function HandoverForm({ start, contacts, me }) {
   const on = (k) => (e) => set({ [k]: e.target.value });
   async function send(e) {
     e.preventDefault(); setErr('');
-    const miss = [!f.title.trim() && 'what it is', !f.to && 'who has it now', f.to === 'person' && !f.person && 'the person', !f.next_move.trim() && 'the next move'].filter(Boolean);
+    const miss = [!f.title.trim() && 'what it is', (!f.to || (f.to === 'person' && !f.person)) && 'the name of who it goes to', !f.next_move.trim() && 'the next move'].filter(Boolean);
     if (miss.length) return setErr(`Still needed: ${miss.join(', ')}.`);
     setBusy(true);
     const { data, error } = await supabase.rpc('ho_create', { p: { ...f, progress: Number(f.progress) }, p_reviewers: rev, p_cc: cc.split(/[\s,;]+/).filter(Boolean) });
@@ -41,10 +46,10 @@ export default function HandoverForm({ start, contacts, me }) {
   }
   return (
     <form className="card hand-form" onSubmit={send}>
-      <label htmlFor="ho-title">What are you handing over?</label>
+      <label htmlFor="ho-title">What is the project?</label>
       <input id="ho-title" maxLength={120} value={f.title} onChange={on('title')} placeholder="e.g. Doctor Herby label design" />
       <div className="chips" role="group" aria-label="How far along" style={{ marginTop: 10 }}>{Object.entries(STAGE).map(([k, v]) => <button key={k} type="button" aria-pressed={f.stage === k} onClick={() => set({ stage: k })}>{v}</button>)}</div>
-      <div style={{ marginTop: 18 }}><ToWhom to={f.to} person={f.person} set={set} contacts={contacts} me={me} /></div>
+      <div style={{ marginTop: 18 }}><ToWhom to={f.to} person={f.person} set={set} contacts={contacts} /></div>
       <label htmlFor="ho-next">The next move</label>
       <input id="ho-next" maxLength={MAX} value={f.next_move} onChange={on('next_move')} placeholder="One action, e.g. Finish the back label and send it for review" />
       <details className="hand-more"><summary>Add dates, reviewers, email or colors</summary>
@@ -57,7 +62,7 @@ export default function HandoverForm({ start, contacts, me }) {
           <div><label htmlFor="ho-back">I am back on</label><input id="ho-back" type="date" value={f.back_on} onChange={on('back_on')} /></div>
         </div>
         <label htmlFor="ho-rev">Who should review it?</label>
-        <select id="ho-rev" value="" onChange={(e) => e.target.value && setRev([...rev, e.target.value])}><option value="">Add a reviewer…</option>{contacts.filter((c) => c.id !== me && c.id !== f.person && !rev.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name} · {label(c.account_type)}</option>)}</select>
+        <select id="ho-rev" value="" onChange={(e) => e.target.value && setRev([...rev, e.target.value])}><option value="">Add a reviewer…</option>{contacts.filter((c) => c.id !== f.person && !rev.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name} · {c.role}</option>)}</select>
         {rev.length > 0 && <div className="chips" style={{ marginTop: 8 }}>{rev.map((id) => <button key={id} type="button" aria-label={`Remove ${contacts.find((c) => c.id === id)?.name}`} onClick={() => setRev(rev.filter((x) => x !== id))}>{contacts.find((c) => c.id === id)?.name} ✕</button>)}</div>}
         <label htmlFor="ho-cc">Cc by email</label>
         <input id="ho-cc" value={cc} onChange={(e) => setCc(e.target.value)} placeholder="name@email.com, name@email.com" />
@@ -67,7 +72,7 @@ export default function HandoverForm({ start, contacts, me }) {
         </div>
       </details>
       {err && <p role="alert" className="error">{err}</p>}
-      <p><button className="btn hand-go" disabled={busy}>{busy ? 'Handing over…' : 'Hand it over'}</button></p>
+      <p><button className="btn hand-go" disabled={busy}>{busy ? 'Handing over…' : 'Handover'}</button></p>
     </form>
   );
 }

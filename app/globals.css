@@ -515,7 +515,7 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
   .mailstrip { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; white-space: nowrap; }
 }
 
-/* Handed over: the header button, the quick form, and the wall of TVs beside the conversation */
+/* Handover: the header button, names, the quick form, and the wall of TVs beside the conversation */
 .topbar a.hand-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; font-weight: 800; white-space: nowrap; color: var(--ink); background: #f3c548; border-radius: 99px; } .topbar a.hand-btn:hover { background: #ffd966; }
 .hand-go { min-height: 52px; padding-inline: 32px; font-size: 1.1rem; }
 .hand-form { max-width: 680px; } .hand-more { margin-top: 18px; } .hand-more > summary { font-weight: 700; color: var(--rust); text-decoration: underline; min-height: 44px; display: flex; align-items: center; }
@@ -539,3 +539,11 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
 @media (max-width: 900px) { .hand-dual { grid-template-columns: 1fr; } .topbar .wrap:has(.portal-nav) .brand span { display: none; } .hand-btn { margin-left: auto; } .topbar .wrap:has(.hand-btn) .menu-btn { margin-left: 0; } }
 @media (max-width: 560px) { .tv-main.two { grid-template-columns: 1fr; } .tv-shelf { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .tv-title i span { transition: none; } }
+
+/* Names stand out: the name first, the role beside it */
+.who-plate { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; text-align: left; } .who-plate small { width: 100%; font-size: .82rem; font-weight: 600; } .who-plate b { font: 900 1.25rem/1.2 'Roboto', Arial, sans-serif; overflow-wrap: anywhere; } .who-plate em { font-style: normal; font-weight: 700; font-size: .9rem; }
+.project-card .who-plate { display: flex; margin-bottom: 10px; } .who-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 14px 0 0; position: relative; z-index: 1; }
+.hand-head { align-items: stretch; } .hand-holder { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px 22px; color: #fff; background: color-mix(in srgb, var(--a) 42%, #000); border-radius: 18px; box-shadow: inset 0 0 0 3px var(--b); } .hand-holder .who-plate.big b { font-size: clamp(1.7rem, 4.4vw, 2.5rem); } .hand-holder .who-plate small { font-size: 1rem; } .hand-holder .who-plate em { font-size: 1.05rem; }
+.hand-trail { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0 0 16px; padding: 0; list-style: none; } .hand-trail li { display: flex; align-items: baseline; gap: 6px; } .hand-trail li:not(:last-child)::after { content: '→'; margin: 0 12px 0 6px; } .hand-trail em { font-style: normal; font-size: .88rem; color: var(--muted); } .hand-trail [aria-current] b { color: var(--rust); }
+.name-picks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .name-picks button { min-height: 56px; align-items: center; padding: 10px 18px; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 16px; cursor: pointer; } .name-picks button[aria-pressed="true"] { background: #f3c548; border-color: var(--ink); }
+.hand-by b { font-size: .98rem; } .hand-by em { font-style: normal; font-weight: 700; } .hand-final { border: 3px solid var(--gold); } .hand .file-row select { width: auto; padding: 7px 10px; } .tv-card strong { font: 900 6cqw/1.1 'Roboto', Arial, sans-serif; color: var(--b); }

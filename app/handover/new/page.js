@@ -3,7 +3,7 @@ import { getSession } from '@/lib/supabase/server';
 import HandoverForm from '@/components/HandoverForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Hand something over | Neighborhood Portal' };
+export const metadata = { title: 'Handover | Neighborhood Portal' };
 const ID = /^[0-9a-f-]{36}$/;
 
 export default async function NewHandover({ searchParams }) {
@@ -12,6 +12,16 @@ export default async function NewHandover({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/handover/new${pick ? `?${pick}=${sp[pick]}` : ''}`)}`);
   if (!profile || profile.status !== 'approved') redirect('/dashboard');
+  // A project or book is only ever with one person. If it was already handed over, carry on from there.
+  if (pick === 'project' || pick === 'book') {
+    const [{ data: who }, { data: can }] = await Promise.all([
+      supabase.rpc('ho_who', { p_project: pick === 'project' ? sp.project : null, p_book: pick === 'book' ? sp.book : null }),
+      pick === 'project' ? supabase.rpc('prj_can_manage', { p_project: sp.project }) : supabase.rpc('book_can_work', { p_book: sp.book }),
+    ]);
+    const w = who?.[0];
+    if (w?.can_open) redirect(`/handover/${w.id}${w.mine ? '?pass=1' : ''}`);
+    if (w || !can) return <div className="card"><h1>Handover</h1><p>{w ? <>This is with <b>{w.name}</b>, {w.role}. Only the person who has it can hand it over.</> : 'Only the person who has this can hand it over.'}</p><p><a className="btn" href="/handover/new">Hand over something of yours</a></p></div>;
+  }
   let start = {};
   if (pick === 'project') {
     const { data: p } = await supabase.from('projects').select('id,title,progress,due_date').eq('id', sp.project).maybeSingle();
@@ -23,12 +33,12 @@ export default async function NewHandover({ searchParams }) {
     const { data: b } = await supabase.from('bp_members').select('user_id,business_name').eq('user_id', sp.business).maybeSingle();
     if (b) start = { business_id: b.user_id, title: (b.business_name || '').slice(0, 120) };
   }
-  const { data: contacts } = await supabase.rpc('chat_contacts');
+  const { data: contacts } = await supabase.rpc('ho_contacts');
   return (
     <>
-      <p><a href="/handover">← Handed over</a></p>
-      <h1>Hand it over</h1>
-      <HandoverForm start={start} contacts={contacts || []} me={user.id} />
+      <p><a href="/handover">← All handovers</a></p>
+      <h1>Handover</h1>
+      <HandoverForm start={start} contacts={contacts || []} />
     </>
   );
 }
