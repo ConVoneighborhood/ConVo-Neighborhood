@@ -21,6 +21,7 @@ const SECTIONS = [
   ['/station', '🖥', 'Board Station', 'The team’s digital work station'],
   ['/messages', '💬', 'Messages', 'Chat, groups and video calls'],
   ['/meetings', '🗓', 'Meetings', 'Scheduled video meetings'],
+  ['/meetings/recordings', '🎬', 'Recordings', 'Review every meeting, release to the Café or as content'],
   ['/shop', '🛍', 'Services (member view)', 'What members see and request'],
   ['/notifications', '🔔', 'Notifications', 'Your alerts'],
 ];

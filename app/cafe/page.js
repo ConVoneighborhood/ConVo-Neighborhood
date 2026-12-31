@@ -18,6 +18,7 @@ export default async function Cafe({ searchParams }) {
     return <div className="card"><h1>☕ Study Hall Café</h1><p>The café is for our contractors, partners and team, and for people invited to read a book. When a book is opened for you, it will be waiting here.</p></div>;
   }
   const { data: rooms } = team ? await supabase.from('cafe_rooms').select('*').eq('active', true).order('position').order('created_at') : { data: [] };
+  const { data: videos } = team ? await supabase.from('meeting_recordings').select('id,title,notes,mime,parts,started_at,ended_at').eq('status', 'cafe').order('released_at', { ascending: false }) : { data: [] };
   let requests = [], people = [];
   if (manage) {
     const [{ data: r }, { data: p }] = await Promise.all([
@@ -26,5 +27,5 @@ export default async function Cafe({ searchParams }) {
     ]);
     requests = r || []; people = p || [];
   }
-  return <StudyHall books={books || []} rooms={rooms || []} requests={requests} people={people} manage={!!manage} team={!!team} openId={sp?.book || null} failed={!!error} />;
+  return <StudyHall books={books || []} rooms={rooms || []} requests={requests} people={people} manage={!!manage} team={!!team} openId={sp?.book || null} failed={!!error} videos={videos || []} />;
 }

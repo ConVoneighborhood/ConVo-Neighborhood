@@ -82,6 +82,7 @@ export default async function RootLayout({ children }) {
                 {isStaff(profile) && <a href="/reviews">Reviews</a>}
                 {isDesk(profile) && <a href="/admin">Command Deck</a>}
                 {(isDesk(profile) || moneyDesk) && <a href="/admin/inbox">📥 Website inbox</a>}
+                {isDesk(profile) && <a href="/meetings/recordings">🎬 Recordings</a>}
                 {isDesk(profile) && <a href="/waitlist">📝 Waiting list</a>}
                 {isMaster(profile) && <a href="/configure" style={{ color: '#f6d36b', fontWeight: 700 }}>⚙ Configure</a>}
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>

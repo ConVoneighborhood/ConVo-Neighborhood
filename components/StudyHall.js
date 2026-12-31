@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { CATEGORIES, BOOK_STATUS } from '@/lib/books';
+import { TrainingVideos } from '@/components/Recordings';
 
 const docId = (u) => (String(u || '').match(/\/d\/([\w-]{20,})/) || [])[1];
 const nice = (t) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s:([/&-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Html|Css|Sql|Aws|Sms|Ai|Vs|Apis)\b/g, (m) => (m === 'Apis' ? 'APIs' : m.toUpperCase())).replace(/\biphone\b/i, 'iPhone').replace(/\bipad\b/i, 'iPad') : t);
@@ -72,7 +73,7 @@ function Reader({ book, onClose, supabase, manage, people }) {
   );
 }
 
-export default function StudyHall({ books, rooms, requests, people, manage, team, openId, failed }) {
+export default function StudyHall({ books, rooms, requests, people, manage, team, openId, failed, videos = [] }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [open, setOpen] = useState(() => books.find((b) => b.id === openId) || null);
@@ -142,6 +143,8 @@ export default function StudyHall({ books, rooms, requests, people, manage, team
               <span className="row-actions"><button type="button" className="btn sm" onClick={() => decide(r, 'approved')}>Approve</button>{id && p && <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={`https://docs.google.com/document/d/${id}/edit?usp=sharing&userstoinvite=${encodeURIComponent(p.email)}`}>Share in Google</a>}<button type="button" className="btn ghost sm" onClick={() => decide(r, 'declined')}>Decline</button></span></div>); })}
         </section>
       )}
+
+      <TrainingVideos list={videos} />
 
       <section className="shelves-wall" id="shelves" aria-label="Library shelves">
         {!shelves.length && <p>No book matches “{q}”.</p>}

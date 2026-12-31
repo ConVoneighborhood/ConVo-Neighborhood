@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/supabase/env';
 import { PresentView, uploadFiles, ACCEPT } from '@/components/Presenter';
 import { ShareLink } from '@/components/MeetingTools';
+import { recordRank, startRecorder } from '@/lib/callRecorder';
 
 const SpeechRec = () => (typeof window === 'undefined' ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 
@@ -87,6 +89,13 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
   const micRef = useRef(true);
   const offAt = useRef(0);
   const canTranscribe = typeof window !== 'undefined' && !!SpeechRec();
+  // Recording: each person is asked on screen. Only people who approve are in the file, and one approving person's browser records for the room.
+  const [consent, setConsent] = useState(''); // '' not answered, 'yes', 'no'
+  const [asking, setAsking] = useState(false);
+  const [recPeers, setRecPeers] = useState({}); // peerId -> { yes, rank, on }
+  const [recording, setRecording] = useState(false);
+  const recorder = useRef(null);
+  const recPeople = useRef([]);
   const pcs = useRef(new Map());
   const chRef = useRef(null);
   const localRef = useRef(null);
@@ -231,7 +240,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
       .on('presence', { event: 'sync' }, () => {
         const state = ch.presenceState();
         const peers = Object.keys(state).filter((k) => k !== myPeer);
-        const names = {}, sh = {}, stg = {}, hs = {}, pu = {};
+        const names = {}, sh = {}, stg = {}, hs = {}, pu = {}, rp = {};
+        const said = {}; // a phone screen share follows its owner's answer
+        Object.values(state).forEach((m) => { const x = m?.[m.length - 1]; if (x?.userId && x.consent) said[x.userId] = x.consent; });
         let pres = null;
         let tr = !!metaRef.current.transcribe;
         const justOff = Date.now() - offAt.current < 4000;
@@ -240,6 +251,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
           names[k] = meta.name || 'Guest';
           pu[k] = meta.userId;
           if (meta.stage !== false) stg[k] = true;
+          rp[k] = { yes: (meta.screen ? said[meta.userId] : meta.consent) === 'yes', rank: meta.screen ? 0 : meta.recRank || 0, on: !!meta.recording };
           if (meta.hand) hs[k] = { name: meta.name || 'Guest', userId: meta.userId };
           if (meta.screen) screenPeers.current.add(k);
           if (meta.sharing) sh[k] = true;
@@ -253,18 +265,19 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
           updateMeta({ transcribe: !stopped });
           if (!stopped) tr = true;
         }
-        setStageMap(stg); setHands(hs); setPeerUsers(pu);
+        setStageMap(stg); setHands(hs); setPeerUsers(pu); setRecPeers(rp);
         namesRef.current = names; setRoster(names); setSharers(sh); setRemotePres(pres); setRoomTranscribing(tr);
         peers.filter((p) => !screenPeers.current.has(p)).forEach((p) => getPeer(p)); // screen shares call us
         [...pcs.current.keys()].forEach((p) => { if (!peers.includes(p)) closePeer(p); });
       })
       .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id, stage: onStageRef.current }; await ch.track(metaRef.current); setJoined(true); setJoining(false); setNote((n) => (n.startsWith('Opening the room') ? '' : n)); }
+        if (status === 'SUBSCRIBED') { metaRef.current = { name: me.name, userId: me.id, stage: onStageRef.current, recRank: recordRank() }; setConsent(''); setAsking(onStageRef.current); await ch.track(metaRef.current); setJoined(true); setJoining(false); setNote((n) => (n.startsWith('Opening the room') ? '' : n)); }
         if (status === 'CHANNEL_ERROR') setNote('Opening the room is taking a moment. We keep trying by ourselves, so stay on this page. If nothing happens in 30 seconds, refresh.'); // the first room of the day can miss once; the client rejoins on its own
       });
   }
 
   function stopAll() {
+    endRecording();
     if (nativeShare) postNative({ type: 'cvn-screen-stop' });
     pcs.current.forEach((e) => e.pc.close()); pcs.current.clear();
     localRef.current?.getTracks().forEach((t) => t.stop());
@@ -340,6 +353,35 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     }
   }
 
+  function endRecording(discard) { const r = recorder.current; recorder.current = null; setRecording(false); r?.stop?.(discard); }
+  async function answer(yes) {
+    setAsking(false);
+    const { error } = await supabase.rpc('rec_consent', { p_meeting: meeting.id, p_yes: yes });
+    if (error) { setNote(error.message); return; }
+    setConsent(yes ? 'yes' : 'no'); updateMeta({ consent: yes ? 'yes' : 'no' });
+  }
+  // One recorder per room: a computer before a phone, then whoever sorts first. If they leave, the next person takes over.
+  useEffect(() => {
+    const mineKey = `${recordRank()}${myPeer}`, key = (p) => `${recPeers[p].rank}${p}`;
+    if (!joined || consent !== 'yes' || !recordRank()) { if (recorder.current) { endRecording(); updateMeta({ recording: false }); } return undefined; }
+    const others = Object.keys(recPeers).filter((p) => recPeers[p].yes && recPeers[p].rank);
+    if (recorder.current) {
+      if (others.some((p) => recPeers[p].on && key(p) < mineKey)) { endRecording(true); updateMeta({ recording: false }); }
+      return undefined;
+    }
+    if (others.some((p) => recPeers[p].on || key(p) < mineKey)) return undefined;
+    const t = setTimeout(async () => {
+      if (recorder.current) return;
+      const hold = { stop: () => { hold.gone = true; } }; recorder.current = hold;
+      try {
+        const r = await startRecorder({ supabase, meetingId: meeting.id, getPeople: () => recPeople.current, onError: () => setNote('Part of this meeting’s recording did not save. The meeting itself is fine.') });
+        if (hold.gone) { r.stop(true); return; }
+        recorder.current = r; setRecording(true); updateMeta({ recording: true });
+      } catch (e) { recorder.current = null; console.warn('recording', e); setNote('The recording could not start. The meeting itself is fine.'); }
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [joined, consent, recPeers]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function toggleMic() { const t = localRef.current?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; setMic(t.enabled); } }
   function toggleCam() { const t = localRef.current?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; setCam(t.enabled); } }
   // Phones and tablets: switch between the front and back camera.
@@ -386,6 +428,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
     const a = stream.getAudioTracks()[0] || null, v = stream.getVideoTracks()[0] || null;
     pcs.current.forEach((e) => { e.audioSender?.replaceTrack(a); if (!screenRef.current) e.videoSender?.replaceTrack(v); });
     setMic(!!a); setCam(!!v); setInvited(false); setNote('');
+    if (!consent) setAsking(true);
     onStageRef.current = true; setOnStage(true); updateMeta({ stage: true, hand: false }); setMyHand(false);
   }
   function leaveStage() {
@@ -467,6 +510,11 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
 
   const count = Object.keys(roster).length + (joined ? 1 : 0);
   const tiles = Object.keys(roster).filter((p) => !webinar || stageMap[p]);
+  const recOn = recording || Object.values(recPeers).some((p) => p.on);
+  recPeople.current = [
+    ...(consent === 'yes' && (onStage || sharing) ? [{ key: 'me', name: me.name, stream: local, sound: localRef.current, on: cam || sharing, screen: sharing }] : []),
+    ...tiles.filter((p) => recPeers[p]?.yes).map((p) => ({ key: p, name: roster[p], stream: remotes[p]?.stream, on: true, screen: !!sharers[p] || screenPeers.current.has(p) })),
+  ];
   const audience = webinar ? Object.keys(roster).filter((p) => !stageMap[p]).length + (onStage ? 0 : 1) : 0;
 
   return (
@@ -490,6 +538,7 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
         <div className="card" style={{ textAlign: 'center' }}>
           <p>Your browser will ask to use your camera and microphone.</p>
           <p><b>📝 This meeting is written down automatically.</b> What you say while your microphone is on is saved as text for everyone in the meeting. By joining, you agree to that. Anyone can press Stop transcribing.</p>
+          <p><b>🎬 Meetings are recorded for training.</b> After you join, a button asks if you approve. If you say no, you can still take part, and you are left out of the video.</p>
           <button className="btn" onClick={join} disabled={joining}>{joining ? 'Opening the room…' : `Join ${webinar ? 'webinar' : meeting.kind === 'call' ? 'call' : 'meeting'}`}</button>
           {webinar && !isHost && <p className="muted" style={{ fontSize: '.85rem' }}>This is a webinar: you join to watch and listen. You can raise your hand to speak or ask questions.</p>}
           <p className="muted" style={{ fontSize: '.85rem' }}>{webinar ? 'Webinars work best with a few speakers and up to about 25 viewers.' : 'Works best with up to about 6 people.'} Use Chrome, Edge, Safari or Firefox. On an iPhone use Safari, and on Android use Chrome.</p>
@@ -528,6 +577,17 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
               {interim && <p className="interim"><b>{me.name}:</b> {interim}</p>}
             </div>
           )}
+          {asking && createPortal(
+            <div className="rec-ask" role="dialog" aria-modal="true" aria-labelledby="rec-ask-t">
+              <div className="card">
+                <h2 id="rec-ask-t" style={{ marginTop: 0 }}>🎬 This meeting is recorded</h2>
+                <p>We save meetings for training. The video goes privately to the Owner and Admin. After they review it, they may share it in the Study Hall Café or use it as ConVo Neighborhood content.</p>
+                <p>If you don’t approve, you can stay in the meeting. Your picture and voice are left out of the video.</p>
+                <div className="row-actions"><button type="button" className="btn" autoFocus onClick={() => answer(true)}>✅ I approve</button><button type="button" className="btn ghost" onClick={() => answer(false)}>Don’t record me</button></div>
+              </div>
+            </div>
+          , document.body)}
+          {recOn && <p className="room-tip" role="status"><span className="rec-dot" /><b>Recording for training.</b> {consent === 'yes' ? 'You approved, so you are in the video.' : 'You are not in the video.'}</p>}
           {count === 1 && <p className="room-tip">You are the only one here. Your own picture is all you will see until someone joins. Use the share button above to send them the link.</p>}
           {roomTranscribing && (
             <p className="room-tip"><span className="rec-dot" />Transcriber is on — what people say is written down for everyone in this meeting.
@@ -597,6 +657,9 @@ export default function VideoRoom({ meeting, me, iceServers, isHost, chatHref, h
               title="Write down what everyone says, so people who missed the meeting can read it">
               <span className="ctl-ico">{roomTranscribing ? '⏹' : '📝'}</span><span>{roomTranscribing ? 'Stop transcribing' : 'Transcribe'}</span>
             </button>
+            {onStage && !asking && <button className={`ctl ${consent === 'yes' ? 'on' : ''}`} onClick={() => (consent === 'yes' ? answer(false) : setAsking(true))} aria-pressed={consent === 'yes'} title="Choose if you are in the training video">
+              <span className="ctl-ico">🎬</span><span>{consent === 'yes' ? 'Stop recording me' : 'Record me'}</span>
+            </button>}
             <button className="ctl leave" onClick={() => leave(false)}><span className="ctl-ico">📞</span><span>Leave</span></button>
             {isHost && <button className="ctl leave" onClick={endForAll}><span className="ctl-ico">⛔</span><span>End for everyone</span></button>}
           </div>
