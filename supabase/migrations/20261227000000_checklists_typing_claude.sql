@@ -69,24 +69,28 @@ end $$;
 
 -- Owner and Admin duties: only the desk can open this list (see check_can).
 insert into public.check_items (list, section, title, detail, cadence, position, created_by) values
-  ('desk', 'High priority', 'Settle sales tax on CVN services',
-   'Texas taxes website design, hosting and upkeep, and finished art such as logos. Go through every CVN service with a tax professional and write down which are taxable. The $25 priority hold stays off until this is done.', 'once', 1, null),
-  ('desk', 'High priority', 'Get the Texas sales tax permit',
-   'Apply with the Texas Comptroller, or confirm CVN already has one. Keep a copy with the finance files.', 'once', 2, null),
-  ('desk', 'High priority', 'Turn on tax collection in Stripe',
-   'After the permit: add the Texas registration in Stripe Tax, then update every payment link on the website, not only the $25 hold.', 'once', 3, null),
+  ('desk', 'High priority', 'Gather what the permit form asks for',
+   'Legal business name and structure, address, bank details, a list of what CVN sells, and the owner''s Social Security number or the business tax number (EIN). Type those numbers only on the state''s own site, never in a chat, email or Google Sheet.', 'once', 1, null),
+  ('desk', 'High priority', 'Apply for the Texas sales tax permit',
+   'Free, online: comptroller.texas.gov/taxes/permit (choose Apply for Permit via eSystems). Allow 2 to 3 weeks. The state may ask for a security bond. First check whether CVN already has a permit.', 'once', 2, null),
+  ('desk', 'High priority', 'Call the Comptroller about each CVN service',
+   '800-252-5555, Monday to Friday. Ask service by service: taxable or not? Their published rulings already say website design and hosting are taxable (20% of the charge is exempt), and so are logos and other finished art. Write down the date, the answer and who gave it. Ask for unclear ones in writing.', 'once', 3, null),
+  ('desk', 'High priority', 'Turn on Stripe Tax',
+   'After the permit arrives: in Stripe Tax add the business address, then the Texas registration, then the right tax category for each service. Texas is 6.25% plus up to 2% local, 8.25% at most. Let Stripe work out the rate.', 'once', 4, null),
+  ('desk', 'High priority', 'Add tax to the preset prices, then open payments',
+   'Prices stay as they are and tax is added on top. Turn tax on for every payment link, run one test order, then switch on card payments and the $25 priority hold on the website.', 'once', 5, null),
   ('desk', 'High priority', 'Review sales already made without tax',
-   'List any taxable sales so far and ask the tax professional how to report them.', 'once', 4, null),
+   'Check past payments in Stripe, then add any cash, Cash App or invoice sales. Ask the Comptroller how to report taxable ones.', 'once', 6, null),
   ('desk', 'State and city compliance', 'Confirm the CVN business name is registered',
-   'Sole proprietors and partnerships file an assumed name (DBA) with the Travis County Clerk. LLCs and corporations file with the Texas Secretary of State. Check every brand name CVN sells under.', 'once', 5, null),
+   'Sole proprietors and partnerships file an assumed name (DBA) with the Travis County Clerk. LLCs and corporations file with the Texas Secretary of State. Check every brand name CVN sells under.', 'once', 7, null),
   ('desk', 'State and city compliance', 'Check city, county and special licenses',
-   'Texas has no general business license, but some work needs its own. Check City of Austin rules for running the business from the studio apartment, food at events, and insurance or financial broker services.', 'once', 6, null),
+   'Texas has no general business license, but some work needs its own. Check City of Austin rules for running the business from the studio apartment, food at events, and insurance or financial broker services.', 'once', 8, null),
   ('desk', 'State and city compliance', 'Ask about Texas franchise tax and yearly filings',
-   'Ask the tax professional what CVN must file, and put each due date on the Company Schedule.', 'once', 7, null),
+   'Ask the Comptroller on the same call what CVN must file, and put each due date on the Company Schedule.', 'once', 9, null),
   ('desk', 'State and city compliance', 'Ask about sales to customers outside Texas',
-   'Other states have their own sales tax rules. Ask when CVN would need to register in one.', 'once', 8, null),
+   'Other states have their own sales tax rules. Ask when CVN would need to register in one.', 'once', 10, null),
   ('desk', 'State and city compliance', 'File and pay Texas sales tax',
-   'Use the schedule the Comptroller gives CVN with the permit. File even when nothing is owed. If CVN files quarterly, check this each month and confirm nothing is due.', 'monthly', 9, null)
+   'The permit letter says monthly or quarterly. It is due by the 20th after the period ends. File even when nothing is owed. If CVN files quarterly, check this each month and confirm nothing is due.', 'monthly', 11, null)
 on conflict (list, section, title) do nothing;
 
 insert into public.check_items (list, section, title, detail, cadence, position, created_by)
