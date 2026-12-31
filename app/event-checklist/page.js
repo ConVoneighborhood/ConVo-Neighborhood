@@ -18,18 +18,19 @@ export default async function Events({ searchParams }) {
   const ev = events.find((e) => e.id === sp?.id) || events.find((e) => ['planning', 'ready'].includes(e.status)) || events[0];
   if (!ev) return <div className="card"><h1>Events</h1><p>No events yet.</p></div>;
 
-  const [{ data: ts }, { data: rd }, { data: ds }] = await Promise.all([
+  const [{ data: ts }, { data: rd }, { data: ds }, { data: ps }] = await Promise.all([
     supabase.from('cvn_event_tasks').select('*').eq('event_id', ev.id).order('position'),
     supabase.from('cvn_event_ready').select('user_id').eq('event_id', ev.id),
     supabase.from('cvn_departments').select('name').eq('lead_id', user.id),
+    supabase.rpc('event_people', { p_event: ev.id }),
   ]);
   const tasks = ts || [];
   const mine = new Set([profile.department, ...(ds || []).map((d) => d.name)].filter(Boolean));
   const isMine = (t) => t.assignee === user.id || !t.department || mine.has(t.department);
-  const can = (t) => desk || isMine(t);
+  const names = Object.fromEntries((ps || []).map((p) => [p.id, p.name]));
   const depts = [...new Set(tasks.map((t) => t.department).filter(Boolean))].sort();
-  const who = sp?.who === 'mine' || depts.includes(sp?.who) ? sp.who : 'all';
-  const shown = tasks.filter((t) => (who === 'all' ? true : who === 'mine' ? isMine(t) : t.department === who));
+  const who = ['mine', 'open'].includes(sp?.who) || depts.includes(sp?.who) ? sp.who : 'all';
+  const shown = tasks.filter((t) => (who === 'all' ? true : who === 'mine' ? isMine(t) : who === 'open' ? !t.assignee && !t.done_at : t.department === who));
   const phases = [...new Set(shown.map((t) => t.phase))];
   const done = tasks.filter((t) => t.done_at).length;
   const ready = (rd || []).some((r) => r.user_id === user.id);
@@ -49,12 +50,12 @@ export default async function Events({ searchParams }) {
         <div className="row-actions"><EventReady eventId={ev.id} userId={user.id} ready={ready} />{ev.plan_url && <a className="btn ghost" href={ev.plan_url} target="_blank" rel="noreferrer">Open the event plan</a>}</div>
       </div>
       <nav className="tabs" aria-label="Departments">
-        {[['all', 'Everything'], ['mine', 'My part'], ...depts.map((d) => [d, d])].map(([k, v]) => <a key={k} href={link(k)} className={who === k ? 'on' : ''}>{v}</a>)}
+        {[['all', 'Everything'], ['open', 'Open to take'], ['mine', 'My part'], ...depts.map((d) => [d, d])].map(([k, v]) => <a key={k} href={link(k)} className={who === k ? 'on' : ''}>{v}</a>)}
       </nav>
       {phases.map((p) => (
         <section key={p} className="card">
           <h2>{p}</h2>
-          {shown.filter((t) => t.phase === p).map((t) => <div key={t.id} style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}><EventCheck task={t} can={can(t)} /></div>)}
+          {shown.filter((t) => t.phase === p).map((t) => <div key={t.id} style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}><EventCheck task={t} me={user.id} desk={desk} who={names[t.assignee]} /></div>)}
         </section>
       ))}
       {desk && <EventDesk key={ev.id} event={ev} />}

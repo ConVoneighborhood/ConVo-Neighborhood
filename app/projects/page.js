@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
-import { isDesk, theme } from '@/lib/roles';
+import { isDesk, isStaff, theme } from '@/lib/roles';
 import { PROJECT_STATUS, day, pillFor } from '@/lib/projects';
 import { NewProject } from '@/components/ProjectTools';
+import { OpenWork } from '@/components/WorkTools';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,8 @@ export default async function Projects({ searchParams }) {
   const show = sp?.show || 'active';
 
   const { data: projects } = await supabase.from('projects').select('*').order('updated_at', { ascending: false });
+  const team = profile.account_type === 'resident' || isStaff(profile);
+  const { data: open } = team ? await supabase.rpc('prj_open_tasks') : { data: null };
   let people = [];
   if (desk) {
     const { data } = await supabase.from('profiles').select('id,professional_name,member_id,account_type,status').eq('status', 'approved').order('professional_name');
@@ -49,6 +52,8 @@ export default async function Projects({ searchParams }) {
           <p>{desk ? 'No projects here yet. Open one with “New project”.' : 'No projects yet. When the firm opens a project for you, you will see its status, files, invoices and messages here.'}</p>
         </div>
       )}
+
+      {team && <OpenWork tasks={open || []} />}
 
       <div className="grid">
         {list.map((p) => (
