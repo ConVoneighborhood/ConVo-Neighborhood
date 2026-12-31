@@ -38,9 +38,6 @@ export default async function Dashboard() {
   const releases = member ? sortReleases((await supabase.from('cvn_releases').select('*').eq('visible', true)).data) : [];
   const { data: team } = ok ? await supabase.rpc('cafe_team') : { data: false };
   const google = team ? await deskData(supabase) : null;
-  const crew = ok && (profile.account_type === 'resident' || isStaff(profile));
-  const { data: mineList } = ok ? await supabase.rpc('assign_mine') : { data: null };
-  const mineCount = (mineList || []).filter((x) => !x.done_at).length;
   // Firm events: every Resident and staff member sees the next one and how far along it is.
   let event = null;
   if (ok && (profile.account_type === 'resident' || isStaff(profile))) {
@@ -257,7 +254,6 @@ export default async function Dashboard() {
           {!isDesk(profile) && !['resident', 'neighbor', 'job_seeker', 'kinfolk'].includes(profile.account_type) && !career && (
             <div className="card"><h3>{t.look}</h3><p className="muted">Your {t.panels.toLowerCase()} are being built next.</p></div>
           )}
-          {(crew || mineCount > 0) && <a href="/assignments" className="card project-card" style={{ borderTop: '6px solid #e8701a' }}><h3>📰 Assignments</h3><p className="muted">{mineCount ? `${mineCount} in your workstation. ` : ''}{crew ? 'Drag new ones in from the feed.' : 'Open them here.'}</p></a>}
           <a href="/messages" className="card project-card" style={{ borderTop: '6px solid #2f6fd1' }}><h3>💬 Messages & meetings</h3><p className="muted">Chat, video call and meet with the Neighborhood, right here.</p></a>
           {team && <a href="/cafe" className="card project-card" style={{ borderTop: '6px solid #6b3f1d' }}><h3>☕ Study Hall Café</h3><p className="muted">Every CVN book, live voice rooms, and a room with a board for each department.</p></a>}
           <a href="/referrals/ads" className="card project-card" style={{ borderTop: '6px solid #ec6d36' }}><h3>📣 Ad Studio</h3><p className="muted">Ready-made pictures and videos with your referral code on them.</p></a>

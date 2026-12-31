@@ -5,7 +5,6 @@ import { PROJECT_STATUS, STEPS, INVOICE_STATUS, money, day, when, pillFor } from
 import { PostUpdate, AddFile, RemoveFile, InvoiceEditor, InvoiceActions, MessageBox } from '@/components/ProjectTools';
 import Linkify from '@/components/Linkify';
 import { ProjectPartners } from '@/components/KinTools';
-import { ProjectWork } from '@/components/WorkTools';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,16 +34,6 @@ export default async function Project({ params }) {
     candidates = data || [];
   }
   const isClient = p.client_id === user.id;
-  const onTeam = manage || !isClient;
-  let work = null;
-  if (onTeam) {
-    const [{ data: tasks }, { data: team }] = await Promise.all([
-      supabase.from('project_tasks').select('*').eq('project_id', id).order('position').order('created_at'),
-      manage ? supabase.rpc('prj_team', { p_project: id }) : Promise.resolve({ data: [] }),
-    ]);
-    const names = Object.fromEntries([...(people || []), ...(team || [])].map((x) => [x.id, x.name]));
-    work = { tasks: tasks || [], team: team || [], names };
-  }
   const stepAt = STEPS.indexOf(p.status);
   const due = (invoices || []).filter((i) => i.status === 'sent');
 
@@ -70,8 +59,6 @@ export default async function Project({ params }) {
         {p.description && <p style={{ whiteSpace: 'pre-wrap' }}><Linkify text={p.description} /></p>}
         {isClient && due.length > 0 && <p><a className="btn gold" href="#invoices">{due.length} invoice{due.length > 1 ? 's' : ''} due</a></p>}
       </div>
-
-      {work && <ProjectWork project={p} {...work} me={user.id} manage={manage} />}
 
       <div className="split">
         <div>

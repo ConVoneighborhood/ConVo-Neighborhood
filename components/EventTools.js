@@ -19,10 +19,8 @@ function useAct() {
 }
 const Note = ({ msg }) => (msg ? <p className="muted" role="status" style={{ margin: '6px 0 0' }}>{msg}</p> : null);
 
-export function EventCheck({ task, me, desk, who }) {
+export function EventCheck({ task, can }) {
   const { act, busy, msg } = useAct();
-  const mine = task.assignee === me;
-  const can = desk || mine;
   return (
     <>
       <label className="choice" style={{ margin: 0 }}>
@@ -30,10 +28,8 @@ export function EventCheck({ task, me, desk, who }) {
         <span style={{ opacity: task.done_at ? .6 : 1 }}>
           <b>{task.title}</b>{task.detail && <><br /><span className="muted">{task.detail}</span></>}
           <br /><span className="pill">{task.department || 'Everyone'}</span>{task.role && <span className="muted"> {task.role}</span>}
-          {task.assignee && <span className="muted"> · {mine ? 'You have this' : `${who || 'A teammate'} has this`}</span>}
         </span>
       </label>
-      {!task.done_at && (!task.assignee || can) && <p style={{ margin: '6px 0 0' }}><button className="btn ghost sm" disabled={busy} aria-label={`${task.assignee ? 'Release' : 'I will do this'}: ${task.title}`} onClick={() => act((s) => s.rpc('event_take', { p_task: task.id, p_on: !task.assignee }))}>{task.assignee ? 'Release' : 'I’ll do this'}</button></p>}
       <Note msg={msg} />
     </>
   );
