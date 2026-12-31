@@ -74,11 +74,9 @@ function AddPart({ projectId, count, taken }) {
   );
 }
 
-function TaskRow({ t, manage, me, names, wants, team, confirmed }) {
+function TaskRow({ t, manage, me, names, team, confirmed }) {
   const { act, busy, msg } = useAct();
   const mine = t.assignee === me;
-  const asked = wants.map((w) => w.user_id);
-  const options = [...team].sort((a, b) => asked.includes(b.id) - asked.includes(a.id));
   return (
     <div className="work-row">
       <label className="choice" style={{ margin: 0 }}>
@@ -89,8 +87,8 @@ function TaskRow({ t, manage, me, names, wants, team, confirmed }) {
       {manage && (
         <div className="work-manage">
           <select aria-label={`Who does: ${t.title}`} value={t.assignee || ''} disabled={busy} onChange={(e) => act((s) => s.rpc('prj_task_assign', { p_task: t.id, p_user: e.target.value || null }))}>
-            <option value="">Nobody yet</option>
-            {options.map((p) => <option key={p.id} value={p.id}>{asked.includes(p.id) ? '✋ ' : ''}{p.name}{asked.includes(p.id) ? ' (wants it)' : ''}</option>)}
+            <option value="">Open in the feed</option>
+            {team.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <select aria-label={`How it gets made: ${t.title}`} value={t.made_by || ''} disabled={busy || !confirmed} onChange={(e) => act((s) => s.from('project_tasks').update({ made_by: e.target.value || null }).eq('id', t.id))}>
             <option value="">{confirmed ? 'How will it be made?' : 'Confirm what the client wants first'}</option>
@@ -104,7 +102,7 @@ function TaskRow({ t, manage, me, names, wants, team, confirmed }) {
   );
 }
 
-export function ProjectWork({ project, tasks, wants, team, names, me, manage }) {
+export function ProjectWork({ project, tasks, team, names, me, manage }) {
   const parts = [...new Set(tasks.map((t) => `${t.area}|${t.part}`))];
   const areas = [...new Set(tasks.map((t) => t.area))];
   const done = tasks.filter((t) => t.done_at).length;
@@ -113,7 +111,7 @@ export function ProjectWork({ project, tasks, wants, team, names, me, manage }) 
       <h2>The work{tasks.length ? ` · ${done} of ${tasks.length} done` : ''}</h2>
       <Wants key={project.client_wants || ''} project={project} manage={manage} />
       <h3>2. The parts</h3>
-      {!tasks.length && <p className="muted">{manage ? 'Add each part of the job below. The team can then ask for the tasks they want.' : 'No tasks yet.'}</p>}
+      {!tasks.length && <p className="muted">{manage ? 'Add each part of the job below. The tasks go straight to the Assignments feed, where the team can take them.' : 'No tasks yet.'}</p>}
       {areas.map((a) => (
         <section key={a}>
           <p className="work-area">{a}</p>
@@ -122,7 +120,7 @@ export function ProjectWork({ project, tasks, wants, team, names, me, manage }) 
             const tip = AREAS[a]?.[p]?.tip;
             return (
               <div key={k} className="work-part"><h4>{p}</h4>{manage && tip && <p className="muted" style={{ margin: 0 }}>{tip}</p>}
-                {tasks.filter((t) => t.area === a && t.part === p).map((t) => <TaskRow key={t.id} t={t} manage={manage} me={me} names={names} team={team} wants={wants.filter((w) => w.task_id === t.id)} confirmed={!!project.wants_confirmed_at} />)}
+                {tasks.filter((t) => t.area === a && t.part === p).map((t) => <TaskRow key={t.id} t={t} manage={manage} me={me} names={names} team={team} confirmed={!!project.wants_confirmed_at} />)}
               </div>
             );
           })}
@@ -130,27 +128,5 @@ export function ProjectWork({ project, tasks, wants, team, names, me, manage }) 
       ))}
       {manage && <AddPart projectId={project.id} count={tasks.length} taken={new Set(parts)} />}
     </div>
-  );
-}
-
-export function OpenWork({ tasks }) {
-  const { act, busy, msg } = useAct();
-  const [kind, setKind] = useState('all');
-  const kinds = [...new Set(tasks.map((t) => t.part))].sort();
-  const shown = tasks.filter((t) => kind === 'all' || t.part === kind);
-  return (
-    <section className="card" id="open-work">
-      <h2>Open tasks</h2>
-      <p className="muted" style={{ marginTop: 0 }}>Say which tasks you want. The project lead assigns them, and then the project opens for you.</p>
-      {!tasks.length && <p>No open tasks right now.</p>}
-      {kinds.length > 1 && <label>Show <select value={kind} onChange={(e) => setKind(e.target.value)}><option value="all">Every kind of work</option>{kinds.map((k) => <option key={k}>{k}</option>)}</select></label>}
-      {shown.map((t) => (
-        <div key={t.id} className="file-row" style={{ alignItems: 'center' }}>
-          <div><span className="pill">{t.area} · {t.part}</span><div><b>{t.title}</b></div><div className="muted">{t.project}</div></div>
-          <button className={`btn sm${t.i_want ? ' ghost' : ''}`} disabled={busy} aria-label={`${t.i_want ? 'Undo' : 'I want this'}: ${t.title}`} onClick={() => act((s) => s.rpc('prj_task_want', { p_task: t.id, p_on: !t.i_want }))}>{t.i_want ? '✋ Asked (undo)' : 'I want this'}</button>
-        </div>
-      ))}
-      <Note msg={msg} />
-    </section>
   );
 }

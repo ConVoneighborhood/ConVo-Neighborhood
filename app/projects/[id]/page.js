@@ -38,13 +38,12 @@ export default async function Project({ params }) {
   const onTeam = manage || !isClient;
   let work = null;
   if (onTeam) {
-    const [{ data: tasks }, { data: wants }, { data: team }] = await Promise.all([
+    const [{ data: tasks }, { data: team }] = await Promise.all([
       supabase.from('project_tasks').select('*').eq('project_id', id).order('position').order('created_at'),
-      supabase.from('project_task_wants').select('task_id,user_id'),
       manage ? supabase.rpc('prj_team', { p_project: id }) : Promise.resolve({ data: [] }),
     ]);
     const names = Object.fromEntries([...(people || []), ...(team || [])].map((x) => [x.id, x.name]));
-    work = { tasks: tasks || [], wants: wants || [], team: team || [], names };
+    work = { tasks: tasks || [], team: team || [], names };
   }
   const stepAt = STEPS.indexOf(p.status);
   const due = (invoices || []).filter((i) => i.status === 'sent');

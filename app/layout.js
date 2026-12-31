@@ -12,6 +12,8 @@ export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', des
 const sendHome = `if(location.hostname===${JSON.stringify(PORTAL_HOST)})location.replace(${JSON.stringify(SITE_URL)}+location.pathname+location.search+location.hash);`;
 const year = new Date().getFullYear();
 
+const SOCIAL = [['tumblr', 'Tumblr'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['x', 'X (Twitter)'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'], ['pinterest', 'Pinterest']];
+
 export default async function RootLayout({ children }) {
   let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false, team = false, cafeGuest = false, moneyDesk = false, mail = null, mailUnread = 0;
   try {
@@ -69,6 +71,7 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && <a href="/business">Business</a>}
                 {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
                 {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Café</a>}
+                {profile.status === 'approved' && (profile.account_type === 'resident' || isStaff(profile)) && <a href="/assignments">📰 Assignments</a>}
                 {profile.status === 'approved' && (profile.account_type === 'resident' || isStaff(profile)) && <a href="/event-checklist">🍽 Events</a>}
                 {team && <a href="/workspace">Google desk</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
@@ -118,6 +121,9 @@ export default async function RootLayout({ children }) {
               </ul>
             </div>
           </div>
+          {SOCIAL.some(([k]) => /^https:\/\//.test(firm?.[k] || '')) && (
+            <nav className="wrap foot-links" aria-label="Social media">{SOCIAL.filter(([k]) => /^https:\/\//.test(firm?.[k] || '')).map(([k, n]) => <a key={k} href={firm[k]} target="_blank" rel="noopener noreferrer">{n}</a>)}</nav>
+          )}
           <nav className="wrap foot-links" aria-label="Footer">
             <a href="/">Home</a><a href="/services/">Services</a><a href="/how-we-work/">How we work</a><a href="/neighborhood/">The Neighborhood</a>
             <a href="/support/">Support</a><a href="/contact/">Contact</a><a href="/careers/" className="foot-careers">Careers</a>
