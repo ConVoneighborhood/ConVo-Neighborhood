@@ -34,7 +34,7 @@ import { hold, holdLink } from '../priority.js';
         <p id="undo" role="status" hidden><span></span> <button type="button" class="text-btn">Undo</button></p>
         <a class="keep" href="/build/">+ Add another service</a>
         <div class="card totals">
-          <p class="row big"><span>Total today</span><strong id="total"></strong></p>
+          <p class="row big"><span id="total-label">Total today</span><strong id="total"></strong></p>
           <p class="row" id="later-row"><span>Then</span><strong id="later"></strong></p>
           <p id="quote-note" class="fine">Services priced by quote are not in this total.</p>
         </div>
@@ -148,6 +148,7 @@ import { hold, holdLink } from '../priority.js';
     $('#spot [data-full]').hidden = !pay.length;
     $('#spot-total').textContent = money(dueToday(list));
     document.querySelectorAll<HTMLInputElement>('[name="spot"]').forEach((i) => { i.checked = i.value === spot; });
+    $('#total-label').textContent = spot === 'full' ? 'Total today' : 'Order total';
     const holding = spot === 'hold';
     const left = dueToday(list) - hold;
     $('#join').hidden = !list.length || spot === 'full';
