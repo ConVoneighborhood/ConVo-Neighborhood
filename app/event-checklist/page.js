@@ -9,7 +9,7 @@ export const metadata = { title: 'Events | ConVo Neighborhood' };
 
 export default async function Events({ searchParams }) {
   const { supabase, user, profile } = await getSession();
-  if (!user) redirect('/login?next=/events');
+  if (!user) redirect('/login?next=/event-checklist');
   if (!profile || profile.status !== 'approved' || !(profile.account_type === 'resident' || isStaff(profile))) redirect('/dashboard');
   const desk = isDesk(profile);
   const sp = await searchParams;
@@ -33,7 +33,7 @@ export default async function Events({ searchParams }) {
   const phases = [...new Set(shown.map((t) => t.phase))];
   const done = tasks.filter((t) => t.done_at).length;
   const ready = (rd || []).some((r) => r.user_id === user.id);
-  const link = (w) => `/events?id=${ev.id}&who=${encodeURIComponent(w)}`;
+  const link = (w) => `/event-checklist?id=${ev.id}&who=${encodeURIComponent(w)}`;
 
   return (
     <>
@@ -42,7 +42,7 @@ export default async function Events({ searchParams }) {
         <h1>{ev.title}</h1>
         {ev.summary && <p style={{ margin: 0, opacity: .92 }}>{ev.summary}</p>}
       </section>
-      {events.length > 1 && <nav className="tabs" aria-label="Events">{events.map((e) => <a key={e.id} href={`/events?id=${e.id}`} className={e.id === ev.id ? 'on' : ''}>{e.title}{e.event_date ? ` · ${day(e.event_date)}` : ''}</a>)}</nav>}
+      {events.length > 1 && <nav className="tabs" aria-label="Events">{events.map((e) => <a key={e.id} href={`/event-checklist?id=${e.id}`} className={e.id === ev.id ? 'on' : ''}>{e.title}{e.event_date ? ` · ${day(e.event_date)}` : ''}</a>)}</nav>}
       <div className="card">
         <p style={{ margin: 0 }}><b>{done} of {tasks.length} tasks done</b>{desk ? ` · ${(rd || []).length} on the team know their part` : ''}</p>
         <div className="bar" style={{ margin: '10px 0' }}><span style={{ width: `${tasks.length ? (100 * done) / tasks.length : 0}%` }} /></div>

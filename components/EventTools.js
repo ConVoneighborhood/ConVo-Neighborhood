@@ -68,7 +68,7 @@ export function EventDesk({ event }) {
       </div>
       <p><button className="btn ghost sm" disabled={busy} onClick={async () => {
         const id = await act((s) => s.rpc('event_repeat', { p_event: event.id, p_title: next.title, p_date: next.date || null }));
-        if (id) router.push(`/events?id=${id}`);
+        if (id) router.push(`/event-checklist?id=${id}`);
       }}>Copy the checklist</button></p>
       <Note msg={msg} />
     </details>

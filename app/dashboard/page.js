@@ -141,7 +141,7 @@ export default async function Dashboard() {
             <a href="/configure" className="card project-card" style={{ borderTop: '6px solid #b3261e' }}><h3>⚙ Configure</h3><p className="muted">Master control center: every section, all platform data, message everyone, master access.</p></a>
           )}
           {event && (
-            <a href={`/events?id=${event.id}&who=mine`} className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🍽 {event.title}</h3>
+            <a href={`/event-checklist?id=${event.id}&who=mine`} className="card project-card" style={{ borderTop: '6px solid #a87508' }}><h3>🍽 {event.title}</h3>
               <p className="muted">{event.event_date ? day(event.event_date) : 'Date to be set'} · {event.done} of {event.total} tasks done</p>
               <div className="bar"><span style={{ width: `${event.total ? (100 * event.done) / event.total : 0}%` }} /></div>
               <p style={{ margin: '8px 0 0' }}>See your part and check it off.</p></a>
