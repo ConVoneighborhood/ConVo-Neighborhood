@@ -266,6 +266,18 @@
     {
       "source": "/workspace/:path*",
       "destination": "https://convo-neighborhood-portal.vercel.app/workspace/:path*"
+    },
+    {
+      "source": "/handover",
+      "destination": "https://convo-neighborhood-portal.vercel.app/handover"
+    },
+    {
+      "source": "/handover/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/handover/:path*"
+    },
+    {
+      "source": "/sow",
+      "destination": "https://convo-neighborhood-portal.vercel.app/sow"
     }
   ],
   "redirects": [
