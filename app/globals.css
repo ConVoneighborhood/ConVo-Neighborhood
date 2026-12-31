@@ -514,3 +514,16 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
   .portal-nav.open a { display: flex; align-items: center; min-height: 44px; }
   .mailstrip { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; white-space: nowrap; }
 }
+
+/* Workload */
+.work-msg { min-height: 1.4em; margin: 10px 0; font-weight: 700; }
+.work-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.work-top h2, .work-top h3 { margin: 0; }
+.work-job { margin-bottom: 14px; }
+.work-job p { margin: 6px 0; overflow-wrap: anywhere; }
+.work-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.work-pri { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.work-pri select { width: auto; margin: 0; }
+.work-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.work-limit label { margin: 0; }
+.work-limit input { width: 90px; margin: 0; }
