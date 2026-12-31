@@ -70,7 +70,23 @@ end $$;
 -- Owner and Admin duties: only the desk can open this list (see check_can).
 insert into public.check_items (list, section, title, detail, cadence, position, created_by) values
   ('desk', 'High priority', 'Settle sales tax on CVN services',
-   'Ask a tax professional which CVN services are taxable in Texas and whether CVN needs a sales tax permit. Then decide if Stripe should collect it on every payment link, including the $25 priority hold.', 'once', 1, null)
+   'Texas taxes website design, hosting and upkeep, and finished art such as logos. Go through every CVN service with a tax professional and write down which are taxable. The $25 priority hold stays off until this is done.', 'once', 1, null),
+  ('desk', 'High priority', 'Get the Texas sales tax permit',
+   'Apply with the Texas Comptroller, or confirm CVN already has one. Keep a copy with the finance files.', 'once', 2, null),
+  ('desk', 'High priority', 'Turn on tax collection in Stripe',
+   'After the permit: add the Texas registration in Stripe Tax, then update every payment link on the website, not only the $25 hold.', 'once', 3, null),
+  ('desk', 'High priority', 'Review sales already made without tax',
+   'List any taxable sales so far and ask the tax professional how to report them.', 'once', 4, null),
+  ('desk', 'State and city compliance', 'Confirm the CVN business name is registered',
+   'Sole proprietors and partnerships file an assumed name (DBA) with the Travis County Clerk. LLCs and corporations file with the Texas Secretary of State. Check every brand name CVN sells under.', 'once', 5, null),
+  ('desk', 'State and city compliance', 'Check city, county and special licenses',
+   'Texas has no general business license, but some work needs its own. Check City of Austin rules for running the business from the studio apartment, food at events, and insurance or financial broker services.', 'once', 6, null),
+  ('desk', 'State and city compliance', 'Ask about Texas franchise tax and yearly filings',
+   'Ask the tax professional what CVN must file, and put each due date on the Company Schedule.', 'once', 7, null),
+  ('desk', 'State and city compliance', 'Ask about sales to customers outside Texas',
+   'Other states have their own sales tax rules. Ask when CVN would need to register in one.', 'once', 8, null),
+  ('desk', 'State and city compliance', 'File and pay Texas sales tax',
+   'Use the schedule the Comptroller gives CVN with the permit. File even when nothing is owed. If CVN files quarterly, check this each month and confirm nothing is due.', 'monthly', 9, null)
 on conflict (list, section, title) do nothing;
 
 insert into public.check_items (list, section, title, detail, cadence, position, created_by)
