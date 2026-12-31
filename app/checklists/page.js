@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Checklists | Neighborhood Portal' };
 // The sheet's address is kept in the Google desk (table cvn_files), not in this public code.
 const SHEET = 'Social & Community Platforms';
-const TABS = [['handbooks', 'Handbooks'], ['marketing', 'Marketing analyst'], ['platforms', 'Social platforms']];
+const TABS = [['desk', 'Owner and Admin'], ['handbooks', 'Handbooks'], ['marketing', 'Marketing analyst'], ['platforms', 'Social platforms']];
 
 export default async function Checklists({ searchParams }) {
   const { supabase, user, profile } = await getSession();
@@ -15,7 +15,7 @@ export default async function Checklists({ searchParams }) {
   const desk = isDesk(profile);
   const { data: marketing } = await supabase.rpc('check_can', { p_list: 'marketing' });
   if (!desk && !marketing) redirect('/dashboard');
-  const tabs = desk ? TABS : TABS.slice(1);
+  const tabs = desk ? TABS : TABS.filter(([k]) => !['desk', 'handbooks'].includes(k));
   const want = (await searchParams)?.list;
   const tab = tabs.some(([k]) => k === want) ? want : tabs[0][0];
   const { data: items, error } = tab === 'platforms' ? {} : await supabase.rpc('check_list', { p_list: tab });

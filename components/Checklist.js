@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 const CADENCE = [['once', 'One time'], ['daily', 'Every day'], ['weekly', 'Every week'], ['monthly', 'Every month']];
 const ask = (list, x) => `/claude?ask=${encodeURIComponent(list === 'handbooks'
   ? `Help me with the ${x.section} handbook for ConVo Neighborhood. Step: ${x.title}. ${x.detail || ''} Ask me up to three questions first, then write it.`
-  : `Help me with this marketing task for ConVo Neighborhood: ${x.title}. ${x.detail || ''}`)}`;
+  : `Help me with this ${list === 'desk' ? 'Owner and Admin' : 'marketing'} task for ConVo Neighborhood: ${x.title}. ${x.detail || ''}`)}`;
 
 export default function Checklist({ list, items }) {
   const supabase = useMemo(() => createClient(), []);

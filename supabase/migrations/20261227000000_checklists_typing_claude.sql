@@ -3,7 +3,7 @@
 -- 1. Checklists -------------------------------------------------------------------------------
 create table if not exists public.check_items (
   id uuid primary key default gen_random_uuid(),
-  list text not null check (list in ('handbooks', 'marketing')),
+  list text not null check (list in ('desk', 'handbooks', 'marketing')),
   section text not null check (length(trim(section)) between 1 and 80),
   title text not null check (length(trim(title)) between 1 and 200),
   detail text check (detail is null or length(detail) <= 600),
@@ -66,6 +66,12 @@ begin
     delete from public.check_ticks where item_id = i.id and period = public.check_period(i.cadence);
   end if;
 end $$;
+
+-- Owner and Admin duties: only the desk can open this list (see check_can).
+insert into public.check_items (list, section, title, detail, cadence, position, created_by) values
+  ('desk', 'High priority', 'Settle sales tax on CVN services',
+   'Ask a tax professional which CVN services are taxable in Texas and whether CVN needs a sales tax permit. Then decide if Stripe should collect it on every payment link, including the $25 priority hold.', 'once', 1, null)
+on conflict (list, section, title) do nothing;
 
 insert into public.check_items (list, section, title, detail, cadence, position, created_by)
 select 'handbooks', s.name, v.title, v.detail, 'once', s.pos * 100 + v.n, null
