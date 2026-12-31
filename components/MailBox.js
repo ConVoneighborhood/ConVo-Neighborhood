@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { STATE, say, stamp } from '@/lib/mail';
+import { PeoplePicker } from '@/components/MailPeople';
 
-export default function MailBox({ accounts, messages, book, connected, startTo = '', startSubject = '' }) {
+export default function MailBox({ accounts, messages, book, connected, team = true, startTo = '', startSubject = '' }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [box, setBox] = useState(accounts[0].id);
@@ -32,7 +33,9 @@ export default function MailBox({ accounts, messages, book, connected, startTo =
     if (t.unread) { await supabase.rpc('mail_mark_read', { p_account: box, p_counterpart: t.who }); router.refresh(); }
   }
   async function send(e) {
-    e.preventDefault(); setBusy(true); setMsg('');
+    e.preventDefault();
+    if (!f.to) return setMsg('Pick a name from the list first.');
+    setBusy(true); setMsg('');
     const { data, error } = await supabase.rpc('mail_send', { p_account: box, p_to: f.to, p_subject: f.subject, p_body: f.body });
     setBusy(false);
     if (error) return setMsg(say(error));
@@ -41,8 +44,7 @@ export default function MailBox({ accounts, messages, book, connected, startTo =
   }
   const form = (
     <form onSubmit={send} className="mail-form">
-      {write && <label>To<input type="email" required list="mail-book" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} placeholder="name@example.com" /></label>}
-      <datalist id="mail-book">{book.map((b) => <option key={b.address} value={b.address}>{b.display_name}</option>)}</datalist>
+      {write && <PeoplePicker people={book.filter((b) => b.address !== account.address)} value={f.to} outside={team} onChange={(to) => setF((x) => ({ ...x, to }))} />}
       <label>Subject<input maxLength={300} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></label>
       <label>Message<textarea rows={6} required maxLength={50000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></label>
       <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send'}</button>
@@ -54,7 +56,7 @@ export default function MailBox({ accounts, messages, book, connected, startTo =
       <section className="card">
         <div className="feed-top"><div><h2 style={{ margin: 0 }}>{account.address}</h2><p className="muted" style={{ margin: 0 }}>{account.kind === 'office' ? 'Only the Owner and Admin Executive can read this mailbox.' : 'Only you can read this mailbox.'}</p></div>
           <button type="button" className="btn" onClick={() => { setWrite(true); setOpen(null); setMsg(''); setF({ to: '', subject: '', body: '' }); }}>Write an email</button></div>
-        {!connected && <p className="pill wait" style={{ borderRadius: 12 }}>Outside email is not switched on yet. CVN addresses and portal members work now.</p>}
+        {team && !connected && <p className="pill wait" style={{ borderRadius: 12 }}>Outside email is not switched on yet. CVN addresses and portal members work now.</p>}
         <p role="status" style={{ margin: '6px 0 0' }}>{msg}</p>
         {write && form}
       </section>

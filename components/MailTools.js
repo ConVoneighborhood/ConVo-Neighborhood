@@ -60,7 +60,7 @@ export function GiveAddress({ people }) {
       <label>Who is it for?<select required value={f.user} onChange={(e) => { const p = people.find((x) => x.id === e.target.value); setF({ user: e.target.value, name: p?.professional_name || '', local: slug(p?.professional_name) }); }}><option value="">Choose a person</option>{people.map((p) => <option key={p.id} value={p.id}>{p.professional_name || p.email}</option>)}</select></label>
       <label>Name people see<input required maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
       <label>Address (before @convoneighborhood.com)<input required maxLength={41} value={f.local} onChange={(e) => setF({ ...f, local: e.target.value })} /></label>
-      <button className="btn" disabled={busy}>Create the address</button><p role="status">{msg}</p>
+      <button className="btn" disabled={busy}>Save the address</button><p role="status">{msg}</p>
     </form>
   );
 }

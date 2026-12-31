@@ -12,7 +12,6 @@ export default async function Settings() {
   const [{ data: accs }, { data: s }, { data: all }] = await Promise.all([supabase.from('mail_accounts').select('*').order('created_at'), supabase.from('cvn_settings').select('value').eq('key', 'mail').maybeSingle(),
     supabase.from('profiles').select('id,professional_name,email,account_type,is_master').eq('status', 'approved').order('professional_name')]);
   const people = (all || []).filter((p) => p.is_master || !['neighbor', 'job_seeker', 'kinfolk'].includes(p.account_type)).map((p) => ({ ...p, master: p.is_master || ['owner', 'admin_assistant'].includes(p.account_type) }));
-  const has = new Set((accs || []).map((a) => a.user_id));
   const v = s?.value || {};
   return (
     <>
@@ -29,7 +28,7 @@ export default async function Settings() {
           <li>Press the button.</li></ol>}
         <Connection /></section>
       <div className="grid">
-        <section className="card"><h2>Give someone an address</h2><GiveAddress people={people.filter((p) => !has.has(p.id))} /></section>
+        <section className="card"><h2>Change someone&rsquo;s address</h2><p className="muted">Every approved member gets one by themselves. Mail to the old address still arrives.</p><GiveAddress people={all || []} /></section>
         <section className="card"><h2>Goals and rules</h2><MailSettings key={JSON.stringify(v)} value={v} people={people} /></section>
       </div>
       <section className="card"><h2>Addresses</h2><ul>{(accs || []).map((a) => <li key={a.id}><b>{a.address}</b> · {a.display_name} {a.kind === 'office' ? '(master office)' : a.kind === 'marketing' ? '(marketing)' : <AddressSwitch id={a.id} active={a.active} />}</li>)}</ul></section>
