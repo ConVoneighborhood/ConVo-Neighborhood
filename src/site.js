@@ -46,7 +46,7 @@ export const logo = { src: '/images/cvn-coin-256.png', alt: 'ConVo Neighborhood'
 export const social = [
   { id: 'tumblr', label: 'Tumblr', main: true, href: '' },
   { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/14045795849' },
-  { id: 'instagram', label: 'Instagram', href: '' },
+  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/convoneighborhood/' },
   { id: 'x', label: 'X (Twitter)', href: '' },
   { id: 'facebook', label: 'Facebook', href: '' },
   { id: 'tiktok', label: 'TikTok', href: '' },
