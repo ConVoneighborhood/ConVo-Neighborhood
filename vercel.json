@@ -278,6 +278,10 @@
     {
       "source": "/sow",
       "destination": "https://convo-neighborhood-portal.vercel.app/sow"
+    },
+    {
+      "source": "/fiverr",
+      "destination": "https://convo-neighborhood-portal.vercel.app/fiverr"
     }
   ],
   "redirects": [
