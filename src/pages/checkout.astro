@@ -1,15 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { site } from '../site.js';
+import { hold, holdLink } from '../priority.js';
 ---
 
-<Layout banner={false} icons={false} title="Check out" description="Review your order, change or remove anything, then pay.">
+<Layout banner={false} icons={false} title="Check out" description="Review your order, then pay in full, hold a priority spot, or join the waiting list.">
   <section class="section">
     <div class="wrap narrow" id="checkout" data-email={site.email} data-sms={site.phoneHref.replace('tel:', '')}>
       <h1>Check out</h1>
       <div id="thanks" class="card" hidden>
         <h2>Thank you. Your payment went through.</h2>
         <p>Stripe is emailing your receipt. We will contact you to confirm the details and get started.</p>
+        <a class="btn btn-primary" href="/">Back to home</a>
+      </div>
+      <div id="held" class="card" hidden>
+        <h2>Your priority spot is held.</h2>
+        <p>Your {`$${hold}`} comes off your order. You will hear from us by <strong data-reply></strong>. Stripe is emailing your receipt.</p>
+        <a class="btn btn-primary" href="/">Back to home</a>
+      </div>
+      <div id="waiting" class="card" tabindex="-1" hidden>
+        <h2>You’re on the waiting list.</h2>
+        <p>We saved your order. We will email you when your spot opens, and you pay then.</p>
         <a class="btn btn-primary" href="/">Back to home</a>
       </div>
       <div id="empty" class="card" hidden>
@@ -27,8 +38,25 @@ import { site } from '../site.js';
           <p class="row" id="later-row"><span>Then</span><strong id="later"></strong></p>
           <p id="quote-note" class="fine">Services priced by quote are not in this total.</p>
         </div>
+        <fieldset class="card" id="spot">
+          <legend>Choose your spot</legend>
+          <label class="pick" data-full><input type="radio" name="spot" value="full" /><span><strong>Pay in full</strong><small>Front of the line. We start on your order first.</small></span><b id="spot-total"></b></label>
+          {holdLink && <label class="pick"><input type="radio" name="spot" value="hold" /><span><strong>Hold a priority spot</strong><small>Ahead of the waiting list. The full {`$${hold}`} comes off your order.</small></span><b>{`$${hold}`}</b></label>}
+          <label class="pick"><input type="radio" name="spot" value="wait" /><span><strong>Join the waiting list</strong><small>Pay later, when your spot opens.</small></span><b>$0</b></label>
+        </fieldset>
+        <form class="card" id="join" novalidate hidden>
+          <h2 id="join-title"></h2>
+          <p class="fine" id="join-note"></p>
+          <label>Your name<input name="name" autocomplete="name" maxlength="200" required /></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+          <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="60" /></label>
+          <p class="err" id="join-err" role="alert" hidden></p>
+          <button class="btn btn-primary wide" type="submit"></button>
+          <p class="fine" id="join-fine">Secure payment by Stripe. You can cancel for a full refund any time before we start your work. By paying you accept our <a href="/terms/#refunds">terms</a>.</p>
+        </form>
         <div class="card" id="pay">
-          <h2>Pay</h2>
+          <h2>Pay in full</h2>
+          <p class="fine">You will hear from us by <strong data-reply></strong>.</p>
           <button type="button" class="btn btn-primary wide" id="pay-all" hidden></button>
           <div id="pay-each"><p class="fine" id="each-note"></p><div id="links"></div></div>
           <p class="fine">Secure payment by Stripe: cards, Apple Pay and Google Pay. By paying you accept our <a href="/terms/">terms</a>.</p>
@@ -47,12 +75,19 @@ import { site } from '../site.js';
 <script>
   import { dueToday, lines, load, money, remove, save, summary } from '../order.js';
   import { billingCycles } from '../content.js';
+  import { hold, holdCode, holdHref, holdLink, replyBy } from '../priority.js';
   const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
   const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
   let order: any = load();
   let before: any = null;
   let oneStep = false;
-  const thanks = new URLSearchParams(location.search).has('paid');
+  let spot = '';
+  let waiting = false;
+  const query = new URLSearchParams(location.search);
+  const thanks = query.has('paid');
+  const held = query.has('held');
+  if (held) { order = save({}); history.replaceState(null, '', '/checkout/'); }
+  document.querySelectorAll('[data-reply]').forEach((n) => { n.textContent = replyBy(); });
   if (thanks) { order = save({ ...order, website: null, design: {} }); history.replaceState(null, '', '/checkout/'); }
 
   function draw() {
@@ -60,7 +95,9 @@ import { site } from '../site.js';
     const pay = list.filter((l) => !l.quote);
     const quotes = list.length > pay.length;
     $('#thanks').hidden = !thanks;
-    $('#empty').hidden = !!list.length || !!before || thanks;
+    $('#held').hidden = !held;
+    $('#waiting').hidden = !waiting;
+    $('#empty').hidden = !!list.length || !!before || thanks || held || waiting;
     $('#full').hidden = !list.length && !before;
 
     $('#list').replaceChildren(...list.map((l) => {
@@ -105,7 +142,21 @@ import { site } from '../site.js';
     $('#later-row').hidden = !w;
     if (w) $('#later').textContent = `${money(w.recurring)}${w.per}`;
     $('#quote-note').hidden = !quotes;
-    $('#pay').hidden = !pay.length;
+    // Only services with a set price can be paid in full. Quote-only orders can hold a spot or wait.
+    if (!spot || (spot === 'full' && !pay.length)) spot = pay.length ? 'full' : holdLink ? 'hold' : 'wait';
+    $('#spot').hidden = !list.length;
+    $('#spot [data-full]').hidden = !pay.length;
+    $('#spot-total').textContent = money(dueToday(list));
+    document.querySelectorAll<HTMLInputElement>('[name="spot"]').forEach((i) => { i.checked = i.value === spot; });
+    const holding = spot === 'hold';
+    const left = dueToday(list) - hold;
+    $('#join').hidden = !list.length || spot === 'full';
+    $('#join-title').textContent = holding ? 'Hold my priority spot' : 'Join the waiting list';
+    $('#join-note').textContent = !holding ? 'Nothing is charged today. We email you when your spot opens.'
+      : `You pay ${money(hold)} today and hear from us by ${replyBy()}. ${pay.length ? `We then invoice the ${money(left)} left${quotes ? ', plus anything priced by quote' : ''}.` : `We take ${money(hold)} off your quote.`}`;
+    $('#join button').textContent = holding ? `Hold my spot for ${money(hold)}` : 'Join the waiting list';
+    $('#join-fine').hidden = !holding;
+    $('#pay').hidden = !pay.length || spot !== 'full';
     $('#pay-all').hidden = !oneStep;
     $('#pay-all').textContent = `Pay ${money(dueToday(list))}`;
     $('#pay-each').hidden = oneStep;
@@ -126,6 +177,48 @@ import { site } from '../site.js';
     ($('#send-email') as HTMLAnchorElement).href = `mailto:${box.email}?subject=${encodeURIComponent('My order')}&body=${body}`;
   }
 
+  document.querySelectorAll<HTMLInputElement>('[name="spot"]').forEach((i) => i.addEventListener('change', () => { spot = i.value; draw(); }));
+
+  // The order is saved to the Website inbox first. Only then does the $25 payment open, so no one pays without a record.
+  $('#join').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = $<HTMLFormElement>('#join');
+    const button = $<HTMLButtonElement>('#join button');
+    const err = $('#join-err');
+    if (button.disabled) return;
+    const v = (k: string) => (form.elements.namedItem(k) as HTMLInputElement).value.trim();
+    const bad = [...(v('name') ? [] : ['name']), ...(/^\S+@\S+\.\S+$/.test(v('email')) ? [] : ['email'])];
+    ['name', 'email'].forEach((k) => (form.elements.namedItem(k) as HTMLElement).toggleAttribute('aria-invalid', bad.includes(k)));
+    err.hidden = !bad.length;
+    if (bad.length) {
+      err.textContent = `Please add ${bad.map((k) => (k === 'name' ? 'your name' : 'a valid email')).join(' and ')}.`;
+      (form.elements.namedItem(bad[0]) as HTMLElement).focus();
+      return;
+    }
+    const holding = spot === 'hold';
+    const code = holding ? holdCode() : '';
+    const list = lines(order);
+    const subject = holding ? `Priority spot ${code}` : `Waiting list order: ${list.map((l) => l.name).join(', ')}`.slice(0, 300);
+    const body = `${holding
+      ? `${money(hold)} priority hold started. Look for ${code} in Stripe to confirm it was paid, then take ${money(hold)} off the balance.\nPromised a reply by: ${replyBy()}`
+      : 'Joined the waiting list. Nothing paid. Pays when a spot opens.'}\n\n${summary(order).replace('Total today:', 'Order total:').replace(/ today(?=$|,)/gm, '')}`;
+    button.disabled = true;
+    const sent = await (window as any).cvnSend('waitlist', { name: v('name'), email: v('email'), phone: v('phone'), subject, body });
+    if (!sent) {
+      err.textContent = 'That did not go through, and nothing was charged. Please try again in a few minutes, or use Send by email below.';
+      err.hidden = false;
+      button.disabled = false;
+      return;
+    }
+    if (holding) { location.href = holdHref(holdLink, code, v('email'), (window as any).cvnRef || ''); return; }
+    button.disabled = false;
+    waiting = true;
+    before = null;
+    order = save({});
+    draw();
+    $('#waiting').focus();
+  });
+
   $('#undo button').addEventListener('click', () => { order = save(before); before = null; $('#undo').hidden = true; draw(); });
   $('#pay-all').addEventListener('click', async () => {
     const b = $<HTMLButtonElement>('#pay-all');
@@ -138,7 +231,7 @@ import { site } from '../site.js';
       location.href = url;
     } catch { $('#err').hidden = false; b.disabled = false; }
   });
-  window.addEventListener('pageshow', (e) => { if (e.persisted) { order = load(); $<HTMLButtonElement>('#pay-all').disabled = false; draw(); } });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { order = load(); $<HTMLButtonElement>('#pay-all').disabled = false; $<HTMLButtonElement>('#join button').disabled = false; draw(); } });
   draw();
   fetch('/api/checkout').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.ready) { oneStep = true; draw(); } }).catch(() => {});
 </script>
@@ -169,5 +262,18 @@ import { site } from '../site.js';
   #checkout .wide { width: 100%; margin-top: 8px; border-color: var(--header-orange); }
   #checkout .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   #checkout .two .btn { padding-inline: 0.5em; }
+  #checkout fieldset { min-width: 0; }
+  #checkout legend { float: left; width: 100%; margin: 0 0 8px; padding: 0; font: 900 1.1rem var(--font-display); }
+  #checkout .pick { clear: both; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; padding: 12px 14px; background: var(--paper); border: 2px solid #ecd9c9; border-radius: 14px; cursor: pointer; }
+  #checkout .pick:has(input:checked) { background: #fff; border-color: var(--header-orange); }
+  #checkout .pick:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #checkout .pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--header-orange); }
+  #checkout .pick strong, #checkout .pick small { display: block; }
+  #checkout .pick small { font-size: 0.86rem; color: var(--ink-soft); }
+  #checkout .pick b { font: 900 1.1rem var(--font-display); font-variant-numeric: tabular-nums; }
+  #join label { display: grid; gap: 5px; margin-top: 12px; font-weight: 700; font-size: 0.94rem; }
+  #join input { width: 100%; min-height: 46px; padding: 10px 12px; font: inherit; font-weight: 400; font-size: 1rem; color: var(--espresso); background: #fff; border: 2px solid #b79c88; border-radius: 10px; }
+  #join input:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  #join input[aria-invalid] { border-color: #a3260f; }
   #checkout .err { margin: 8px 0 0; font-weight: 700; color: #a32c12; }
 </style>

@@ -3,8 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import LegalBody from '../components/LegalBody.astro';
 import { site } from '../site.js';
+import { hold } from '../priority.js';
 
-const updated = 'December 25, 2026';
+const updated = 'December 31, 2026';
 const sections = [
   ['about', 'Who we are and what these terms cover'],
   ['accept', 'Accepting these terms'],
@@ -165,6 +166,7 @@ const sections = [
     </p>
     <ul>
       <li><strong>Before work begins.</strong> If you cancel in writing before we begin work, we will refund what you paid, less any non-refundable deposit stated in your Service Agreement and any third-party costs we have already paid for you (such as domains, stock assets, printing or software).</li>
+      <li><strong>Priority holds.</strong> A priority hold ({`$${hold}`}) saves you a place ahead of the unpaid waiting list. It is credited in full to your order, and we refund it in full if you cancel in writing before we begin work. It is not an extra fee, and it does not guarantee a finish date.</li>
       <li><strong>After work begins.</strong> If you cancel after we begin, you pay for the work completed up to the cancellation date and any third-party costs. We will deliver the work completed so far once it is paid for.</li>
       <li><strong>If we cancel.</strong> If we cannot complete a project for reasons on our side, we will refund the part of your payment for work not delivered.</li>
       <li><strong>Physical goods and printing.</strong> Printed materials, apparel and other physical products are made to order and cannot be returned once production starts, unless they arrive damaged or wrong, in which case tell us within 7 days of delivery.</li>
