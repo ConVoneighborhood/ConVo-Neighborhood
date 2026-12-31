@@ -30,7 +30,7 @@ function Reader({ book, onClose, supabase, manage, people }) {
     const p = people.find((x) => x.id === who); if (!p) return setMsg('Choose a person first.');
     const { error } = await supabase.rpc('book_access_set', { p_book: book.id, p_user: who, p_status: 'approved' });
     if (error) return setMsg(error.message);
-    setMsg(`${p.professional_name || p.email} can open this book in the cafe. Google also needs you to share the document with ${p.email}.`); router.refresh();
+    setMsg(`${p.professional_name || p.email} can open this book in the café. Google also needs you to share the document with ${p.email}.`); router.refresh();
   }
   const invited = people.find((x) => x.id === who);
   return (
@@ -118,7 +118,7 @@ export default function StudyHall({ books, rooms, requests, people, manage, team
     <div className="cafe">
       <section className="cafe-scene">
         <div className="cafe-words">
-          <h1>Study Hall Cafe</h1>
+          <h1>Study Hall Café</h1>
           <p>{books.length} books on the shelves. Tap a glowing shelf, pick a book, then pull up a chair and talk.</p>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a book" aria-label="Find a book" />
           <p className="row-actions"><a className="btn" href="#shelves">See the shelves</a>{team && <a className="btn ghost" href="#rooms">Go to the rooms</a>}</p>

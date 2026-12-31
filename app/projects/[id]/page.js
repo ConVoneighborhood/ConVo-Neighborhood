@@ -48,6 +48,7 @@ export default async function Project({ params }) {
           Lead: {p.lead_id ? name(p.lead_id) : 'being assigned'}
           {p.due_date ? ` · Due ${day(p.due_date)}` : ''}
         </p>
+        <p style={{ margin: '14px 0 0' }}><a className="btn gold" href={`/handover/new?project=${p.id}`}>Handed over</a></p>
       </section>
 
       <div className="card">

@@ -37,6 +37,7 @@ export default async function BusinessPackaging({ supabase, userId, viewer, comp
               <BPCheck userId={userId} step={st} done={done.has(st.id)} manage={manage} />
             </div>
           ))}
+          {(isSelf || manage) && <p><a className="btn gold sm" href={`/handover/new?business=${userId}`}>Handed over</a></p>}
           {(isSelf || manage) && <BusinessDetails c={b} isSelf={isSelf} />}
         </>
       )}

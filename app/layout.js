@@ -4,6 +4,7 @@ import { isStaff, isDesk, isMaster } from '@/lib/roles';
 import HoodStrip from '@/components/HoodStrip';
 import MailStrip from '@/components/MailStrip';
 import PortalMenu from '@/components/PortalMenu';
+import HandOverButton from '@/components/HandOverButton';
 import { SITE_URL, PORTAL_HOST } from '@/lib/site';
 
 export const metadata = { title: 'Neighborhood Portal | ConVo Neighborhood', description: 'ConVo is Conversation — the CVN workstation portal.', icons: { icon: '/favicon.png' } };
@@ -13,7 +14,7 @@ const sendHome = `if(location.hostname===${JSON.stringify(PORTAL_HOST)})location
 const year = new Date().getFullYear();
 
 export default async function RootLayout({ children }) {
-  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false, team = false, cafeGuest = false, moneyDesk = false, mail = null, mailUnread = 0;
+  let profile = null, unread = 0, career = false, firm = null, chatUnread = 0, books = false, team = false, cafeGuest = false, moneyDesk = false, mail = null, mailUnread = 0, sow = false;
   try {
     const s = await getSession();
     profile = s.profile;
@@ -24,11 +25,12 @@ export default async function RootLayout({ children }) {
       unread = count || 0;
       const { count: bc } = await s.supabase.from('books').select('id', { count: 'exact', head: true });
       books = (bc || 0) > 0;
-      const [{ data: t }, { data: fl }, { count: ac }] = await Promise.all([
+      const [{ data: t }, { data: fl }, { count: ac }, { data: sw }] = await Promise.all([
         s.supabase.rpc('cafe_team'), s.supabase.rpc('cvn_in_department', { p_department: 'Financial Literacy' }),
         s.supabase.from('book_access').select('book_id', { count: 'exact', head: true }).eq('user_id', profile.id).eq('status', 'approved'),
+        s.supabase.rpc('sow_my_worker'),
       ]);
-      team = !!t; moneyDesk = !!fl; cafeGuest = (ac || 0) > 0;
+      team = !!t; moneyDesk = !!fl; cafeGuest = (ac || 0) > 0; sow = !!sw;
       const { data: cu } = await s.supabase.rpc('chat_unread_total');
       chatUnread = Number(cu || 0);
       const { data: c } = await s.supabase.from('career_profiles').select('user_id').eq('user_id', profile.id).maybeSingle();
@@ -53,7 +55,8 @@ export default async function RootLayout({ children }) {
         <header className="topbar">
           <div className="wrap">
             <a href="/" className="brand" aria-label="ConVo Neighborhood home"><img src="/images/cvn-coin-256.png" alt="ConVo Neighborhood" width="64" height="64" className="brand-coin" /><span>Neighborhood Portal</span></a>
-            {profile ? (
+            {profile ? (<>
+              {profile.status === 'approved' && <HandOverButton />}
               <PortalMenu alerts={unread + chatUnread + mailUnread}>
                 <a href="/dashboard">Workstation</a>
                 {(isDesk(profile) || isStaff(profile)) && <a href="/station">🖥 Board Station</a>}
@@ -68,9 +71,10 @@ export default async function RootLayout({ children }) {
                 {profile.status === 'approved' && profile.account_type === 'resident' && <a href="/hq">Hero HQ</a>}
                 {profile.status === 'approved' && <a href="/business">Business</a>}
                 {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
-                {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Cafe</a>}
+                {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Café</a>}
+                {profile.status === 'approved' && <a href="/handover">🔁 Handed over</a>}
                 {team && <a href="/workspace">Google desk</a>}
-                {profile.status === 'approved' && <a href="https://stacksofwealth.com/portal">🪙 Stacks of Wealth</a>}
+                {(team || sow) && <a href="/sow">🪙 Stacks of Wealth</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {profile.status === 'approved' && (['neighbor', 'job_seeker', 'resident', 'kinfolk'].includes(profile.account_type) || isDesk(profile)) && <><a href="/referrals">🎟 Referrals</a><a href="/referrals/ads">📣 Ad Studio</a></>}
                 {profile.status === 'approved' && <a href="/releases">🗓 Releases</a>}
@@ -84,7 +88,7 @@ export default async function RootLayout({ children }) {
                 <a href="/notifications" aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 && <span className="badge">{unread}</span>}</a>
                 <form action="/auth/signout" method="post" style={{ margin: 0 }}><button className="btn ghost" style={{ padding: '6px 14px', color: '#fbf3e1' }}>Sign out</button></form>
               </PortalMenu>
-            ) : (
+            </>) : (
               <nav className="topnav topnav-guest" aria-label="Website">
                 <a href="/services/">Services</a>
                 <a href="/contact/">Contact</a>

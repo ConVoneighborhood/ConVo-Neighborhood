@@ -3,9 +3,9 @@ import { getSession } from '@/lib/supabase/server';
 import StudyHall from '@/components/StudyHall';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Study Hall Cafe | Neighborhood Portal' };
+export const metadata = { title: 'Study Hall Café | Neighborhood Portal' };
 
-// Study Hall Cafe: every CVN book on the shelves (from Google Docs), live voice rooms and a group room + board for each department.
+// Study Hall Café: every CVN book on the shelves (from Google Docs), live voice rooms and a group room + board for each department.
 export default async function Cafe({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login?next=/cafe');
@@ -15,7 +15,7 @@ export default async function Cafe({ searchParams }) {
     supabase.rpc('cafe_team'), supabase.rpc('cafe_books'), supabase.rpc('book_can_manage', { p_book: null }),
   ]);
   if (!team && !(books || []).length) {
-    return <div className="card"><h1>☕ Study Hall Cafe</h1><p>The cafe is for our contractors, partners and team, and for people invited to read a book. When a book is opened for you, it will be waiting here.</p></div>;
+    return <div className="card"><h1>☕ Study Hall Café</h1><p>The café is for our contractors, partners and team, and for people invited to read a book. When a book is opened for you, it will be waiting here.</p></div>;
   }
   const { data: rooms } = team ? await supabase.from('cafe_rooms').select('*').eq('active', true).order('position').order('created_at') : { data: [] };
   let requests = [], people = [];

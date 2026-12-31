@@ -53,6 +53,7 @@ export default async function Book({ params }) {
               {b.doc_url && <a className="btn sm" href={b.doc_url} target="_blank" rel="noopener noreferrer">📄 Open manuscript</a>}
               {b.cover_url && <a className="btn ghost sm" href={b.cover_url} target="_blank" rel="noopener noreferrer">🎨 Cover</a>}
               {b.published_url && <a className="btn ghost sm" href={b.published_url} target="_blank" rel="noopener noreferrer">🛒 Store page</a>}
+              <a className="btn gold sm" href={`/handover/new?book=${b.id}`}>Handed over</a>
               {b.project_id && <a className="btn ghost sm" href={`/projects/${b.project_id}`}>Project</a>}
             </p>
             {(b.price != null || b.owned_reference || b.partnership_links) && (
