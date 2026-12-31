@@ -7,7 +7,7 @@ import VideoEmbed from '../../components/VideoEmbed.astro';
 import { site } from '../../site.js';
 import PricingDialog from '../../components/PricingDialog.astro';
 import { services as everyService, managementPlans, billingCycles } from '../../content.js';
-import { checkoutHref } from '../../payments.js';
+import { checkoutHref, payNow } from '../../payments.js';
 import { launch } from '../../launch.js';
 import { loyalty } from '../../loyalty.js';
 import QuoteForm from '../../components/QuoteForm.astro';
@@ -76,6 +76,8 @@ const hasLink = (t, cycle) => checkoutHref(s, t, cycle).startsWith('https://');
         <p class="lede">
           {s.comingSoon
             ? `Here are the launch prices. Orders open by ${launch.long}.`
+            : s.tiers && !payNow
+            ? 'Pick the option that fits and add it to your order. Nothing is charged today. We confirm the details, then send your invoice with any sales tax.'
             : s.tiers
             ? 'Pick the option that fits and pay securely through Stripe (cards, Apple Pay and Google Pay). After you order, we start with a short conversation to confirm the details.'
             : 'Every project is a little different, so we price this after a short conversation about what you need.'}

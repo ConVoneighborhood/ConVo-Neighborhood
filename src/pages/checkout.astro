@@ -2,9 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 import { site } from '../site.js';
 import { hold, holdLink } from '../priority.js';
+import { payNow } from '../payments.js';
 ---
 
-<Layout banner={false} icons={false} title="Check out" description="Review your order, then pay in full, hold a priority spot, or join the waiting list.">
+<Layout banner={false} icons={false} title="Check out" description={payNow ? 'Review your order, then pay in full, hold a priority spot, or join the waiting list.' : 'Review your order and get in line. Nothing is charged today.'}>
   <section class="section">
     <div class="wrap narrow" id="checkout" data-email={site.email} data-sms={site.phoneHref.replace('tel:', '')}>
       <h1>Check out</h1>
@@ -19,8 +20,8 @@ import { hold, holdLink } from '../priority.js';
         <a class="btn btn-primary" href="/">Back to home</a>
       </div>
       <div id="waiting" class="card" tabindex="-1" hidden>
-        <h2>You’re on the waiting list.</h2>
-        <p>We saved your order. We will email you when your spot opens, and you pay then.</p>
+        <h2>You’re in line.</h2>
+        <p>We saved your order. You will hear from us by <strong data-reply></strong>.<span data-week></span></p>
         <a class="btn btn-primary" href="/">Back to home</a>
       </div>
       <div id="empty" class="card" hidden>
@@ -29,7 +30,7 @@ import { hold, holdLink } from '../priority.js';
         <a class="btn btn-primary" href="/build/">Build your order</a>
       </div>
       <div id="full" hidden>
-        <p>Here is everything you picked. Change or remove anything before you pay.</p>
+        <p>Here is everything you picked. Change or remove anything before you order.</p>
         <ul id="list"></ul>
         <p id="undo" role="status" hidden><span></span> <button type="button" class="text-btn">Undo</button></p>
         <a class="keep" href="/build/">+ Add another service</a>
@@ -38,7 +39,7 @@ import { hold, holdLink } from '../priority.js';
           <p class="row" id="later-row"><span>Then</span><strong id="later"></strong></p>
           <p id="quote-note" class="fine">Services priced by quote are not in this total.</p>
         </div>
-        <fieldset class="card" id="spot">
+        <fieldset class="card" id="spot" data-choices={payNow || holdLink ? '' : undefined}>
           <legend>Choose your spot</legend>
           <label class="pick" data-full><input type="radio" name="spot" value="full" /><span><strong>Pay in full</strong><small>Front of the line. We start on your order first.</small></span><b id="spot-total"></b></label>
           {holdLink && <label class="pick"><input type="radio" name="spot" value="hold" /><span><strong>Hold a priority spot</strong><small>Ahead of the waiting list. The full {`$${hold}`} comes off your order.</small></span><b>{`$${hold}`}</b></label>}
@@ -75,7 +76,8 @@ import { hold, holdLink } from '../priority.js';
 <script>
   import { dueToday, lines, load, money, remove, save, summary } from '../order.js';
   import { billingCycles } from '../content.js';
-  import { hold, holdCode, holdHref, holdLink, replyBy } from '../priority.js';
+  import { hold, holdCode, holdHref, holdLink, outlook, placeOrder, replyBy } from '../priority.js';
+  import { payNow } from '../payments.js';
   const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
   const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
   let order: any = load();
@@ -87,7 +89,14 @@ import { hold, holdLink } from '../priority.js';
   const thanks = query.has('paid');
   const held = query.has('held');
   if (held) { order = save({}); history.replaceState(null, '', '/checkout/'); }
-  document.querySelectorAll('[data-reply]').forEach((n) => { n.textContent = replyBy(); });
+  // The real line decides the reply date and start week. Until it answers (or if it can't), the usual reply date shows.
+  let promise: { reply: string; week: string } = { reply: replyBy(), week: '' };
+  let asked = 0;
+  const say = () => {
+    document.querySelectorAll('[data-reply]').forEach((n) => { n.textContent = promise.reply; });
+    document.querySelectorAll('[data-week]').forEach((n) => { n.textContent = promise.week ? ` We expect to start the week of ${promise.week}.` : ''; });
+  };
+  say();
   if (thanks) { order = save({ ...order, website: null, design: {} }); history.replaceState(null, '', '/checkout/'); }
 
   function draw() {
@@ -143,19 +152,19 @@ import { hold, holdLink } from '../priority.js';
     if (w) $('#later').textContent = `${money(w.recurring)}${w.per}`;
     $('#quote-note').hidden = !quotes;
     // Only services with a set price can be paid in full. Quote-only orders can hold a spot or wait.
-    if (!spot || (spot === 'full' && !pay.length)) spot = pay.length ? 'full' : holdLink ? 'hold' : 'wait';
-    $('#spot').hidden = !list.length;
-    $('#spot [data-full]').hidden = !pay.length;
+    if (!spot || (spot === 'full' && !pay.length)) spot = pay.length && payNow ? 'full' : holdLink ? 'hold' : 'wait';
+    $('#spot').hidden = !list.length || !('choices' in $('#spot').dataset);
+    $('#spot [data-full]').hidden = !pay.length || !payNow;
     $('#spot-total').textContent = money(dueToday(list));
     document.querySelectorAll<HTMLInputElement>('[name="spot"]').forEach((i) => { i.checked = i.value === spot; });
     $('#total-label').textContent = spot === 'full' ? 'Total today' : 'Order total';
     const holding = spot === 'hold';
     const left = dueToday(list) - hold;
     $('#join').hidden = !list.length || spot === 'full';
-    $('#join-title').textContent = holding ? 'Hold my priority spot' : 'Join the waiting list';
-    $('#join-note').textContent = !holding ? 'Nothing is charged today. We email you when your spot opens.'
-      : `You pay ${money(hold)} today and hear from us by ${replyBy()}. ${pay.length ? `We then invoice the ${money(left)} left${quotes ? ', plus anything priced by quote' : ''}.` : `We take ${money(hold)} off your quote.`}`;
-    $('#join button').textContent = holding ? `Hold my spot for ${money(hold)}` : 'Join the waiting list';
+    $('#join-title').textContent = holding ? 'Hold my priority spot' : payNow ? 'Join the waiting list' : 'Place my order';
+    $('#join-note').textContent = !holding ? `Nothing is charged today. You hear from us by ${promise.reply}.${promise.week ? ` We expect to start the week of ${promise.week}.` : ''} We confirm the details, then send your invoice${payNow ? '' : ' with any sales tax'}.`
+      : `You pay ${money(hold)} today and hear from us by ${promise.reply}. ${pay.length ? `We then invoice the ${money(left)} left${quotes ? ', plus anything priced by quote' : ''}.` : `We take ${money(hold)} off your quote.`}`;
+    $('#join button').textContent = holding ? `Hold my spot for ${money(hold)}` : payNow ? 'Join the waiting list' : 'Place my order';
     $('#join-fine').hidden = !holding;
     $('#pay').hidden = !pay.length || spot !== 'full';
     $('#pay-all').hidden = !oneStep;
@@ -174,6 +183,7 @@ import { hold, holdLink } from '../priority.js';
     $('#send-note').textContent = quotes ? 'Send your list and we will reply with a price for the services by quote.' : 'Send your list so our team has your pages and choices ready. You can also use this to ask a question first.';
     const box = $('#checkout').dataset;
     const body = encodeURIComponent(`My ConVo Neighborhood order:\n${summary(order)}`);
+    refresh();
     ($('#send-text') as HTMLAnchorElement).href = `sms:${box.sms}?&body=${body}`;
     ($('#send-email') as HTMLAnchorElement).href = `mailto:${box.email}?subject=${encodeURIComponent('My order')}&body=${body}`;
   }
@@ -199,18 +209,20 @@ import { hold, holdLink } from '../priority.js';
     const holding = spot === 'hold';
     const code = holding ? holdCode() : '';
     const list = lines(order);
-    const subject = holding ? `Priority spot ${code}` : `Waiting list order: ${list.map((l) => l.name).join(', ')}`.slice(0, 300);
     const body = `${holding
-      ? `${money(hold)} priority hold started. Look for ${code} in Stripe to confirm it was paid, then take ${money(hold)} off the balance.\nPromised a reply by: ${replyBy()}`
-      : 'Joined the waiting list. Nothing paid. Pays when a spot opens.'}\n\n${summary(order).replace('Total today:', 'Order total:').replace(/ today(?=$|,)/gm, '')}`;
+      ? `${money(hold)} priority hold started. Look for ${code} in Stripe to confirm it was paid, then take ${money(hold)} off the balance.`
+      : 'Ordered on the website. Nothing paid yet. Send the invoice, with any sales tax, once the details are confirmed.'}\n\n${summary(order).replace('Total today:', 'Order total:').replace(/ today(?=$|,)/gm, '')}`;
     button.disabled = true;
-    const sent = await (window as any).cvnSend('waitlist', { name: v('name'), email: v('email'), phone: v('phone'), subject, body });
+    const items = list.map((l) => ({ service: l.name, detail: [l.level, l.today ? money(l.today) : 'Quote', ...l.notes].filter(Boolean).join(' · ') }));
+    const sent = await placeOrder({ name: v('name'), email: v('email'), phone: v('phone'), spot, code, items, body });
     if (!sent) {
       err.textContent = 'That did not go through, and nothing was charged. Please try again in a few minutes, or use Send by email below.';
       err.hidden = false;
       button.disabled = false;
       return;
     }
+    promise = sent;
+    say();
     if (holding) { location.href = holdHref(holdLink, code, v('email'), (window as any).cvnRef || ''); return; }
     button.disabled = false;
     waiting = true;
@@ -219,6 +231,15 @@ import { hold, holdLink } from '../priority.js';
     draw();
     $('#waiting').focus();
   });
+
+  // Ask again whenever the number of services changes, since a bigger order can start later.
+  async function refresh() {
+    const n = lines(order).length;
+    if (!n || n === asked) return;
+    asked = n;
+    const o = await outlook(n);
+    if (o && asked === n && !waiting) { promise = o; say(); draw(); }
+  }
 
   $('#undo button').addEventListener('click', () => { order = save(before); before = null; $('#undo').hidden = true; draw(); });
   $('#pay-all').addEventListener('click', async () => {

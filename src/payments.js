@@ -35,8 +35,14 @@ export const paymentLinks = {
   'print/premium': 'https://buy.stripe.com/dRm5kD3k38Ba7EWfSpbQY0o',
 };
 
+// Card payments on the website. While this is false, prices still show and people can order everything, but nothing is
+// charged: orders go in line and are invoiced later. Turn it on after Texas sales tax is set up in Stripe
+// (Owner and Admin checklist) and every link above collects it.
+export const payNow = false;
+
 export function checkoutHref(service, tier, cycle) {
   if (service.comingSoon) return '/contact/';
+  if (!payNow) return `/build/#${service.id}`;
   const link = paymentLinks[cycle ? `${service.id}/${tier.id}/${cycle}` : `${service.id}/${tier.id}`];
   if (link) return link;
   const q = new URLSearchParams({ topic: 'order', service: service.name, tier: `${tier.name} ($${tier.price.toLocaleString('en-US')})` });

@@ -28,3 +28,34 @@ export function holdHref(link, code, email, ref = '') {
   if (email) u.searchParams.set('prefilled_email', email);
   return u.toString();
 }
+
+// The firm's real line of work, kept in the portal (work_outlook and work_order in its database).
+// The publishable key is safe to show: it can only call what the database allows the public to call.
+const URL_ = 'https://kdctghthbbdcnbvkdzdp.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_kyXYvRU076griKm0HCAlGQ_yrt9of90';
+const read = (o) => {
+  if (!o?.reply_by || !o?.week) return null;
+  const at = (d) => new Date(`${d}T12:00:00`);
+  return {
+    reply: at(o.reply_by).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+    week: at(o.week).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+  };
+};
+async function rpc(name, body) {
+  try {
+    const r = await fetch(URL_ + name, {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
+    });
+    return r.ok ? read(await r.json()) : null;
+  } catch {
+    return null;
+  }
+}
+// Both return { reply, week } as words, or null if the portal did not answer.
+export const outlook = (count) => rpc('work_outlook', { p_count: count });
+export const placeOrder = ({ name, email, phone, spot, code, items, body }) => rpc('work_order', {
+  p_name: name, p_email: email, p_phone: phone, p_spot: spot, p_code: code, p_items: items, p_body: body, p_ref: window.cvnRef || '',
+});

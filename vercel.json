@@ -276,6 +276,10 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/assignments/:path*"
     },
     {
+      "source": "/workload",
+      "destination": "https://convo-neighborhood-portal.vercel.app/workload"
+    },
+    {
       "source": "/event-checklist",
       "destination": "https://convo-neighborhood-portal.vercel.app/event-checklist"
     }
