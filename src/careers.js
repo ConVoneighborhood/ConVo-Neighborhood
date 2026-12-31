@@ -3,7 +3,7 @@
 // Handbook ("What CVN invests in").
 
 // Positions, from the Google Doc "CVN Primary Position List" (Drive). "open" marks the roles that
-// document labels OPEN POSITION. Descriptions are the document's "What the role covers" text.
+// document labels OPEN POSITION, plus Domestic Manufacturer (added from its own documents). Descriptions are the document's "What the role covers" text.
 export const floater = {
   title: 'Floater',
   summary:
@@ -20,6 +20,25 @@ export const everyRole = {
 };
 
 export const openings = [
+  // From the Google Docs "Domestic Product Development & Manufacturing Agreement", its Offer Letter and
+  // "Partnership Options for Domestic Manufacturers". Rates and profit percentages stay off the public page.
+  { id: 'domestic-manufacturer', title: 'Domestic Manufacturer', area: 'Products & Packaging', open: true,
+    summary:
+      'Help us develop, assemble and package our products from home. Your home becomes a workstation: we send you the materials, you run the assembly line, and we pay you for every approved project.',
+    does: 'Receives shipments of CVN products and materials, then assembles, fills, packages, labels and prepares orders to ship. Packages the firm’s branded and marketing pieces, tests products, and helps develop new ones.',
+    details: [
+      { title: 'Where you work', text: 'From home, in a clean, separate workspace. Materials ship to you, and your team works with you online.' },
+      { title: 'How you are paid', text: 'By the project or batch, not by the hour. Your rate is agreed in writing before each project begins, and you are paid when the finished work is delivered.' },
+      { title: 'What we cover', text: 'For CVN products we pay for 100% of the ingredients, packaging, shipping supplies and equipment. Equipment we buy stays CVN’s.' },
+      { title: 'Licensing', text: 'We help you get the right licensing for the products you make, before you make them. What you need depends on the product and your state. We handle product registrations, required testing, label review and product liability insurance for CVN products.' },
+    ],
+    optionsTitle: 'Three ways to partner with us',
+    options: [
+      { title: 'Option A: Production Partner', text: 'You work only on CVN products, with our equipment and materials, and earn pay for each project.' },
+      { title: 'Option B: Brand Partner', text: 'You also build your own brand. We invest in your products and promote them, and we share the profits on what we invest in. You keep your formulas and your brand.' },
+      { title: 'Option C: Independent Brand', text: 'You also build your own brand, pay for your own ingredients and development, rent our equipment and keep 100% of your brand’s profits.' },
+    ],
+    applyNote: 'When you apply, tell us your state, your workspace, any products you already make, and which option interests you.' },
   { id: 'business-branding-consultant', title: 'Business & Branding Consultant', area: 'Business & Branding', open: false,
     summary: 'Business development, branding, business models, positioning and client strategy.',
     does: 'Builds business models, positioning and brand strategy for the firm and for the businesses, partners, clients and prospects we work with, so every brand shows up clearly on its website, flyers, social media and everywhere else.' },

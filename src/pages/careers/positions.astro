@@ -73,7 +73,7 @@ const groups = [
           <p class="group-note">{g.note}</p>
           <ul class="jobs">
             {g.list.map((o) => (
-              <li class="job" id={o.id}>
+              <li class:list={['job', { wide: o.options }]} id={o.id}>
                 <div class="tags">
                   <span class="tag">{o.area}</span>
                   {o.open && <span class="tag open">Open position</span>}
@@ -84,6 +84,20 @@ const groups = [
                   <summary>What you’ll do</summary>
                   <p>{o.does}</p>
                 </details>
+                {o.details && (
+                  <dl class="job-details">
+                    {o.details.map((d) => <div><dt>{d.title}</dt><dd>{d.text}</dd></div>)}
+                  </dl>
+                )}
+                {o.options && (
+                  <div>
+                    <h4>{o.optionsTitle}</h4>
+                    <ul class="job-options">
+                      {o.options.map((x) => <li><strong>{x.title}</strong><span>{x.text}</span></li>)}
+                    </ul>
+                  </div>
+                )}
+                {o.applyNote && <p class="job-summary">{o.applyNote}</p>}
                 <a class="btn btn-primary" href="#apply" data-apply={o.id}>Apply<span class="visually-hidden"> for {o.title}</span></a>
               </li>
             ))}
@@ -385,6 +399,53 @@ const groups = [
     border-radius: 20px;
     box-shadow: var(--pop);
     scroll-margin-top: 100px;
+  }
+
+  /* A position with its own terms and options takes the full row. */
+  .job.wide {
+    grid-column: 1 / -1;
+    grid-template-rows: none;
+    gap: 14px;
+  }
+
+  .job.wide .job-summary {
+    max-width: 62rem;
+  }
+
+  .job-details,
+  .job-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 14px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+  }
+
+  .job-details dt,
+  .job-options strong {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .job-details dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .job-options li {
+    padding: 14px 16px;
+    background: var(--paper);
+    border: 1px solid #f0d6c2;
+    border-radius: 14px;
+  }
+
+  .job h4 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
   }
 
   .job:target {
