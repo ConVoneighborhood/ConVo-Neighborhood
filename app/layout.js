@@ -70,6 +70,7 @@ export default async function RootLayout({ children }) {
                 {(isDesk(profile) || isStaff(profile) || books) && <a href="/books">📚 Library</a>}
                 {(team || cafeGuest) && <a href="/cafe">☕ Study Hall Cafe</a>}
                 {team && <a href="/workspace">Google desk</a>}
+                {profile.status === 'approved' && <a href="https://stacksofwealth.com/portal">🪙 Stacks of Wealth</a>}
                 {profile.status === 'approved' && <a href="/shop">Services</a>}
                 {profile.status === 'approved' && (['neighbor', 'job_seeker', 'resident', 'kinfolk'].includes(profile.account_type) || isDesk(profile)) && <><a href="/referrals">🎟 Referrals</a><a href="/referrals/ads">📣 Ad Studio</a></>}
                 {profile.status === 'approved' && <a href="/releases">🗓 Releases</a>}
