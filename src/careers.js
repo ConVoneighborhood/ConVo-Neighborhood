@@ -127,7 +127,7 @@ export const investments = [
   { title: 'Your own portal', text: 'One place for your projects, deadlines, training and pay.' },
   { title: 'Built-in tools', text: 'A virtual call center and STACKS, connected right inside the portal.' },
   { title: 'Training at every rung', text: 'Structured training from day one, with a supervisor and team behind you at every rung of the ladder.' },
-  { title: 'Pay that grows', text: 'Salary and bonuses tied to your rank, your performance and the market.', soon: true },
+  { title: 'Pay that grows', text: 'Retainer and bonuses tied to your rank, your performance and the market.', soon: true },
   { title: 'Equity', text: 'Shareholding opportunities as you grow with the firm.', soon: true },
   { title: 'Insurance', text: 'Life, health, dental and vision, fully covered.', soon: true },
   { title: 'Fringe benefits', text: 'Travel, room and board, meals and vacation.', soon: true },
