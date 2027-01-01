@@ -11,8 +11,8 @@ export default async function Cafe({ searchParams }) {
   if (!user) redirect('/login?next=/cafe');
   if (!profile || profile.status !== 'approved') redirect('/dashboard');
   const sp = await searchParams;
-  const [{ data: team }, { data: books, error }, { data: manage }] = await Promise.all([
-    supabase.rpc('cafe_team'), supabase.rpc('cafe_books'), supabase.rpc('book_can_manage', { p_book: null }),
+  const [{ data: team }, { data: books, error }, { data: manage }, { data: paged }] = await Promise.all([
+    supabase.rpc('cafe_team'), supabase.rpc('cafe_books'), supabase.rpc('book_can_manage', { p_book: null }), supabase.rpc('book_paged'),
   ]);
   if (!team && !(books || []).length) {
     return <div className="card"><h1>☕ Study Hall Café</h1><p>The café is for our contractors, partners and team, and for people invited to read a book. When a book is opened for you, it will be waiting here.</p></div>;
@@ -26,5 +26,5 @@ export default async function Cafe({ searchParams }) {
     ]);
     requests = r || []; people = p || [];
   }
-  return <StudyHall books={books || []} rooms={rooms || []} requests={requests} people={people} manage={!!manage} team={!!team} openId={sp?.book || null} failed={!!error} />;
+  return <StudyHall books={books || []} rooms={rooms || []} requests={requests} people={people} manage={!!manage} team={!!team} openId={sp?.book || null} failed={!!error} paged={paged || []} />;
 }

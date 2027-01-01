@@ -80,6 +80,7 @@ export default async function RootLayout({ children }) {
                 {(profile.account_type === 'resident' || isStaff(profile) || isDesk(profile)) && <a href="/fiverr">🎨 Fiverr</a>}
                 {team && <a href="/workspace">Google desk</a>}
                 {profile.status === 'approved' && <a href="https://stacksofwealth.com/portal">🪙 Stacks of Wealth</a>}
+                {profile.status === 'approved' && (profile.account_type === 'resident' || isStaff(profile) || isDesk(profile)) && <a href="/pathways">🛠 Software Internet Pathways</a>}
                 {team && <a href="/claude">Claude desk</a>}
                 {team && <a href="/goals">My goals</a>}
                 {team && <a href="/typing">Typing Room</a>}

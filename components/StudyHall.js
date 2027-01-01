@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { CATEGORIES, BOOK_STATUS } from '@/lib/books';
+import PageBook from '@/components/PageBook';
+import BookLoader from '@/components/BookLoader';
 
 const docId = (u) => (String(u || '').match(/\/d\/([\w-]{20,})/) || [])[1];
 const nice = (t) => (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s:([/&-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Html|Css|Sql|Aws|Sms|Ai|Vs|Apis)\b/g, (m) => (m === 'Apis' ? 'APIs' : m.toUpperCase())).replace(/\biphone\b/i, 'iPhone').replace(/\bipad\b/i, 'iPad') : t);
@@ -12,8 +14,15 @@ const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 const SPOTS = [[2, 4, 18, 23], [21, 4, 15, 23], [37, 4, 15, 23], [53, 4, 14, 23], [68, 4, 15, 23], [84, 4, 15, 23], [2, 30, 18, 19], [22, 31, 15, 17], [38, 30, 12, 15], [62, 30, 14, 15], [77, 30, 21, 20], [2, 52, 20, 12], [76, 54, 22, 11], [32, 64, 26, 11]];
 const SHORT = { 'Self-Help & Personal Development': 'Self-Help', 'Relationships & Family': 'Family', 'Mental Health & Psychology': 'Mind', 'Personal Finance & Wealth': 'Money', 'Business & Entrepreneurship': 'Business', 'Marketing & Sales': 'Marketing', 'Leadership & Workplace': 'Leading', 'Real Estate': 'Homes', 'Technology & Software Engineering': 'Tech', 'Education & Training Textbooks': 'Training', 'Children & Teens': 'Kids', 'Philosophy & Spirituality': 'Spirit', 'Health & Wellness': 'Health', 'Faith & Inspiration': 'Faith', 'Biography & Memoir': 'Memoir', 'Needs a category': 'Unsorted' };
 
-function Reader({ book, onClose, supabase, manage, people }) {
+// Every word of the title fits: longer titles get a wider spine, never a cut one.
+const LINE = 25;
+const spineLines = (t) => t.split(/\s+/).reduce((l, w) => { const s = `${l.at(-1)} ${w}`.trim(); if (s.length <= LINE || !l.at(-1)) l[l.length - 1] = s; else l.push(w); return l; }, ['']);
+
+function Reader({ book, onClose, supabase, manage, people, paged }) {
   const router = useRouter();
+  const [text, setText] = useState(null);
+  const [lost, setLost] = useState(false);
+  useEffect(() => { if (paged && book.can_read) supabase.rpc('book_text', { p_book: book.id }).then(({ data, error }) => (error || !data ? setLost(true) : setText(data))); }, [paged, book, supabase]);
   const [req, setReq] = useState(book.my_request);
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState('');
@@ -42,7 +51,9 @@ function Reader({ book, onClose, supabase, manage, people }) {
           <button type="button" className="btn ghost sm" onClick={onClose}>Close</button>
         </span>
       </div>
-      {book.can_read && id ? (
+      {book.can_read && paged && !lost ? (
+        text ? <PageBook id={book.id} title={nice(book.title)} author={book.author || 'ConVo Neighborhood'} color={SPINES[hash(book.title) % SPINES.length]} html={text} /> : <p className="reader-ask" role="status">Opening the book…</p>
+      ) : book.can_read && id ? (
         <>
           <iframe title={nice(book.title)} src={`https://docs.google.com/document/d/${id}/preview`} allowFullScreen />
           <p className="muted reader-tip">If the page asks you to sign in or shows no access, open it in Google Docs with the email this portal knows you by.</p>
@@ -72,7 +83,7 @@ function Reader({ book, onClose, supabase, manage, people }) {
   );
 }
 
-export default function StudyHall({ books, rooms, requests, people, manage, team, openId, failed }) {
+export default function StudyHall({ books, rooms, requests, people, manage, team, openId, failed, paged }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [open, setOpen] = useState(() => books.find((b) => b.id === openId) || null);
@@ -143,15 +154,17 @@ export default function StudyHall({ books, rooms, requests, people, manage, team
         </section>
       )}
 
+      {manage && <BookLoader books={books} paged={paged.length} />}
+
       <section className="shelves-wall" id="shelves" aria-label="Library shelves">
         {!shelves.length && <p>No book matches “{q}”.</p>}
         {shelves.map(([c, list]) => (
           <div key={c} id={`shelf-${order.indexOf(c)}`} className={`wood ${lit === c ? 'lit' : ''}`}>
             <h2>{c}</h2>
             <div className="books">
-              {list.map((b) => { const h = hash(b.title); return (
-                <button key={b.id} type="button" className={`spine ${b.can_read ? 'open' : ''}`} style={{ '--c': SPINES[h % SPINES.length], '--h': `${176 + (h % 5) * 10}px` }} onClick={() => setOpen(b)} title={nice(b.title)}>
-                  <span>{nice(b.title)}</span>{!b.can_read && <i aria-label="Needs permission">🔒</i>}
+              {list.map((b) => { const h = hash(b.title), lines = spineLines(nice(b.title)); return (
+                <button key={b.id} type="button" className={`spine ${b.can_read ? 'open' : ''}`} style={{ '--c': SPINES[h % SPINES.length], '--h': `${204 + (h % 4) * 7}px`, '--w': `${16 + lines.length * 14}px` }} onClick={() => setOpen(b)} title={nice(b.title)}>
+                  <span>{lines.map((l, n) => <em key={n}>{l}</em>)}</span>{!b.can_read && <i aria-label="Needs permission">🔒</i>}
                 </button>); })}
             </div>
           </div>
@@ -176,7 +189,7 @@ export default function StudyHall({ books, rooms, requests, people, manage, team
           <Rooms list={dep} />
         </section>
       )}
-      {open && <Reader key={open.id} book={open} onClose={() => setOpen(null)} supabase={supabase} manage={manage} people={people} />}
+      {open && <Reader key={open.id} book={open} onClose={() => setOpen(null)} supabase={supabase} manage={manage} people={people} paged={paged.includes(open.id)} />}
     </div>
   );
 }
