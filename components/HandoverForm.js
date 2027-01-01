@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { STAGE, MAX } from '@/lib/handover';
 
 const GROUPS = [['resident', 'Resident', (c) => c.account_type === 'resident'], ['kinfolk', 'Kinfolk', (c) => c.account_type === 'kinfolk'], ['neighbor', 'Neighbor', (c) => ['neighbor', 'job_seeker'].includes(c.account_type)],
-  ['owner', 'Owner', (c) => c.account_type === 'owner'], ['admin', 'Admin Executive', (c) => c.account_type === 'admin_assistant'],
+  ['owner', 'Owner', (c) => c.account_type === 'owner'], ['admin', 'Admin Executive', (c) => c.role === 'Admin Executive'],
   ['team', 'CVN team', (c) => !['resident', 'kinfolk', 'neighbor', 'job_seeker', 'owner', 'admin_assistant'].includes(c.account_type)]];
 // First the group, then the name. The name is what everyone sees.
 export function ToWhom({ to, person, set, contacts }) {

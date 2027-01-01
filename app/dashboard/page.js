@@ -3,6 +3,7 @@ import { getSession } from '@/lib/supabase/server';
 import { label, theme, isStaff, isDesk, isMaster, STATUS_TEXT, isResident, title } from '@/lib/roles';
 import { STAGES } from '@/lib/career';
 import GoogleDesk from '@/components/GoogleDesk';
+import { ChairInvite } from '@/components/ConfigureTools';
 import { deskData } from '@/lib/googleDesk';
 import ReleaseFeed from '@/components/ReleaseFeed';
 import { sortReleases } from '@/lib/releases';
@@ -124,6 +125,7 @@ export default async function Dashboard() {
         <h1>Hey {profile.professional_name}, welcome home.</h1>
         <p style={{ margin: 0, opacity: .9 }}>{t.panels}</p>
       </section>
+      {ok && profile.chair_invited_at && !profile.chair && <ChairInvite />}
 
       {!ok && (
         <div className="card" style={{ borderColor: '#f6c27a' }}>

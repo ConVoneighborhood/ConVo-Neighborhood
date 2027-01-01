@@ -217,7 +217,7 @@ begin
   perform public.cvn_notify(array['owner', 'admin_assistant'], 'typing', '⌨️ ' || who || ' turned in a typing certificate', line, '/typing#review');
   insert into public.notifications (user_id, kind, title, body, link)
   select id, 'typing', '⌨️ ' || who || ' turned in a typing certificate', line, '/typing#review' from public.profiles
-  where id = sup and account_type not in ('owner', 'admin_assistant');
+  where id = sup and account_type <> 'owner' and chair is null;
   return new;
 end $$;
 drop trigger if exists typing_certificate_new on public.typing_certificates;

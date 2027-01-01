@@ -35,7 +35,7 @@ export default async function Configure() {
   const owner = profile.account_type === 'owner';
   const [{ data: tables }, { data: people }] = await Promise.all([
     supabase.rpc('cfg_tables'),
-    supabase.from('profiles').select('id,professional_name,member_id,account_type,status,is_master,chair,chair_since').eq('status', 'approved').order('member_no'),
+    supabase.from('profiles').select('id,professional_name,member_id,account_type,status,is_master,chair,chair_since,chair_invited_at').eq('status', 'approved').order('member_no'),
   ]);
   const { count: newRequests } = await supabase.from('service_requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
   const PANELS = [
@@ -61,13 +61,13 @@ export default async function Configure() {
       </section>
 
       <nav className="tabs">
-        {[['panels', 'Control panels'], ['sections', 'Every section'], ['data', 'Platform data'], ['broadcast', 'Message everyone'], ['chair', 'Admin Executive chair'], ['masters', 'Master access']].map(([k, v]) => <a key={k} href={`#${k}`}>{v}</a>)}
+        {[['panels', 'Control panels'], ['sections', 'Every section'], ['data', 'Platform data'], ['broadcast', 'Message everyone'], ['chair', 'Admin Executives'], ['masters', 'Master access']].map(([k, v]) => <a key={k} href={`#${k}`}>{v}</a>)}
       </nav>
 
-      {owner && <div className="card" id="chair">
-        <h2>🪑 Admin Executive chair</h2>
-        <p className="muted" style={{ marginTop: 0 }}>A role you give to a Resident and can take back. While they hold it, they have full access like you. Their own Resident portal always stays.</p>
-        <ChairPanel people={people || []} />
+      {(owner || profile.chair) && <div className="card" id="chair">
+        <h2>⭐ Admin Executives</h2>
+        <p className="muted" style={{ marginTop: 0 }}>Invite a Resident, partner or team member. There is no limit. They keep their own portal and get full access when they accept.</p>
+        <ChairPanel people={people || []} owner={owner} meId={user.id} />
       </div>}
 
       <div className="card" id="panels">
@@ -122,7 +122,7 @@ export default async function Configure() {
           return (
             <div key={p.id} className="file-row" style={{ alignItems: 'center' }}>
               <span>{on ? '👑 ' : ''}<b>{p.professional_name}</b> <span className="muted">· {p.member_id} · {label(p.account_type)}</span></span>
-              {p.chair ? <span className="pill ok">Holds the Admin Executive chair</span> : owner && p.account_type !== 'owner' ? <MasterToggle person={p} on={!!p.is_master} /> : on ? <span className="pill ok">Master</span> : null}
+              {p.chair ? <span className="pill ok">Admin Executive</span> : owner && p.account_type !== 'owner' ? <MasterToggle person={p} on={!!p.is_master} /> : on ? <span className="pill ok">Master</span> : null}
             </div>
           );
         })}

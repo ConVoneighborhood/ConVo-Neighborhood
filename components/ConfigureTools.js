@@ -357,19 +357,43 @@ export function WithdrawRequest({ id }) {
   return <button className="btn ghost sm" disabled={busy} onClick={() => { if (window.confirm('Withdraw this request?')) act((s) => s.from('service_requests').update({ status: 'withdrawn' }).eq('id', id)); }}>Withdraw</button>;
 }
 
-export function ChairPanel({ people }) {
+// Admin Executive: invite, see who holds it, take it back (Owner only). No limit on how many.
+export function ChairPanel({ people, owner, meId }) {
   const { act, busy, msg } = useAct();
   const [pick, setPick] = useState('');
-  const holder = people.find((p) => p.chair === 'admin_executive');
-  const set = (id, on, ask) => { if (window.confirm(ask)) act((s) => s.rpc('cvn_set_chair', { p_user: id, p_on: on }), on ? 'The chair is theirs.' : 'The chair is empty. Their Resident portal is unchanged.'); };
+  const holders = people.filter((p) => p.chair), asked = people.filter((p) => !p.chair && p.chair_invited_at);
+  const open = people.filter((p) => !p.chair && !p.chair_invited_at && !['owner', 'neighbor', 'job_seeker'].includes(p.account_type) && p.id !== meId);
+  const day = (d) => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const invite = async () => {
+    const p = people.find((x) => x.id === pick);
+    if (p && window.confirm(`Invite ${p.professional_name} to be an Admin Executive? Once they accept, they can see and change everything you can.`)
+      && await act((s) => s.rpc('cvn_chair_invite', { p_user: pick }), `Invitation sent to ${p.professional_name}.`)) setPick('');
+  };
+  const remove = (p, ask, ok) => window.confirm(ask) && act((s) => s.rpc('cvn_chair_remove', { p_user: p.id }), ok);
   return (
     <div>
-      <p>{holder ? <><b>{holder.professional_name}</b> holds the chair{holder.chair_since ? ` since ${new Date(holder.chair_since).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}.</> : 'Nobody holds the chair right now.'}</p>
-      <div className="row-actions">
-        <select aria-label="Give the chair to" value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: '1 1 220px' }}><option value="">Give it to a Resident…</option>{people.filter((p) => p.account_type === 'resident' && p.id !== holder?.id).map((p) => <option key={p.id} value={p.id}>{p.professional_name}</option>)}</select>
-        <button className="btn sm" disabled={busy || !pick} onClick={() => { const p = people.find((x) => x.id === pick); set(pick, true, `Give the Admin Executive chair to ${p.professional_name}? They will see and change everything you can.${holder ? ` ${holder.professional_name} gives it up.` : ''}`); setPick(''); }}>Give the chair</button>
-        {holder && <button className="btn ghost sm" disabled={busy} onClick={() => set(holder.id, false, `Take the chair back from ${holder.professional_name}? They stay a Resident and lose full access.`)}>Take it back</button>}
+      {!holders.length && !asked.length && <p>No Admin Executives yet.</p>}
+      {holders.map((p) => <div key={p.id} className="file-row"><span>⭐ <b>{p.professional_name}</b> <span className="muted">· Admin Executive since {day(p.chair_since)}</span></span>
+        {owner && <button className="btn ghost sm" disabled={busy} onClick={() => remove(p, `Take Admin Executive back from ${p.professional_name}? They keep their own portal and lose full access.`, 'Done. Their own portal is unchanged.')}>Take it back</button>}</div>)}
+      {asked.map((p) => <div key={p.id} className="file-row"><span>✉️ <b>{p.professional_name}</b> <span className="muted">· invited {day(p.chair_invited_at)}, waiting for an answer</span></span>
+        {owner && <button className="btn ghost sm" disabled={busy} onClick={() => remove(p, `Cancel the invitation to ${p.professional_name}?`, 'Invitation cancelled.')}>Cancel</button>}</div>)}
+      <div className="row-actions" style={{ marginTop: 12 }}>
+        <select aria-label="Who to invite" value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: '1 1 220px' }}><option value="">Choose a Resident, partner or team member…</option>{open.map((p) => <option key={p.id} value={p.id}>{p.professional_name}</option>)}</select>
+        <button className="btn" disabled={busy || !pick} onClick={invite}>Invite as Admin Executive</button>
       </div>
+      {!open.length && <p className="muted">Everyone who can be invited already has been. New people show here once they are approved.</p>}
+      <Note msg={msg} />
+    </div>
+  );
+}
+export function ChairInvite() {
+  const { act, busy, msg } = useAct();
+  return (
+    <div className="card" style={{ borderTop: '6px solid #7a4fc2' }}>
+      <h2>You are invited to be an Admin Executive</h2>
+      <p>You would help run the firm beside the Owner, with full access. Your own portal stays the same.</p>
+      <div className="row-actions"><button className="btn" disabled={busy} onClick={() => act((s) => s.rpc('cvn_chair_answer', { p_yes: true }), 'Welcome, Admin Executive.')}>Accept</button>
+        <button className="btn ghost" disabled={busy} onClick={() => window.confirm('Say no to this invitation?') && act((s) => s.rpc('cvn_chair_answer', { p_yes: false }), 'Thank you for answering.')}>No, thank you</button></div>
       <Note msg={msg} />
     </div>
   );

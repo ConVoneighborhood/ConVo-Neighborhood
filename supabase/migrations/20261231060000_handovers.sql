@@ -105,8 +105,8 @@ create or replace function public.ho_name(p uuid) returns text language sql stab
   select coalesce(professional_name, split_part(email, '@', 1), 'A member') from public.profiles where id = p $$;
 
 create or replace function public.ho_role(p uuid) returns text language sql stable security definer set search_path = public as $$
-  select case account_type when 'owner' then 'Owner' when 'admin_assistant' then 'Admin Executive' when 'job_seeker' then 'Neighbor' when 'c_suite' then 'C-Suite' when 'mentor' then 'Supervisor'
-    else initcap(replace(account_type, '_', ' ')) end from public.profiles where id = p $$;
+  select case when chair is not null then 'Admin Executive' else case account_type when 'owner' then 'Owner' when 'admin_assistant' then 'Admin Executive' when 'job_seeker' then 'Neighbor' when 'c_suite' then 'C-Suite' when 'mentor' then 'Supervisor'
+    else initcap(replace(account_type, '_', ' ')) end end from public.profiles where id = p $$;
 
 -- Who can be handed work or asked to review: people you can already message, everyone on the same handover,
 -- and Kinfolk for Residents and the team. Neighbors stay private unless you share a project with them.
@@ -120,7 +120,7 @@ create or replace function public.ho_contacts(p_ho uuid default null) returns ta
 
 -- The Owner or the Admin Executive: who keeps watch when nobody else does.
 create or replace function public.ho_keeper(p_not uuid) returns uuid language sql stable security definer set search_path = public as $$
-  select id from public.profiles where status = 'approved' and account_type in ('owner', 'admin_assistant') and id is distinct from p_not
+  select id from public.profiles where status = 'approved' and (account_type = 'owner' or chair is not null) and id is distinct from p_not
   order by (account_type = 'owner') desc, created_at limit 1 $$;
 
 create or replace function public.ho_tell(p_id uuid, p_title text, p_body text) returns void language sql security definer set search_path = public as $$
@@ -134,7 +134,7 @@ create or replace function public.ho_tell(p_id uuid, p_title text, p_body text) 
 create or replace function public.ho_tell_team(p_id uuid, p_title text, p_body text) returns void language sql security definer set search_path = public as $$
   insert into public.notifications (user_id, kind, title, body, link)
   select p.id, 'handover', p_title, left(p_body, 200), '/handover/' || p_id from public.profiles p
-  where p.status = 'approved' and p.id is distinct from auth.uid() and (p.account_type in ('owner', 'admin_assistant') or (public.cvn_is_team(p.id) and (
+  where p.status = 'approved' and p.id is distinct from auth.uid() and (p.account_type = 'owner' or p.chair is not null or (public.cvn_is_team(p.id) and (
     exists (select 1 from public.handovers h where h.id = p_id and p.id in (h.created_by, h.from_id, h.holder_id))
     or exists (select 1 from public.handover_people x where x.handover_id = p_id and x.user_id = p.id)))) $$;
 
@@ -144,7 +144,7 @@ begin
   if p_to = 'ai' then v := public.ho_keeper(auth.uid());
   elsif p_to in ('owner', 'admin') then
     select id into v from public.profiles where status = 'approved' and id <> auth.uid()
-      and account_type = case p_to when 'owner' then 'owner' else 'admin_assistant' end order by created_at limit 1;
+      and case p_to when 'owner' then account_type = 'owner' else chair is not null end order by created_at limit 1;
   elsif p_to = 'person' and p_person is not null and public.ho_can_reach(p_person, p_ho) then v := p_person;
   end if;
   if v is null then raise exception 'Choose who is taking this over. It cannot be you.'; end if;
@@ -378,7 +378,7 @@ begin
     why := case when h.status = 'waiting' then 'Nobody has said “Got it” yet.' when h.due_date < current_date then 'It is past its date.' else 'No movement for ' || extract(day from now() - h.moved_at)::int || ' days.' end;
     insert into public.notifications (user_id, kind, title, body, link)
     select id, 'handover', '⏰ Needs you: ' || h.title, why || ' Next move: ' || left(h.next_move, 140), '/handover/' || h.id from public.profiles
-    where status = 'approved' and (id = h.holder_id or account_type in ('owner', 'admin_assistant'));
+    where status = 'approved' and (id = h.holder_id or account_type = 'owner' or chair is not null);
     update public.handovers set nudged_at = now() where id = h.id;
   end loop;
   with late as (update public.handover_people hp set nudged_at = now() from public.handovers x
@@ -413,6 +413,7 @@ begin
   if public.cvn_is_master() then return true; end if;
   if parts[1] = 'meet' then return public.meet_can_join(parts[2]::uuid); end if;
   if parts[1] = 'chat' then return public.chat_is_member(parts[2]::uuid); end if;
+  if parts[1] = 'typing' then return (parts[2]::uuid = auth.uid() and public.cafe_team()) or public.typing_can_review(parts[2]::uuid); end if;
   if parts[1] = 'hand' then return public.ho_can_see(parts[2]::uuid); end if;
   return false;
 end $$;
