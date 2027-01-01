@@ -276,6 +276,62 @@
       "destination": "https://convo-neighborhood-portal.vercel.app/assignments/:path*"
     },
     {
+      "source": "/handover",
+      "destination": "https://convo-neighborhood-portal.vercel.app/handover"
+    },
+    {
+      "source": "/handover/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/handover/:path*"
+    },
+    {
+      "source": "/fiverr",
+      "destination": "https://convo-neighborhood-portal.vercel.app/fiverr"
+    },
+    {
+      "source": "/checklists",
+      "destination": "https://convo-neighborhood-portal.vercel.app/checklists"
+    },
+    {
+      "source": "/checklists/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/checklists/:path*"
+    },
+    {
+      "source": "/typing",
+      "destination": "https://convo-neighborhood-portal.vercel.app/typing"
+    },
+    {
+      "source": "/typing/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/typing/:path*"
+    },
+    {
+      "source": "/claude",
+      "destination": "https://convo-neighborhood-portal.vercel.app/claude"
+    },
+    {
+      "source": "/claude/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/claude/:path*"
+    },
+    {
+      "source": "/api/claude",
+      "destination": "https://convo-neighborhood-portal.vercel.app/api/claude"
+    },
+    {
+      "source": "/goals",
+      "destination": "https://convo-neighborhood-portal.vercel.app/goals"
+    },
+    {
+      "source": "/goals/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/goals/:path*"
+    },
+    {
+      "source": "/pathways",
+      "destination": "https://convo-neighborhood-portal.vercel.app/pathways"
+    },
+    {
+      "source": "/pathways/:path*",
+      "destination": "https://convo-neighborhood-portal.vercel.app/pathways/:path*"
+    },
+    {
       "source": "/workload",
       "destination": "https://convo-neighborhood-portal.vercel.app/workload"
     },
