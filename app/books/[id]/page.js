@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { BOOK_STATUS, BOOK_PRIORITY, bookPill, CATEGORY_ICON } from '@/lib/books';
 import { EditBook, BookCheck, DeleteBook } from '@/components/BookTools';
+import WhoHasIt from '@/components/WhoHasIt';
 import Linkify from '@/components/Linkify';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,7 @@ export default async function Book({ params }) {
           <span className={`pill ${bookPill(b.status)}`}>{BOOK_STATUS[b.status]}</span> · by {b.author || 'ConVo Neighborhood'} · ghostwriter: {b.ghostwriter_id ? names[b.ghostwriter_id] || 'assigned' : b.ghostwriter_name || 'not assigned'}
           {b.client_id ? ` · client: ${names[b.client_id] || 'member'}` : ' · CVN-owned title'}
         </p>
+        <WhoHasIt supabase={supabase} book={b.id} canStart={canWork} />
       </section>
 
       <div className="split">

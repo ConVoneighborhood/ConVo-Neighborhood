@@ -3,6 +3,7 @@ import { getSession } from '@/lib/supabase/server';
 import { isDesk, label } from '@/lib/roles';
 import { PROJECT_STATUS, STEPS, INVOICE_STATUS, money, day, when, pillFor } from '@/lib/projects';
 import { PostUpdate, AddFile, RemoveFile, InvoiceEditor, InvoiceActions, MessageBox } from '@/components/ProjectTools';
+import WhoHasIt from '@/components/WhoHasIt';
 import Linkify from '@/components/Linkify';
 import { ProjectPartners } from '@/components/KinTools';
 
@@ -48,6 +49,7 @@ export default async function Project({ params }) {
           Lead: {p.lead_id ? name(p.lead_id) : 'being assigned'}
           {p.due_date ? ` · Due ${day(p.due_date)}` : ''}
         </p>
+        <WhoHasIt supabase={supabase} project={p.id} canStart={manage} />
       </section>
 
       <div className="card">
