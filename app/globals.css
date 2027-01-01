@@ -560,3 +560,17 @@ main.wrap:has(.auth-page) { margin-top: 0; background: transparent; box-shadow: 
 .hand-trail { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0 0 16px; padding: 0; list-style: none; } .hand-trail li { display: flex; align-items: baseline; gap: 6px; } .hand-trail li:not(:last-child)::after { content: '→'; margin: 0 12px 0 6px; } .hand-trail em { font-style: normal; font-size: .88rem; color: var(--muted); } .hand-trail [aria-current] b { color: var(--rust); }
 .name-picks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .name-picks button { min-height: 56px; align-items: center; padding: 10px 18px; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 16px; cursor: pointer; } .name-picks button[aria-pressed="true"] { background: #f3c548; border-color: var(--ink); }
 .hand-by b { font-size: .98rem; } .hand-by em { font-style: normal; font-weight: 700; } .hand-final { border: 3px solid var(--gold); } .hand .file-row select { width: auto; padding: 7px 10px; } .tv-card strong { font: 900 6cqw/1.1 'Roboto', Arial, sans-serif; color: var(--b); }
+/* Checklists, Typing Room and Claude desk */
+.check-row { display: flex; align-items: center; gap: 12px; } .check-row .choice { flex: 1; min-width: 0; } .check-row .row-actions { flex: none; }
+.type-length { display: flex; align-items: center; gap: 8px; margin: 0; } .type-length select { width: auto; padding: 7px 12px; }
+.type-text { margin: 12px 0; padding: 18px; font-size: 1.25rem; line-height: 1.8; color: var(--muted); background: #f6efe8; border-radius: 14px; user-select: none; }
+.type-text .hit { color: var(--ok); } .type-text .miss { color: #fff; background: var(--bad); border-radius: 3px; } .type-text .next { color: var(--ink); background: #f6d36b; border-radius: 3px; }
+.type-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.type-site { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); } .type-site:last-child { border-bottom: 0; }
+.type-site form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .type-site input { flex: 1; min-width: 150px; padding: 8px 12px; } .type-site small { flex-basis: 100%; } .type-site small:empty { display: none; }
+.claude .gdesk-body { margin-top: 14px; } .claude-off { padding: 12px 16px; background: #fde7c8; border-radius: 12px; }
+.claude-item { display: flex; align-items: center; } .claude-item button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } .gdesk-list .claude-x { flex: none; width: 36px; text-align: center; color: var(--muted); }
+.claude-scroll { display: grid; gap: 12px; align-content: start; height: 52vh; min-height: 280px; overflow-y: auto; padding: 16px; background: #f6efe8; border-radius: 18px; }
+.claude-msg { padding: 12px 16px; background: #fff; border-radius: 14px; overflow-wrap: anywhere; } .claude-msg.user { background: #fde7c8; margin-left: 12%; } .claude-msg .btn { margin-top: 10px; }
+.claude-form textarea { min-height: 84px; }
+@media (max-width: 800px) { .check-row { display: block; } .check-row .row-actions { margin: 0 0 14px; } .type-site { grid-template-columns: 1fr; } .claude-msg.user { margin-left: 0; } }
